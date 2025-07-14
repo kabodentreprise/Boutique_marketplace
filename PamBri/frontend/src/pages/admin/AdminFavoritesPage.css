@@ -1,0 +1,19 @@
+.admin-favorites-page {
+    padding: 2rem;
+}
+
+.favorites-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.favorites-table th, .favorites-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.favorites-table th {
+    background-color: #f2f2f2;
+}

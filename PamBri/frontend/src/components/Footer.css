@@ -1,0 +1,87 @@
+/* Footer Styles */
+.site-footer {
+    background-color: #0d1f61;
+    color: #fff;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    margin-top: auto;
+}
+
+.footer-main {
+    padding: 40px 50px;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    gap: 30px;
+}
+
+.footer-brand h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.footer-contact-info {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.contact-item {
+    flex: 1;
+    min-width: 250px;
+    text-align: center;
+}
+
+.contact-item h4 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.contact-item p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #d1d1d1;
+    line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .footer-main {
+        padding: 30px 20px;
+    }
+    
+    .footer-contact-info {
+        flex-direction: column;
+        gap: 25px;
+    }
+    
+    .contact-item {
+        min-width: auto;
+    }
+    
+    .footer-brand h3 {
+        font-size: 20px;
+    }
+    
+    .contact-item h4 {
+        font-size: 16px;
+    }
+}

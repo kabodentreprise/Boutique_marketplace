@@ -1,0 +1,65 @@
+.admin-sidebar {
+    background-color: #fff;
+    padding: 1.5rem;
+    border-right: 1px solid #e0e0e0;
+    min-height: 100vh;
+}
+
+.admin-nav-header h2 {
+    font-size: 1.8rem;
+    color: #333;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.admin-nav-links {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.admin-nav-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.admin-nav-links a:hover {
+    background-color: #f0f0f0;
+    color: #007bff;
+}
+
+.admin-nav-links a.active {
+    background-color: #007bff;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+}
+
+.admin-nav-links a .nav-icon {
+    font-size: 1.2rem;
+}
+
+.shop-link {
+    margin-top: 2rem;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 1.5rem;
+}
+
+.shop-link a {
+    background-color: #28a745;
+    color: white;
+}
+
+.shop-link a:hover {
+    background-color: #218838;
+}

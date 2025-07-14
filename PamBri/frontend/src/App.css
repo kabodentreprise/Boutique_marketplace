@@ -1,0 +1,15 @@
+.App {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #FFFFFF; /* Fond blanc */
+}
+
+.main-content {
+  flex: 1;
+  padding: 2rem;
+}
+
+.main-content h1 {
+    color: #00204A; /* Bleu foncé */
+}
