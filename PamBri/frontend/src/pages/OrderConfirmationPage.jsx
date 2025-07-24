@@ -1,6 +1,7 @@
 import React, { useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
-import { useLocation, useParams, Link } from 'react-router-dom';
+import { useLocation, useParams, Link, useNavigate } from 'react-router-dom';
+import { formatPrice } from '../utils/currency';
 import './OrderConfirmationPage.css';
 
 const OrderConfirmationPage = () => {
@@ -84,8 +85,8 @@ const OrderConfirmationPage = () => {
             <tr key={item.product.id}>
               <td>{item.product.name}</td>
               <td>{item.quantity}</td>
-              <td>{parseFloat(item.price).toFixed(2)} €</td>
-              <td>{(item.quantity * parseFloat(item.price)).toFixed(2)} €</td>
+              <td>{formatPrice(item.price)}</td>
+              <td>{formatPrice(item.quantity * item.price)}</td>
             </tr>
           ))}
         </tbody>
@@ -94,7 +95,7 @@ const OrderConfirmationPage = () => {
       <div className="invoice-summary">
         <div className="summary-total">
           <p><strong>Total de la Commande</strong></p>
-          <p><strong>{parseFloat(total_amount).toFixed(2)} €</strong></p>
+          <p><strong>{formatPrice(total_amount)}</strong></p>
         </div>
       </div>
 

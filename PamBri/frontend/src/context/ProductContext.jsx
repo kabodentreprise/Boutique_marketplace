@@ -2,13 +2,11 @@ import React, { createContext, useState, useContext, useEffect, useCallback } fr
 
 export const ProductContext = createContext(null);
 
-
-
 export const ProductProvider = ({ children }) => {
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({
         current_page: 1,
-        total_pages: 1,
+        total_pages: 0,
         total_items: 0,
         items_per_page: 12,
         has_next: false,
@@ -17,14 +15,15 @@ export const ProductProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-        const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-    const fetchProducts = useCallback(async (page = 1, categoryId = null, searchQuery = null, categoryName = null) => {
+    const fetchProducts = useCallback(async (page = 1, pageSize, categoryId = null, searchQuery = null, categoryName = null) => {
+        const finalPageSize = pageSize || 12; // Assurer une valeur par défaut robuste
         setLoading(true);
         setError(null);
         let url; // Déclarer l'URL ici pour qu'elle soit accessible dans le catch
         try {
-            url = `${API_BASE_URL}/api/products/?page=${page}&limit=9`;
+            url = `${API_BASE_URL}/api/products/?page=${page}&page_size=${finalPageSize}`;
             if (categoryId) {
                 url += `&category_id=${categoryId}`;
             } else if (categoryName) {
@@ -45,25 +44,8 @@ export const ProductProvider = ({ children }) => {
             console.log('Products response:', data); // Debug log
             // Vérifier si la réponse a la bonne structure
             if (data && data.products && data.pagination) {
-                const API_MEDIA_URL = import.meta.env.VITE_API_BASE_URL.replace('/api', '');
-
-                const correctedProducts = data.products.map(product => {
-                    if (product.image_url && product.image_url.startsWith('http://127.0.0.1:8001')) {
-                        try {
-                            const url = new URL(product.image_url);
-                            return {
-                                ...product,
-                                image_url: `${API_MEDIA_URL}${url.pathname}`
-                            };
-                        } catch (e) {
-                            console.error('Failed to parse and correct image URL:', product.image_url, e);
-                            return product; // return original product on error
-                        }
-                    }
-                    return product;
-                });
-
-                setProducts(correctedProducts);
+                console.log('--- DEBUG PAGINATION ---', data.pagination);
+                setProducts(data.products); // Utiliser directement les produits de l'API
                 setPagination(data.pagination);
             } else {
                 console.error('Unexpected response structure:', data);
@@ -102,14 +84,10 @@ export const ProductProvider = ({ children }) => {
         }
     }, [API_BASE_URL]);
 
-    useEffect(() => {
-        // Délai pour s'assurer que le backend est prêt
-        const timer = setTimeout(() => {
-            fetchProducts(1);
-        }, 1000);
-        
-        return () => clearTimeout(timer);
-    }, [fetchProducts]);
+    // useEffect(() => {
+    //     // Le chargement initial est maintenant géré par les composants qui consomment le contexte (ex: HomePage)
+    //     // fetchProducts(1);
+    // }, [fetchProducts]);
 
     const addProduct = async (productData, token) => {
         try {
@@ -138,7 +116,7 @@ export const ProductProvider = ({ children }) => {
     const updateProduct = async (productId, productData, token) => {
         try {
             const response = await fetch(`${API_BASE_URL}/api/products/${productId}`, {
-                method: 'PUT',
+                method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`,
@@ -184,9 +162,9 @@ export const ProductProvider = ({ children }) => {
         }
     };
 
-    const refreshProducts = useCallback((page = pagination.current_page, categoryId = null, searchQuery = null, categoryName = null) => {
-        fetchProducts(page, categoryId, searchQuery, categoryName);
-    }, [fetchProducts]);
+    const refreshProducts = useCallback((page = pagination.current_page, pageSize = pagination.items_per_page, categoryId = null, searchQuery = null, categoryName = null) => {
+        fetchProducts(page, pageSize, categoryId, searchQuery, categoryName);
+    }, [fetchProducts, pagination.current_page, pagination.items_per_page]);
 
     const value = {
         products,

@@ -11,7 +11,8 @@ const AdminRoute = () => {
         return <div style={{ textAlign: 'center', padding: '2rem' }}>Chargement...</div>;
     }
 
-    if (!isAuthenticated || !user || !user.is_admin) {
+    // Correction : Vérifie user.role === 'admin' au lieu de la propriété inexistante 'is_admin'
+    if (!isAuthenticated || !user || user.role !== 'admin') {
         return <Navigate to="/login" replace />;
     }
 

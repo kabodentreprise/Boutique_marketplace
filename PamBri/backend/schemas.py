@@ -1,6 +1,12 @@
-from pydantic import BaseModel, EmailStr, model_validator
+
+from pydantic import BaseModel, EmailStr, model_validator, Field
 from typing import List, Optional
 from datetime import datetime
+import re
+
+# --- Fonctions Utilitaires ---
+
+
 
 # =========== Token Schemas ===========
 
@@ -14,80 +20,96 @@ class TokenData(BaseModel):
 # =========== User Schemas ===========
 class UserBase(BaseModel):
     email: EmailStr
-    full_name: Optional[str] = None
-    is_admin: bool
+    username: str
+    role: str = "user"
+
+class ProfileUpdate(BaseModel):
+    username: Optional[str] = None
+    email: Optional[EmailStr] = None
+    current_password: Optional[str] = None
+    new_password: Optional[str] = None
 
 class UserCreate(UserBase):
     password: str
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    email: Optional[str] = None
+    current_password: Optional[str] = None
+    new_password: Optional[str] = None
 
 class User(UserBase):
     id: int
     is_active: bool
-    is_admin: bool
+    role: str
+    created_at: datetime
     orders: List['Order'] = []
-    # cart_items: List['CartItem'] = []
-    # reviews: List['Review'] = []
-    # favorites: List['Favorite'] = []
-
-    class Config:
-        from_attributes = True
-
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    model_config = { "from_attributes": True }
 
 class UserActiveStatusUpdate(BaseModel):
     is_active: bool
 
 class UserRoleUpdate(BaseModel):
-    is_admin: bool
+    role: str
 
 class UserPasswordChange(BaseModel):
     current_password: str
     new_password: str
 
+class UserForAdmin(UserBase):
+    id: int
+    is_active: bool
+    full_name: Optional[str] = None
+    role: str # Remplacé is_admin par role pour la cohérence
+    created_at: datetime
+
+    model_config = { "from_attributes": True }
+
 # --- Schémas simplifiés pour éviter les références circulaires ---
 
 class ProductForCategory(BaseModel):
-    """Un schéma de produit simplifié pour être imbriqué dans une catégorie."""
     id: int
     name: str
     price: float
     image_url: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 class CategoryForProduct(BaseModel):
-    """Un schéma de catégorie simplifié pour être imbriqué dans un produit."""
     id: int
     name: str
-
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 class ProductForOrderItem(BaseModel):
-    """Un schéma de produit simplifié pour être imbriqué dans un OrderItem."""
     id: int
     name: str
+    price: float
     image_url: Optional[str] = None
 
-    class Config:
-        from_attributes = True
-
+    model_config = { "from_attributes": True }
 
 # --- Schémas pour les Catégories ---
 class CategoryBase(BaseModel):
     name: str
     description: Optional[str] = None
+    image_url: Optional[str] = None # Ajout du champ image_url
 
 class CategoryCreate(CategoryBase):
     pass
 
 class Category(CategoryBase):
     id: int
-    products: List[ProductForCategory] = [] # Utilise la version simple
+    # products: List[Product] = []
 
     class Config:
         from_attributes = True
 
+class CategoryWithProductCount(Category):
+    product_count: int
 
 # --- Schémas pour les Produits ---
 class ProductBase(BaseModel):
@@ -96,26 +118,30 @@ class ProductBase(BaseModel):
     price: float
     quantity: int
     image_url: Optional[str] = None
+    category_id: Optional[int] = None
 
 class ProductCreate(ProductBase):
-    category_id: int
+    pass
+
+class ProductUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    price: Optional[float] = None
+    quantity: Optional[int] = None
+    image_url: Optional[str] = None
+    category_id: Optional[int] = None
 
 class Product(ProductBase):
     id: int
-    category: CategoryForProduct # Utilise la version simple
-    reviews: List['Review'] = []
+    category: Optional[CategoryForProduct] = None
 
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 # --- Schémas pour les Avis (Reviews) ---
-
 class UserForReview(BaseModel):
-    """Schéma utilisateur simplifié pour l'affichage dans un avis."""
     id: int
     full_name: Optional[str] = None
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 class ReviewBase(BaseModel):
     rating: int
@@ -129,8 +155,7 @@ class Review(ReviewBase):
     user_id: int
     created_at: datetime
     user: UserForReview
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 # --- Schémas pour les Favoris (Favorites) ---
 class FavoriteBase(BaseModel):
@@ -144,10 +169,7 @@ class Favorite(FavoriteBase):
     created_at: datetime
     user: 'User'
     product: 'Product'
-
-    class Config:
-        from_attributes = True
-
+    model_config = { "from_attributes": True }
 
 # Schémas pour OrderItem
 class OrderItemBase(BaseModel):
@@ -161,13 +183,19 @@ class OrderItem(OrderItemBase):
     id: int
     price_at_purchase: float
     product: ProductForOrderItem
-
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 # Schémas pour Order
+class UserForOrder(BaseModel):
+    id: int
+    email: EmailStr
+    username: str
+    model_config = { "from_attributes": True }
+
 class OrderBase(BaseModel):
     shipping_address: str
+    shipping_method: str
+    shipping_cost: float
 
 class OrderCreate(OrderBase):
     items: List[OrderItemCreate]
@@ -175,16 +203,29 @@ class OrderCreate(OrderBase):
 class Order(OrderBase):
     id: int
     user_id: int
+    livreur_id: Optional[int] = None
     created_at: datetime
     total_amount: float
     status: str
-    items: List[OrderItem] = []
+    tracking_number: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    items: List[OrderItem] = []
+    owner: UserForOrder
+    livreur: Optional[UserForOrder] = None
+
+    model_config = { "from_attributes": True }
+
+
+class OrderUpdateByAdmin(BaseModel):
+    livreur_id: Optional[int] = None
+    tracking_number: Optional[str] = None
+    status: Optional[str] = None
+
+
+class OrderUpdateByLivreur(BaseModel):
+    status: str
 
 # =========== Cart Schemas ===========
-
 class CartItemBase(BaseModel):
     product_id: int
     quantity: int
@@ -193,34 +234,17 @@ class CartItemCreate(CartItemBase):
     pass
 
 class CartItem(BaseModel):
-    """Schéma aplati pour un article de panier, tel qu'attendu par le frontend."""
-    id: int  # ID du produit
+    id: int
     name: str
     price: float
     image_url: Optional[str] = None
     quantity: int
 
-    @model_validator(mode='before')
-    @classmethod
-    def flatten_from_orm(cls, data):
-        # Si data est un modèle ORM (ex: models.CartItem), on l'aplatit
-        if hasattr(data, 'product'):
-            return {
-                'id': data.product.id,
-                'name': data.product.name,
-                'price': data.product.price,
-                'image_url': data.product.image_url,
-                'quantity': data.quantity
-            }
-        # Sinon, on suppose que les données sont déjà un dictionnaire valide
-        return data
 
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
-# Schéma pour la synchronisation du panier depuis le client
 class CartItemSync(BaseModel):
-    id: int  # C'est le product_id
+    id: int
     quantity: int
 
 class CartSync(BaseModel):
@@ -228,24 +252,17 @@ class CartSync(BaseModel):
 
 class Cart(BaseModel):
     items: List['CartItem'] = []
-
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 # =========== Stats Schemas ===========
-
 class Stats(BaseModel):
-    """Schéma pour les statistiques du tableau de bord administrateur."""
     total_users: int
     total_products: int
     total_orders: int
     total_revenue: float
-
-    class Config:
-        from_attributes = True
+    model_config = { "from_attributes": True }
 
 # =========== Pagination Schemas ===========
-
 class PaginationInfo(BaseModel):
     current_page: int
     total_pages: int
@@ -258,12 +275,24 @@ class ProductsResponse(BaseModel):
     products: List[Product]
     pagination: PaginationInfo
 
+# ==============================================================================
+# SCHÉMA POUR LE FORMULAIRE DE CONTACT
+# ==============================================================================
+
+class ContactForm(BaseModel):
+    name: str
+    email: EmailStr
+    subject: str
+    message: str
+
+    class Config:
+        from_attributes = True
 
 # Mettre à jour les références pour résoudre les dépendances circulaires
 User.update_forward_refs()
 Product.update_forward_refs()
-
 Cart.update_forward_refs()
 Order.update_forward_refs()
 OrderItem.update_forward_refs()
-
+Favorite.update_forward_refs()
+Review.update_forward_refs()

@@ -1,4 +1,5 @@
-import React, { useEffect, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
+import ProductDetailModal from '../components/ProductDetailModal';
 import { useLocation } from 'react-router-dom';
 import { ProductContext } from '../context/ProductContext';
 import { CartContext } from '../context/CartContext';
@@ -10,6 +11,7 @@ import ProductCard from '../components/ProductCard'; // Using the centralized co
 import './HomePage.css';
 
 const HomePage = () => {
+  const [selectedProduct, setSelectedProduct] = useState(null);
     const { products, pagination, loading, error, fetchProducts, refreshProducts } = useContext(ProductContext);
     const { addToCart } = useContext(CartContext);
     const { success, error: showError } = useContext(NotificationContext);
@@ -19,14 +21,14 @@ const HomePage = () => {
         const urlParams = new URLSearchParams(location.search);
         const searchQuery = urlParams.get('search');
         const categoryQuery = urlParams.get('category');
-        fetchProducts(1, null, searchQuery, categoryQuery);
+        fetchProducts(1, 12, null, searchQuery, categoryQuery);
     }, [location.search, fetchProducts]);
 
     const handlePageChange = (page) => {
         const urlParams = new URLSearchParams(location.search);
         const searchQuery = urlParams.get('search');
         const categoryQuery = urlParams.get('category');
-        fetchProducts(page, null, searchQuery, categoryQuery);
+        fetchProducts(page, 12, null, searchQuery, categoryQuery);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -40,11 +42,11 @@ const HomePage = () => {
     };
 
     if (loading) {
-        return <p style={{ textAlign: 'center', marginTop: '2rem' }}>Chargement des produits...</p>;
+        return <p className="loading-message">Chargement des produits...</p>;
     }
 
     if (error) {
-        return <p style={{ textAlign: 'center', color: 'red', marginTop: '2rem' }}>Erreur de chargement des produits: {error}</p>;
+        return <p className="error-message">Erreur de chargement des produits: {error}</p>;
     }
 
     const urlParams = new URLSearchParams(location.search);
@@ -63,56 +65,57 @@ const HomePage = () => {
 
     return (
         <div className="home-container">
-            <>
-                <BackToAdmin />
-                <div className="home-container">
+            <BackToAdmin />
 
+            <div className="welcome-hero">
+                <div className="welcome-text">
+                    <h2>Bienvenue sur PamBri</h2>
+                    <p>"Votre nouvelle destination pour le shopping en ligne !Avec PamBri,trouver et acheter vos produits préféré n'a jamais été aussi facile.Naviguez,ajoutez au panier et commandez en toute simplicité. "</p>
+                    <p>
+                        {pagination.total_items} produit{pagination.total_items > 1 ? 's' : ''} trouvé{pagination.total_items > 1 ? 's' : ''}
+                    </p>
+                    {(searchQuery || categoryQuery) && (
+                        <p>
+                            <a href="/" className="view-all-products-link">Voir tous les produits</a>
+                        </p>
+                    )}
+                    <button onClick={handleRefresh} className="btn btn-secondary refresh-btn">
+                        Actualiser
+                    </button>
+                </div>
+            </div>
 
-                    <div className="welcome-hero">
-                        <div className="welcome-text" style={{ width: '100%', textAlign: 'center', paddingTop: '2rem', paddingBottom: '2rem' }}>
-                            <h2 style={{ color: 'white', fontSize: '2.5rem', fontWeight: 'bold', textShadow: '1px 1px 3px rgba(0,0,0,0.5)' }}>Bienvenue sur PamBri</h2>
-                            <p style={{ color: 'white', fontSize: '1.2rem', fontStyle: 'italic', marginBottom: '3rem' }}>"La mode se démode, le style jamais."</p>
-                            <p style={{ color: 'white', fontSize: '1.2rem' }}>
-                                {pagination.total_items} produit{pagination.total_items > 1 ? 's' : ''} trouvé{pagination.total_items > 1 ? 's' : ''}
-                            </p>
-                            {(searchQuery || categoryQuery) && (
-                                <p>
-                                    <a href="/" style={{ color: '#aaa', textDecoration: 'underline' }}>Voir tous les produits</a>
-                                </p>
-                            )}
-                            <button onClick={handleRefresh} className="btn btn-secondary refresh-btn" style={{ marginTop: '1rem' }}>
-                                Actualiser
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="products-header-container">
-                        <h2 className="products-title">{getTitle()}</h2>
-                    </div>
-                    <div className="product-grid">
-                        {products.length > 0 ? (
-                            products.map(product => (
-                                <ProductCard key={product.id} product={product} />
-                            ))
+            <div className="products-header-container">
+                <h2 className="products-title">{getTitle()}</h2>
+            </div>
+                      <div className="product-grid">
+                {products.length > 0 ? (
+                    products.map(product => (
+                        <ProductCard key={product.id} product={product} onViewDetails={() => setSelectedProduct(product)} />
+                    ))
+                ) : (
+                    <div className="no-products-found">
+                        {categoryQuery ? (
+                            <p>Aucun produit trouvé dans la catégorie <strong>"{decodeURIComponent(categoryQuery)}"</strong>.</p>
+                        ) : searchQuery ? (
+                            <p>Aucun produit trouvé pour votre recherche <strong>"{searchQuery}"</strong>.</p>
                         ) : (
-                            <div className="no-products-found">
-                                {categoryQuery ? (
-                                    <p>Aucun produit trouvé dans la catégorie <strong>"{decodeURIComponent(categoryQuery)}"</strong>.</p>
-                                ) : searchQuery ? (
-                                    <p>Aucun produit trouvé pour votre recherche <strong>"{searchQuery}"</strong>.</p>
-                                ) : (
-                                    <p>Aucun produit disponible pour le moment.</p>
-                                )}
-                            </div>
+                            <p>Aucun produit disponible pour le moment.</p>
                         )}
                     </div>
-                    
-                    <Pagination 
-                        pagination={pagination}
-                        onPageChange={handlePageChange}
-                    />
-                </div>
-            </>
+                )}
+            </div>
+            
+            {selectedProduct && (
+                <ProductDetailModal 
+                    product={selectedProduct} 
+                    onClose={() => setSelectedProduct(null)} 
+                />
+            )}
+            <Pagination 
+                pagination={pagination}
+                onPageChange={handlePageChange}
+            />
         </div>
     );
 };

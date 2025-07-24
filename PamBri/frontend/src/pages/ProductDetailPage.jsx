@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import { formatPrice } from '../utils/currency';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
 import './ProductDetailPage.css';
@@ -8,54 +9,67 @@ const ProductDetailPage = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [newReview, setNewReview] = useState({ rating: 0, comment: '' });
   const { user, token } = useContext(AuthContext);
   const { addToCart } = useContext(CartContext);
 
   useEffect(() => {
-    // Fetch product details
-    fetch(`http://localhost:8000/api/products/${id}`)
-      .then(res => res.json())
-      .then(data => setProduct(data))
-      .catch(err => console.error('Error fetching product:', err));
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            setError(null); // Reset error on new fetch
 
-    // Fetch product reviews
-    fetch(`http://localhost:8000/api/products/${id}/reviews/`)
-      .then(res => res.json())
-      .then(data => setReviews(data))
-      .catch(err => console.error('Error fetching reviews:', err));
+            // Fetch product details
+            const productResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products/${id}`);
+            if (!productResponse.ok) {
+                throw new Error('Produit non trouvé');
+            }
+            const productData = await productResponse.json();
+            setProduct(productData);
 
-    // Fetch user's favorites to see if this product is a favorite
-    if (token) {
-      fetch('http://localhost:8000/api/me/favorites/', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      })
-      .then(res => res.json())
-      .then(favorites => {
-        if (favorites.some(fav => fav.product.id === parseInt(id))) {
-          setIsFavorite(true);
+            // Fetch product reviews
+            const reviewsResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products/${id}/reviews`);
+            if (reviewsResponse.ok) {
+                const reviewsData = await reviewsResponse.json();
+                setReviews(reviewsData);
+            }
+
+            // Fetch favorites status
+            if (token) {
+                const favoritesResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/favorites/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (favoritesResponse.ok) {
+                    const favoriteProducts = await favoritesResponse.json();
+                    setIsFavorite(favoriteProducts.some(p => p.id === parseInt(id)));
+                }
+            }
+        } catch (err) {
+            console.error('Failed to fetch product details:', err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
         }
-      })
-      .catch(err => console.error('Error fetching favorites:', err));
-    }
-  }, [id, token]);
+    };
+
+    fetchData();
+}, [id, token]);
 
   const handleFavoriteToggle = () => {
     if (!token) return;
 
     const method = isFavorite ? 'DELETE' : 'POST';
-    const url = isFavorite 
-      ? `http://localhost:8000/api/favorites/${id}` 
-      : 'http://localhost:8000/api/favorites/';
+    const url = `${import.meta.env.VITE_API_BASE_URL}/api/favorites/${id}`;
     
-    const body = isFavorite ? null : JSON.stringify({ product_id: parseInt(id) });
     const headers = {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
     }
 
-    fetch(url, { method, headers, body })
+    fetch(url, { method, headers })
       .then(res => {
         if (res.ok) {
           setIsFavorite(!isFavorite);
@@ -70,7 +84,7 @@ const ProductDetailPage = () => {
         return;
     }
 
-    fetch('http://localhost:8000/api/reviews/', {
+    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/reviews/`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -89,8 +103,16 @@ const ProductDetailPage = () => {
     .catch(err => console.error("Error submitting review:", err));
   };
 
-  if (!product) {
+  if (loading) {
     return <div>Chargement...</div>;
+  }
+
+  if (error) {
+    return <div className="error-message">Erreur: {error}</div>;
+  }
+
+  if (!product) {
+    return <div>Produit non trouvé.</div>;
   }
 
   return (
@@ -101,7 +123,7 @@ const ProductDetailPage = () => {
         </div>
         <div className="product-info-container">
           <h1>{product.name}</h1>
-          <p className="product-price">{product.price} €</p>
+          <p className="product-price">{formatPrice(product.price)}</p>
           <p className="product-description">{product.description}</p>
           <div className="product-actions">
             <button onClick={() => addToCart(product)} className="add-to-cart-btn">Ajouter au panier</button>

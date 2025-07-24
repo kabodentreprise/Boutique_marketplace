@@ -8,7 +8,7 @@ import './CheckoutPage.css';
 
 const CheckoutPage = () => {
     const navigate = useNavigate();
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
     console.log('CheckoutPage component rendering...');
     
     const { cartItems, clearCart } = useContext(CartContext);
@@ -18,10 +18,15 @@ const CheckoutPage = () => {
     console.log('CheckoutPage - cartItems:', cartItems);
     console.log('CheckoutPage - user:', user);
     console.log('CheckoutPage - token:', token ? 'present' : 'missing');
-    const [paymentStatus, setPaymentStatus] = useState(null);
+
+    // --- États pour les informations client ---
+    const [firstName, setFirstName] = useState(user?.first_name || '');
+    const [lastName, setLastName] = useState(user?.last_name || '');
+    const [email, setEmail] = useState(user?.email || '');
     const [shippingAddress, setShippingAddress] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [processing, setProcessing] = useState(false);
+    const [paymentStatus, setPaymentStatus] = useState(null);
 
     const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -51,7 +56,7 @@ const CheckoutPage = () => {
             console.log('CheckoutPage - Using token:', token ? 'Token present' : 'No token');
             console.log('CheckoutPage - Token length:', token ? token.length : 0);
 
-                        const response = await fetch(`${API_BASE_URL}/orders/`, {
+            const response = await fetch(`${API_BASE_URL}/orders/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -79,8 +84,6 @@ const CheckoutPage = () => {
         }
     };
 
-
-
     // --- Configuration de Fedapay ---
     // !!! IMPORTANT !!!
     // La clé publique est maintenant chargée depuis les variables d'environnement pour plus de sécurité.
@@ -91,8 +94,21 @@ const CheckoutPage = () => {
     const checkoutOptions = {
         public_key: FEDA_PUBLIC_KEY,
         transaction: {
-            amount: Math.round(total),
-            description: 'Achat de produits sur PamBri Store'
+            amount: parseInt(total, 10), // Assurez-vous que le montant est un entier
+            description: 'Achat de produits sur PamBri Store',
+            // URL de callback que FedaPay appellera après la transaction
+            callback_url: `${window.location.origin}/order-confirmation`,
+        },
+        customer: {
+            // Fournir les informations du client est crucial
+            firstname: firstName,
+            lastname: lastName,
+            email: email,
+            // Le numéro de téléphone est souvent requis
+            phone_number: {
+                number: phoneNumber,
+                country: 'bj' // Code pays ISO 3166-1 alpha-2 (ex: 'bj' pour le Bénin)
+            }
         },
         currency: {
             iso: 'XOF'
@@ -175,6 +191,20 @@ const CheckoutPage = () => {
 
                 <div className="shipping-form">
                     <h3>Informations de livraison</h3>
+                    <div className="form-group-row">
+                        <div className="form-group">
+                            <label htmlFor="firstName">Prénom *</label>
+                            <input type="text" id="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="lastName">Nom *</label>
+                            <input type="text" id="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                        </div>
+                    </div>
+                    <div className="form-group">
+                        <label htmlFor="email">Adresse E-mail *</label>
+                        <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    </div>
                     <div className="form-group">
                         <label htmlFor="shippingAddress">Adresse de livraison *</label>
                         <textarea

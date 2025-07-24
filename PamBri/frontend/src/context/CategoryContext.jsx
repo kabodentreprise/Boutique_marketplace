@@ -12,13 +12,26 @@ export const CategoryProvider = ({ children }) => {
     const fetchCategories = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await fetch(`${API_BASE_URL}/api/categories/`);
+            const response = await fetch(`${API_BASE_URL}/api/categories`);
             if (!response.ok) {
                 throw new Error('Failed to fetch categories');
             }
             const data = await response.json();
-            // Filter out the "Soldes" category as requested
-            const filteredData = data.filter(category => category.name.toLowerCase() !== 'soldes');
+            
+            // Déduplication des catégories par nom
+            const uniqueCategoriesMap = new Map();
+            data.forEach(category => {
+                // Utiliser une clé normalisée (lowercase) pour éviter les doublons dus à la casse
+                const normalizedName = category.name.toLowerCase();
+                if (!uniqueCategoriesMap.has(normalizedName)) {
+                    uniqueCategoriesMap.set(normalizedName, category);
+                }
+            });
+            const uniqueCategories = Array.from(uniqueCategoriesMap.values());
+
+            // Filtrer la catégorie "Soldes" après la déduplication
+            const filteredData = uniqueCategories.filter(category => category.name.toLowerCase() !== 'soldes');
+            
             setCategories(filteredData);
         } catch (err) {
             setError(err.message);

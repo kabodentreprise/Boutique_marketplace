@@ -1,5 +1,4 @@
 import React, { useState, useContext, useEffect } from 'react';
-import FavoritesList from '../components/FavoritesList';
 import OrderHistory from '../components/OrderHistory';
 import { AuthContext } from '../context/AuthContext';
 import './AccountPage.css';
@@ -17,12 +16,10 @@ const AccountPage = () => {
       <div className="account-nav">
         <button onClick={() => setActiveTab('profile')} className={activeTab === 'profile' ? 'active' : ''}>Mon Profil</button>
         <button onClick={() => setActiveTab('orders')} className={activeTab === 'orders' ? 'active' : ''}>Mes Commandes</button>
-        <button onClick={() => setActiveTab('favorites')} className={activeTab === 'favorites' ? 'active' : ''}>Mes Favoris</button>
       </div>
-
       <div className="account-content">
         {activeTab === 'profile' && (
-          <div>
+          <div className="profile-section">
             <h2>Informations Personnelles</h2>
             <div className="profile-details">
               <p><strong>Nom:</strong> {user.full_name}</p>
@@ -33,11 +30,9 @@ const AccountPage = () => {
         )}
 
         {activeTab === 'orders' && <OrderHistory />}
-        {activeTab === 'favorites' && <FavoritesList />}
       </div>
     </div>
   );
 };
 
 export default AccountPage;
-

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './AdminDashboard.css'; 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUsers, faBoxOpen, faShoppingCart, faDollarSign } from '@fortawesome/free-solid-svg-icons';
+import { formatPrice } from '../../utils/currency';
 
 const AdminDashboard = () => {
     const [stats, setStats] = useState(null);
@@ -72,7 +73,7 @@ const AdminDashboard = () => {
                 <div className="stat-card revenue">
                     <FontAwesomeIcon icon={faDollarSign} className="card-icon" />
                     <h3>Revenu Total</h3>
-                    <p className="stat-value">{stats.total_revenue.toFixed(2)} €</p>
+                    <p className="stat-value">{formatPrice(stats.total_revenue)}</p>
                 </div>
             </div>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -15,6 +15,7 @@ import AdminFavoritesPage from './pages/admin/AdminFavoritesPage';
 import AdminOrdersPage from './pages/admin/AdminOrdersPage';
 import UserManager from './pages/admin/UserManager';
 import StockManager from './pages/admin/StockManager';
+import ShippingManager from './pages/admin/ShippingManager';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AccountPage from './pages/AccountPage';
 import HelpPage from './pages/HelpPage';
@@ -24,11 +25,19 @@ import ProductDetailPage from './pages/ProductDetailPage';
 import SiteDescriptionPage from './pages/SiteDescriptionPage';
 import ProfilePage from './pages/ProfilePage';
 import OrdersPage from './pages/OrdersPage';
+import MyOrdersPage from './pages/MyOrdersPage';
+import FavoritesPage from './pages/FavoritesPage';
+import LivreurRoute from './components/LivreurRoute';
+import LivreurOrdersPage from './pages/livreur/LivreurOrdersPage';
 import Toast from './components/Toast';
+import DashboardPage from './pages/DashboardPage';
+import { useAuth } from './context/AuthContext';
 
 import './App.css';
 
 function App() {
+  const { user } = useAuth();
+
   return (
       <div className="App">
         <Header />
@@ -42,26 +51,48 @@ function App() {
             <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/support" element={<SupportPage />} />
-            <Route path="/product/:id" element={<ProductDetailPage />} />
+
             <Route path="/site-description" element={<SiteDescriptionPage />} />
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/my-orders" element={<MyOrdersPage />} />
+              <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/orders" element={<OrdersPage />} />
             </Route>
 
-            {/* Admin Routes */}
-            <Route element={<AdminRoute />}>
-              <Route path="/admin/products" element={<ProductManager />} />
-              <Route path="/admin/categories" element={<CategoryManager />} />
-              <Route path="/admin/orders" element={<AdminOrdersPage />} />
-              <Route path="/admin/users" element={<UserManager />} />
-                            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              <Route path="/admin/favorites" element={<AdminFavoritesPage />} />
-              <Route path="/admin/stock" element={<StockManager />} />
+            {/* --- NOUVELLE STRUCTURE D'ADMINISTRATION --- */}
+            <Route 
+              path="/dashboard"
+              element={
+                <AdminRoute>
+                  <DashboardPage />
+                </AdminRoute>
+              }
+            >
+              {/* Redirection par défaut vers la gestion des produits */}
+              <Route index element={<Navigate to="/dashboard/products" replace />} /> 
+              <Route path="products" element={<ProductManager />} />
+              <Route path="categories" element={<CategoryManager />} />
+              <Route path="orders" element={<AdminOrdersPage />} />
+              <Route path="users" element={<UserManager />} />
+              <Route path="stock" element={<StockManager />} />
+              <Route path="shipping" element={<ShippingManager />} />
+              {/* Ajoutez d'autres sous-routes ici si nécessaire */}
             </Route>
+
+            {/* --- LIVREUR ROUTES --- */}
+            <Route 
+              path="/livreur/orders"
+              element={
+                <LivreurRoute>
+                  <LivreurOrdersPage />
+                </LivreurRoute>
+              }
+            />
+
           </Routes>
         </main>
         <Footer />

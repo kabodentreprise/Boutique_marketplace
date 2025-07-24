@@ -1,18 +1,24 @@
 .product-detail-page {
-    padding: 2rem;
+    width: 100%;
     max-width: 1200px;
-    margin: auto;
+    margin: 2rem auto; /* Ajoute de la marge en haut/bas et centre la page */
+    padding: 2rem;
+    box-sizing: border-box; /* Assure que le padding ne s'ajoute pas à la largeur */
 }
 
 .product-detail-container {
+    align-items: flex-start; /* Aligne les boîtes en haut, empêche l'étirement */
     display: flex;
-    flex-wrap: wrap;
-    gap: 2rem;
-    margin-bottom: 2rem;
+    flex-direction: row; /* Force la direction en ligne (horizontale) */
+    flex-wrap: nowrap; /* Empêche les éléments de passer à la ligne */
+    gap: 2rem; /* Espace réduit entre l'image et les infos */
+    width: 100%;
+    margin-bottom: 2rem; /* Marge inférieure réduite */
 }
 
 .product-image-container {
-    flex: 1 1 300px;
+    flex: 1 1 40%; /* Prend 40% de la largeur */
+    max-width: 450px;
 }
 
 .product-detail-image {
@@ -23,7 +29,9 @@
 }
 
 .product-info-container {
-    flex: 2 1 500px;
+    flex: 1 1 60%; /* Prend 60% de la largeur */
+    display: flex;
+    flex-direction: column;
 }
 
 .product-price {
@@ -33,11 +41,19 @@
     margin: 1rem 0;
 }
 
+.product-description {
+    color: #666;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
 .product-actions {
     display: flex;
     align-items: center;
     gap: 1rem;
-    margin-top: 1.5rem;
+    margin-top: auto; /* Pousse les boutons en bas du conteneur */
+    padding-top: 1.5rem; /* Ajoute un peu d'espace au-dessus */
 }
 
 .add-to-cart-btn {

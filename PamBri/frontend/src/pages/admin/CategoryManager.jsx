@@ -29,7 +29,7 @@ const CategoryManager = () => {
         }
 
         try {
-                        const response = await fetch(`${API_BASE_URL}/categories/${categoryId}`, {
+                        const response = await fetch(`${API_BASE_URL}/api/categories/${categoryId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -49,8 +49,8 @@ const CategoryManager = () => {
     const handleSaveCategory = async (categoryData) => {
         try {
             const url = editingCategory
-                                ? `${API_BASE_URL}/categories/${editingCategory.id}`
-                                : `${API_BASE_URL}/categories/`;
+                                ? `${API_BASE_URL}/api/categories/${editingCategory.id}`
+                                : `${API_BASE_URL}/api/categories/`;
             
             const method = editingCategory ? 'PUT' : 'POST';
 
@@ -105,7 +105,7 @@ const CategoryManager = () => {
                         <div className="category-info">
                             <h3>{category.name}</h3>
                             <p>{category.description}</p>
-                            <small>{category.products?.length || 0} produit(s)</small>
+                            <small>{category.product_count || 0} produit(s)</small>
                         </div>
                         <div className="category-actions">
                             <button 

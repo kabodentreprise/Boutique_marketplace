@@ -1,11 +1,14 @@
 -- Créer la table des utilisateurs
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
     hashed_password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) DEFAULT 'client',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     is_active BOOLEAN DEFAULT TRUE,
-    is_admin BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    is_admin BOOLEAN DEFAULT FALSE
 );
 
 -- Créer la table des catégories
@@ -22,9 +25,9 @@ CREATE TABLE products (
     name VARCHAR(255) NOT NULL,
     description TEXT,
     price NUMERIC(10, 2) NOT NULL,
-    quantity INTEGER NOT NULL,
-    category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+    quantity INTEGER NOT NULL DEFAULT 0,
     image_url VARCHAR(255),
+    category_id INTEGER REFERENCES categories(id),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -45,6 +48,33 @@ CREATE TABLE order_items (
     product_id INTEGER REFERENCES products(id) ON DELETE RESTRICT,
     quantity INTEGER NOT NULL,
     price_at_purchase NUMERIC(10, 2) NOT NULL
+);
+
+-- Créer la table des avis
+CREATE TABLE reviews (
+    id SERIAL PRIMARY KEY,
+    rating INTEGER,
+    comment TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES products(id) ON DELETE CASCADE
+);
+
+-- Créer la table des favoris
+CREATE TABLE favorites (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES products(id) ON DELETE CASCADE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, product_id)
+);
+
+-- Créer la table du panier
+CREATE TABLE cart_items (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL
 );
 
 -- Insérer quelques données d'exemple

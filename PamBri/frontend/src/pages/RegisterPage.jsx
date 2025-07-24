@@ -5,8 +5,10 @@ import './AuthPage.css';
 
 const RegisterPage = () => {
     const [email, setEmail] = useState('');
+    const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [fullName, setFullName] = useState('');
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { register } = useContext(AuthContext);
@@ -17,18 +19,23 @@ const RegisterPage = () => {
         setError('');
         setLoading(true);
 
-        if (!fullName.trim()) {
-            setError('Le nom complet est requis.');
+        if (!email || !password || !username) {
+            setError('Le nom d\'utilisateur, l\'email et le mot de passe sont requis.');
             setLoading(false);
             return;
         }
 
         try {
-            await register(email, password, fullName);
-            alert('Compte créé avec succès ! Vous pouvez maintenant vous connecter.');
-            navigate('/login');
+            await register({ 
+                username,
+                email, 
+                password, 
+                first_name: firstName, 
+                last_name: lastName 
+            });
+            navigate('/login?registration=success');
         } catch (err) {
-            setError(err.message || 'Une erreur est survenue lors de la création du compte.');
+            setError(err.message || 'Une erreur est survenue lors de l\'inscription.');
         } finally {
             setLoading(false);
         }
@@ -36,55 +43,71 @@ const RegisterPage = () => {
 
     return (
         <div className="auth-container">
-            <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-card">
                 <h2>Créer un compte</h2>
-                
-                {error && <p className="error-message">{error}</p>}
-
-                <div className="form-group">
-                    <label htmlFor="fullName">Nom complet</label>
-                    <input 
-                        type="text" 
-                        id="fullName" 
-                        value={fullName} 
-                        onChange={(e) => setFullName(e.target.value)} 
-                        required 
-                        disabled={loading}
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="email">Email</label>
-                    <input 
-                        type="email" 
-                        id="email" 
-                        value={email} 
-                        onChange={(e) => setEmail(e.target.value)} 
-                        required 
-                        disabled={loading}
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="password">Mot de passe</label>
-                    <input 
-                        type="password" 
-                        id="password" 
-                        value={password} 
-                        onChange={(e) => setPassword(e.target.value)} 
-                        required 
-                        disabled={loading}
-                    />
-                </div>
-
-                <button type="submit" className="submit-btn" disabled={loading}>
-                    {loading ? 'Création...' : 'Créer mon compte'}
-                </button>
-
+                <form onSubmit={handleSubmit}>
+                    <div className="input-group">
+                        <label htmlFor="username">Nom d'utilisateur</label>
+                        <input 
+                            type="text" 
+                            id="username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required 
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="input-group">
+                        <label htmlFor="firstName">Prénom (facultatifca)</label>
+                        <input 
+                            type="text" 
+                            id="firstName"
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="input-group">
+                        <label htmlFor="lastName">Nom (facultatif)</label>
+                        <input 
+                            type="text" 
+                            id="lastName"
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="input-group">
+                        <label htmlFor="email">Email</label>
+                        <input 
+                            type="email" 
+                            id="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required 
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="input-group">
+                        <label htmlFor="password">Mot de passe</label>
+                        <input 
+                            type="password" 
+                            id="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required 
+                            disabled={loading}
+                        />
+                    </div>
+                    {error && <p className="error-message">{error}</p>}
+                    <button type="submit" className="btn-submit" disabled={loading}>
+                        {loading ? 'Création...' : 'Créer mon compte'}
+                    </button>
+                </form>
                 <div className="login-link">
-                    <p>Déjà client ? <Link to="/login">Se connecter</Link></p>
+                    <p>Déjà un compte ? <Link to="/login">Se connecter</Link></p>
                 </div>
-            </form>
+            </div>
         </div>
     );
 };

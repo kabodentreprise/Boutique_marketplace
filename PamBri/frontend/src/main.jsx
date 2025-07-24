@@ -4,10 +4,10 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext';
 import { ProductProvider } from './context/ProductContext';
-import { FavoriteProvider } from './context/FavoriteContext';
 import { CartProvider } from './context/CartContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { CategoryProvider } from './context/CategoryContext';
+import { FavoriteProvider } from './context/FavoriteContext';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(
@@ -16,13 +16,13 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <ProductProvider>
           <CategoryProvider>
-            <FavoriteProvider>
               <NotificationProvider>
                 <CartProvider>
-                  <App />
+                  <FavoriteProvider>
+                    <App />
+                  </FavoriteProvider>
                 </CartProvider>
               </NotificationProvider>
-            </FavoriteProvider>
           </CategoryProvider>
         </ProductProvider>
       </AuthProvider>

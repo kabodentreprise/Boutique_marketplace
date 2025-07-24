@@ -10,7 +10,7 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.auth-form {
+.auth-card {
   background-color: rgba(255, 255, 255, 0.9);
   padding: 2.5rem;
   border-radius: 10px;
@@ -21,41 +21,42 @@
   backdrop-filter: blur(5px);
 }
 
-.auth-form h2 {
+.auth-card h2 {
   margin-bottom: 1.5rem;
   color: #333;
   font-size: 2rem;
   font-weight: 600;
 }
 
-.form-group {
+.input-group {
   margin-bottom: 1.5rem;
   text-align: left;
 }
 
-.form-group label {
+.input-group label {
   display: block;
   margin-bottom: 0.5rem;
   color: #555;
   font-weight: 500;
 }
 
-.form-group input {
+.input-group input {
   width: 100%;
   padding: 0.75rem;
   border: 1px solid #ccc;
   border-radius: 5px;
   font-size: 1rem;
+  box-sizing: border-box;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.form-group input:focus {
+.input-group input:focus {
   outline: none;
   border-color: #007bff;
   box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
 }
 
-.submit-btn {
+.btn-submit {
   width: 100%;
   padding: 0.8rem;
   background-color: #007bff;
@@ -68,12 +69,12 @@
   transition: background-color 0.3s, transform 0.2s;
 }
 
-.submit-btn:hover:not(:disabled) {
+.btn-submit:hover:not(:disabled) {
   background-color: #0056b3;
   transform: translateY(-2px);
 }
 
-.submit-btn:disabled {
+.btn-submit:disabled {
   background-color: #a0c3e6;
   cursor: not-allowed;
 }
@@ -82,6 +83,16 @@
   color: #dc3545;
   background-color: #f8d7da;
   border: 1px solid #f5c6cb;
+  padding: 0.75rem;
+  border-radius: 5px;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.success-message {
+  color: #155724;
+  background-color: #d4edda;
+  border: 1px solid #c3e6cb;
   padding: 0.75rem;
   border-radius: 5px;
   margin-bottom: 1.5rem;
@@ -101,4 +112,31 @@
 
 .login-link a:hover, .register-link a:hover {
   text-decoration: underline;
+}
+
+.success-message {
+    color: #28a745;
+    background-color: #e9f7ef;
+    border: 1px solid #a3d9b8;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+/* Style pour le bouton de déconnexion */
+.dropdown-item {
+    display: block;
+    width: 100%;
+    padding: 10px 15px;
+    text-align: left;
+    background-color: #007bff; /* Fond bleu */
+    color: white; /* Texte blanc */
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.dropdown-item:hover {
+    background-color: #0056b3; /* Bleu plus foncé au survol */
 }

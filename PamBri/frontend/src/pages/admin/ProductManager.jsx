@@ -1,4 +1,5 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
+import { formatPrice } from '../../utils/currency';
 import { AuthContext } from '../../context/AuthContext';
 import { useProducts } from '../../context/ProductContext';
 import ProductForm from '../../components/admin/ProductForm';
@@ -96,7 +97,7 @@ const ProductManager = () => {
                         <tr key={product.id}>
                             <td><img src={product.image_url || 'https://via.placeholder.com/50'} alt={product.name} className="product-img-thumbnail" /></td>
                             <td>{product.name}</td>
-                            <td>{product.price} €</td>
+                            <td>{formatPrice(product.price)}</td>
                             <td>{product.quantity}</td>
                             <td>
                                 <button onClick={() => handleEdit(product)} className="edit-btn">Modifier</button>

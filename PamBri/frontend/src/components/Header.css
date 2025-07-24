@@ -164,3 +164,36 @@
     background-color: #28a745;
     color: white;
 }
+
+/* Styles for the new category dropdown */
+.all-departments-container {
+  position: relative;
+}
+
+.category-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  z-index: 1001;
+  min-width: 220px;
+  padding: 5px 0;
+  margin-top: 5px; /* Small space between button and dropdown */
+}
+
+.category-dropdown .dropdown-item {
+  display: block;
+  padding: 10px 20px;
+  color: #333;
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.category-dropdown .dropdown-item:hover {
+  background-color: #f5f5f5;
+  color: #0052cc;
+}

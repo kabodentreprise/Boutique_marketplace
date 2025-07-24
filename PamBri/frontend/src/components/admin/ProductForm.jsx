@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
+import { CategoryContext } from '../../context/CategoryContext'; // Importer le contexte
 import './ProductForm.css';
 
 const ProductForm = ({ product, onSave, onCancel }) => {
@@ -12,27 +13,7 @@ const ProductForm = ({ product, onSave, onCancel }) => {
         image_url: ''
     });
     const [imageFilename, setImageFilename] = useState('');
-    const [categories, setCategories] = useState([]);
-    const [loadingCategories, setLoadingCategories] = useState(true);
-
-    // Charger les catégories
-    useEffect(() => {
-        const fetchCategories = async () => {
-            try {
-                                const response = await fetch(`${API_BASE_URL}/categories/`);
-                if (response.ok) {
-                    const data = await response.json();
-                    setCategories(data);
-                }
-            } catch (error) {
-                console.error('Erreur lors du chargement des catégories:', error);
-            } finally {
-                setLoadingCategories(false);
-            }
-        };
-
-        fetchCategories();
-    }, []);
+    const { categories } = useContext(CategoryContext); // Utiliser les catégories du contexte
 
     useEffect(() => {
         if (product) {
@@ -61,11 +42,12 @@ const ProductForm = ({ product, onSave, onCancel }) => {
     const handleImageChange = (e) => {
         const value = e.target.value;
         setImageFilename(value);
-        // Si c'est une URL complète, on l'utilise directement, sinon on considère que c'est un nom de fichier
+        // Si c'est une URL externe complète, on la conserve.
         if (value.startsWith('http://') || value.startsWith('https://')) {
             setFormData(prev => ({ ...prev, image_url: value }));
         } else {
-            setFormData(prev => ({ ...prev, image_url: `http://127.0.0.1:8001/static/images/${value}` }));
+            // Sinon, on construit le chemin relatif attendu par le backend.
+            setFormData(prev => ({ ...prev, image_url: value }));
         }
     };
 

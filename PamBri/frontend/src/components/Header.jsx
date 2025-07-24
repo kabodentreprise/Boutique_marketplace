@@ -10,6 +10,7 @@ const Header = () => {
   const { categories } = useContext(CategoryContext);
   const { cartItems } = useContext(CartContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -55,26 +56,30 @@ const Header = () => {
           </form>
         </div>
         <div className="user-actions">
-          <Link to="/wishlist" className="action-item">
+          <Link to="/favorites" className="action-item">
             <i className="fas fa-star"></i>
-            <span>À volonté</span>
+            <span>Mes Favoris</span>
           </Link>
-          {isAuthenticated ? (
-            <div className="account-menu">
-              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="action-item">
+          {isAuthenticated && user ? (
+            <div className="account-menu-container">
+              <div className="dropdown-trigger" onClick={() => setIsMenuOpen(!isMenuOpen)}>
                 <i className="fas fa-user"></i>
-                <span>Mon Compte</span>
-              </button>
+                <span>Bienvenue {user.username}</span>
+              </div>
               {isMenuOpen && (
-                <div className="dropdown-menu">
-                  <div className="dropdown-header">
-                    <strong>Bonjour {user?.full_name}</strong>
-                  </div>
-                  <ul>
-                    <li className="dropdown-item"><Link to="/profile">Mon profil</Link></li>
-                    <li className="dropdown-item"><Link to="/orders">Mes commandes</Link></li>
-                    <li className="dropdown-item"><button onClick={handleLogout}>Déconnexion</button></li>
-                  </ul>
+                <div className="dropdown-content">
+                  <Link to="/profile" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mon Profil</Link>
+                  <Link to="/my-orders" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mes Commandes</Link>
+                  <Link to="/favorites" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mes Favoris</Link>
+                  {user && user.role === 'admin' && (
+                    <Link to="/dashboard" onClick={() => setIsMenuOpen(false)} className="dropdown-item admin-dashboard-link">Tableau de bord</Link>
+                  )}
+                  {user && user.role === 'livreur' && (
+                    <Link to="/livreur/orders" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mes Livraisons</Link>
+                  )}
+                  <hr className="dropdown-divider" />
+                  <Link to="/support" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Aide et Support</Link>
+                  <button onClick={handleLogout} className="dropdown-item">Déconnexion</button>
                 </div>
               )}
             </div>
@@ -93,15 +98,29 @@ const Header = () => {
       </div>
       <div className="header-bottom">
         <nav className="nav-links">
-          <button className="nav-button all-departments">
-            <i className="fas fa-bars"></i>
-            <span>Tous nos rayons</span>
-          </button>
-          {categories && categories.map(category => (
-            <Link key={category.id} to={`/?category=${encodeURIComponent(category.name)}`} className="nav-pill">
-              {category.name}
-            </Link>
-          ))}
+          <div className="all-departments-container">
+            <button 
+              className="nav-button all-departments"
+              onClick={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
+            >
+              <i className="fas fa-bars"></i>
+              <span>Tous nos rayons</span>
+            </button>
+            {isCategoryMenuOpen && (
+              <div className="category-dropdown">
+                {categories && categories.map(category => (
+                  <Link 
+                    key={category.id} 
+                    to={`/?category=${encodeURIComponent(category.name)}`} 
+                    className="dropdown-item"
+                    onClick={() => setIsCategoryMenuOpen(false)} // Ferme le menu au clic
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
       </div>
     </header>

@@ -7,6 +7,7 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   display: flex;
   flex-direction: column;
+  position: relative; /* Nécessaire pour positionner le bouton favori */
 }
 
 .product-card:hover {
@@ -26,6 +27,10 @@
   color: #ccc;
   padding: 0;
   transition: color 0.2s, transform 0.2s;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
 }
 
 .favorite-btn:hover {
@@ -51,7 +56,6 @@
 
 .product-info {
   padding: 1rem;
-  flex-grow: 1;
   display: flex;
   flex-direction: column;
 }
@@ -60,52 +64,60 @@
   font-size: 1.2rem;
   font-weight: 600;
   color: #333;
-  flex-grow: 1;
+  text-shadow: none; /* Suppression de l'ombre pour la lisibilité */
 }
 
 .product-description {
-  font-size: 1rem; /* Taille de police légèrement augmentée */
-  color: #2c3e50; /* Couleur foncée et professionnelle */
-  flex-grow: 1;
+  font-size: 0.9rem; /* Taille de police ajustée */
+  color: #4A4A4A; /* Couleur gris foncé comme sur l'image */
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2); /* Ombre subtile pour la profondeur */
   margin-bottom: 1rem;
   padding: 0.5rem;
   background-color: rgba(255, 255, 255, 0.9); /* Fond blanc semi-transparent */
   border-radius: 4px;
 }
 
-.product-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: auto;
+.product-price {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #FF5733 !important; /* Ajout de !important pour forcer le style */
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+  margin: 0.5rem 0 1rem 0;
+  text-align: right;
 }
 
-.product-actions button {
-  padding: 0.5rem 1rem;
+.product-actions {
+  padding: 10px 15px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn-add-to-cart, .btn-view-details {
+  flex: 1;
+  color: white;
   border: none;
+  padding: 10px;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
   transition: background-color 0.3s ease;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  font-weight: 500;
 }
 
-.btn-details {
-  background-color: transparent;
-  border: 1px solid #00204A; /* Bleu foncé */
-  color: #00204A;
+.btn-view-details {
+  background-color: #2ecc71; /* Green */
 }
 
-.btn-details:hover {
-  background-color: #00204A;
-  color: white;
+.btn-view-details:hover {
+  background-color: #27ae60;
 }
 
 .btn-add-to-cart {
-  background-color: #FF8C00; /* Orange */
-  color: white;
+  background-color: #3498db; /* Blue */
 }
 
 .btn-add-to-cart:hover {
-  background-color: #e67e00;
+  background-color: #2980b9;
 }

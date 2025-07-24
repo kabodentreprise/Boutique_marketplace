@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
+import { formatPrice } from '../utils/currency';
 import { AuthContext } from '../context/AuthContext';
 import './OrdersPage.css';
 
@@ -58,11 +59,11 @@ const OrdersPage = () => {
             <div key={order.id} className="order-card">
               <h2>Commande #{order.id}</h2>
               <p><strong>Date :</strong> {new Date(order.created_at).toLocaleDateString()}</p>
-              <p><strong>Total :</strong> {order.total_price.toFixed(2)} €</p>
+              <p><strong>Total :</strong> {formatPrice(order.total_price)}</p>
               <p><strong>Statut :</strong> En cours</p> {/* Note: Le statut n'est pas dans le modèle actuel */}
               <ul>
                 {order.items.map(item => (
-                  <li key={item.id}>{item.product.name} - {item.quantity} x {item.price.toFixed(2)} €</li>
+                  <li key={item.id}>{item.product.name} - {item.quantity} x {formatPrice(item.price)}</li>
                 ))}
               </ul>
             </div>

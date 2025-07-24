@@ -22,6 +22,7 @@ const UserManager = () => {
                     throw new Error('Failed to fetch users');
                 }
                 const data = await response.json();
+                console.log('API Response Data:', JSON.stringify(data, null, 2));
                 setUsers(data);
             } catch (err) {
                 setError(err.message);
@@ -54,20 +55,21 @@ const UserManager = () => {
         }
     };
 
-    const handleRoleChange = async (userId, isAdmin) => {
+        const handleRoleChange = async (userId, newRole) => {
         try {
-                        const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/role`, {
+            const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/role`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({ is_admin: isAdmin })
+                body: JSON.stringify({ role: newRole })
             });
             if (!response.ok) {
                 throw new Error('Failed to update role');
             }
-            setUsers(users.map(user => user.id === userId ? { ...user, is_admin: isAdmin } : user));
+            // Mettre à jour l'état local pour refléter le changement immédiatement
+            setUsers(users.map(user => user.id === userId ? { ...user, role: newRole } : user));
         } catch (err) {
             setError(err.message);
         }
@@ -95,6 +97,8 @@ const UserManager = () => {
     if (loading) return <div>Chargement des utilisateurs...</div>;
     if (error) return <div>Erreur: {error}</div>;
 
+    console.log('Users state before render:', JSON.stringify(users, null, 2));
+
     return (
         <div className="user-manager">
             <h2>Gestion des Utilisateurs</h2>
@@ -104,6 +108,7 @@ const UserManager = () => {
                         <th>ID</th>
                         <th>Email</th>
                         <th>Nom Complet</th>
+                        <th>Rôle</th>
                         <th>Statut</th>
                         <th>Actions</th>
                     </tr>
@@ -113,16 +118,18 @@ const UserManager = () => {
                         <tr key={user.id}>
                             <td>{user.id}</td>
                             <td>{user.email}</td>
-                                                        <td>{user.full_name || 'N/A'}</td>
+                            <td>{(user.first_name && user.last_name) ? `${user.first_name} ${user.last_name}` : 'N/A'}</td>
+                            <td>{user.role}</td>
                             <td>
                                 <span className={`status-badge ${user.is_active ? 'status-active' : 'status-blocked'}`}>
                                     {user.is_active ? 'Actif' : 'Bloqué'}
                                 </span>
                             </td>
                             <td className="actions-container">
-                                <select value={user.is_admin.toString()} onChange={(e) => handleRoleChange(user.id, e.target.value === 'true')}>
-                                    <option value="false">Utilisateur</option>
-                                    <option value="true">Admin</option>
+                                <select value={user.role} onChange={(e) => handleRoleChange(user.id, e.target.value)}>
+                                    <option value="user">User</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="livreur">Livreur</option>
                                 </select>
                                                                 <button 
                                     className={`action-btn ${user.is_active ? 'block-btn' : 'unblock-btn'}`}
@@ -130,7 +137,7 @@ const UserManager = () => {
                                 >
                                     {user.is_active ? 'Bloquer' : 'Activer'}
                                 </button>
-                                <button className="action-btn delete-btn" onClick={() => handleDeleteUser(user.id)}>Supprimer</button>
+                                <button className="action-btn delete-btn" onClick={() => handleDeleteUser(user.id)} disabled={user.id === 1}>Supprimer</button>
                             </td>
                         </tr>
                     ))}
