@@ -63,7 +63,7 @@ const ProductForm = ({ product, onSave, onCancel }) => {
                 <form onSubmit={handleSubmit}>
                     <input name="name" value={formData.name} onChange={handleChange} placeholder="Nom du produit" required />
                     <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Description"></textarea>
-                    <input name="price" type="number" value={formData.price} onChange={handleChange} placeholder="Prix" required />
+                    <input name="price" type="number" value={formData.price} onChange={handleChange} placeholder="Prix (FCFA)" required />
                     <input name="quantity" type="number" value={formData.quantity} onChange={handleChange} placeholder="Quantité" required />
                     <select name="category_id" value={formData.category_id} onChange={handleChange} required>
                         <option value="">Sélectionner une catégorie</option>

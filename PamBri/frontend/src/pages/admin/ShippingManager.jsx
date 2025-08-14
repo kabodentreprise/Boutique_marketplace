@@ -145,23 +145,25 @@ const ShippingManager = () => {
                 </tbody>
             </table>
 
-            <div className="pagination-controls">
-                <button 
-                    onClick={() => handlePageChange(pagination.currentPage - 1)}
-                    disabled={pagination.currentPage <= 1}
-                >
-                    Précédent
-                </button>
-                <span>
-                    Page {pagination.currentPage} sur {pagination.totalPages}
-                </span>
-                <button 
-                    onClick={() => handlePageChange(pagination.currentPage + 1)}
-                    disabled={pagination.currentPage >= pagination.totalPages}
-                >
-                    Suivant
-                </button>
-            </div>
+            {pagination.totalPages > 1 && (
+                <div className="pagination-controls">
+                    <button 
+                        onClick={() => handlePageChange(pagination.currentPage - 1)}
+                        disabled={pagination.currentPage <= 1}
+                    >
+                        Précédent
+                    </button>
+                    <span>
+                        Page {pagination.currentPage} sur {pagination.totalPages}
+                    </span>
+                    <button 
+                        onClick={() => handlePageChange(pagination.currentPage + 1)}
+                        disabled={pagination.currentPage >= pagination.totalPages}
+                    >
+                        Suivant
+                    </button>
+                </div>
+            )}
 
             {isModalOpen && selectedOrder && (
                 <div className="modal-backdrop">

@@ -92,8 +92,33 @@
     font-size: 1rem;
 }
 
-.summary-item span:first-child {
-    color: var(--secondary-color);
+.summary-item {
+    display: flex;
+    align-items: center; /* Aligner verticalement les éléments */
+    gap: 1rem; /* Espace entre l'image et le texte */
+}
+
+.summary-item-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.summary-item-details {
+    flex-grow: 1; /* Le nom du produit prend l'espace restant */
+    display: flex;
+    flex-direction: column;
+}
+
+.summary-item-details span:first-child {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.summary-item-price {
+    font-weight: 600;
 }
 
 .summary-total {
@@ -181,6 +206,80 @@
 .payment-details h4 {
     margin: 0 0 1rem 0;
     color: #333;
+}
+
+/* --- Styles pour les Options de Livraison --- */
+
+.shipping-options {
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+}
+
+.shipping-options h3 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+    color: var(--dark-color);
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 1rem;
+}
+
+.shipping-option {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.shipping-option:hover {
+    border-color: var(--primary-color);
+    background-color: #f8f9fa;
+}
+
+.shipping-option.selected {
+    border-color: var(--primary-color);
+    background-color: #e7f3ff;
+    box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+.shipping-option input[type="radio"] {
+    margin-right: 1rem;
+    accent-color: var(--primary-color);
+}
+
+.shipping-option label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    cursor: pointer;
+}
+
+.shipping-option-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.shipping-option-name {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.shipping-option-delivery {
+    font-size: 0.9rem;
+    color: var(--secondary-color);
+}
+
+.shipping-option-price {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary-color);
 }
 
 /* Boutons Mobile Money */

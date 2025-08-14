@@ -9,7 +9,7 @@ import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import { formatPrice } from '../utils/currency';
 import './ProductCard.css';
 
-const ProductCard = ({ product, onViewDetails }) => {
+const ProductCard = ({ product }) => {
   const { addToCart } = useContext(CartContext);
   const { isAuthenticated } = useContext(AuthContext);
   const { favoriteIds, toggleFavorite } = useContext(FavoriteContext);
@@ -41,30 +41,37 @@ const ProductCard = ({ product, onViewDetails }) => {
     return `${baseUrl}/${imageUrl}`;
   };
 
-  const imageUrl = getImageUrl(product.image_url);
+    const imageUrl = getImageUrl(product.image_url);
+
+  const truncateDescription = (text, maxLength) => {
+    if (!text) return '';
+    if (text.length <= maxLength) return text;
+    return text.substr(0, text.lastIndexOf(' ', maxLength)) + '...';
+  };
 
   return (
     <div className="product-card">
       {isAuthenticated && (
         <button 
-          className="favorite-btn" 
-          onClick={(e) => {
-            e.stopPropagation(); // Empêche de naviguer vers le détail du produit
-            toggleFavorite(product.id);
-          }}
+          onClick={(e) => { 
+            e.stopPropagation(); 
+            toggleFavorite(product.id); 
+          }} 
+          className={`favorite-btn ${isFavorite ? 'is-favorite' : ''}`}
+          aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
         >
           <FontAwesomeIcon icon={isFavorite ? faHeartSolid : faHeartRegular} />
         </button>
       )}
-      <div className="product-link" onClick={() => onViewDetails(product)}>
+      <Link to={`/product/${product.id}`} className="product-image-container">
         <img src={imageUrl} alt={product.name} className="product-image" />
-        <div className="product-info">
-          <h3 className="product-name">{product.name}</h3>
-          <p className="product-price">{formatPrice(product.price)}</p>
-        </div>
+      </Link>
+      <div className="product-info">
+        <h3 className="product-name">{product.name}</h3>
+        <p className="product-price">{product.price} FCFA</p>
       </div>
       <div className="product-actions">
-        <button onClick={(e) => { e.stopPropagation(); onViewDetails(product); }} className="btn-view-details">Voir les détails</button>
+        <Link to={`/product/${product.id}`} className="btn-view-details">Voir les détails</Link>
         <button onClick={(e) => { e.stopPropagation(); addToCart(product); }} className="btn-add-to-cart">Ajouter au panier</button>
       </div>
     </div>

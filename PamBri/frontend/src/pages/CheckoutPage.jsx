@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { CartContext } from '../context/CartContext';
 import { AuthContext } from '../context/AuthContext';
 import { NotificationContext } from '../context/NotificationContext';
@@ -27,11 +27,49 @@ const CheckoutPage = () => {
     const [phoneNumber, setPhoneNumber] = useState('');
     const [processing, setProcessing] = useState(false);
     const [paymentStatus, setPaymentStatus] = useState(null);
+    const [shippingOptions, setShippingOptions] = useState([]);
+    const [selectedShipping, setSelectedShipping] = useState(null);
 
-    const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    useEffect(() => {
+        const fetchShippingOptions = async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/shipping-options/`);
+                if (!response.ok) {
+                    throw new Error('Could not fetch shipping options');
+                }
+                const data = await response.json();
+                setShippingOptions(data);
+                if (data.length > 0) {
+                    setSelectedShipping(data[0]); // Select first option by default
+                }
+            } catch (error) {
+                showError(error.message);
+            }
+        };
+
+        fetchShippingOptions();
+    }, [API_BASE_URL]);
+
+    // Calcul du montant total des articles (hors livraison)
+    const itemsTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    // Logique personnalisée pour les frais de livraison
+    let shippingCost = 0;
+    if (itemsTotal === 100) {
+        shippingCost = 50;
+    } else {
+        shippingCost = selectedShipping ? selectedShipping.price : 0;
+    }
+
+    const total = itemsTotal + shippingCost;
 
     // Fonction pour créer une commande
     const createOrder = async () => {
+        if (!selectedShipping) {
+            showError('Veuillez sélectionner une option de livraison');
+            return null;
+        }
+
         if (!shippingAddress.trim()) {
             showError('Veuillez saisir une adresse de livraison');
             return null;
@@ -45,7 +83,9 @@ const CheckoutPage = () => {
         try {
             const orderData = {
                 shipping_address: shippingAddress,
-                phone_number: phoneNumber, // Ajout du numéro de téléphone
+                shipping_method: selectedShipping.name,
+                shipping_cost: selectedShipping.price,
+                phone_number: phoneNumber,
                 items: cartItems.map(item => ({
                     product_id: item.id,
                     quantity: item.quantity
@@ -178,15 +218,55 @@ const CheckoutPage = () => {
                     <h3>Récapitulatif de la commande</h3>
                     {cartItems.map(item => (
                         <div key={item.id} className="summary-item">
-                            <span>{item.name} (x{item.quantity})</span>
-                            <span>{(item.price * item.quantity).toFixed(2)} FCFA</span>
+                            <img src={item.image_url} alt={item.name} className="summary-item-image" />
+                            <div className="summary-item-details">
+                                <span>{item.name} (x{item.quantity})</span>
+                            </div>
+                            <span className="summary-item-price">{(item.price * item.quantity).toFixed(2)} FCFA</span>
                         </div>
                     ))}
+                    <hr />
+                    <div className="summary-shipping">
+                        <strong>Livraison</strong>
+                        <strong>{shippingCost.toFixed(2)} FCFA</strong>
+                        {itemsTotal === 100 && (
+                            <div style={{ color: '#e67e22', fontSize: '0.95rem' }}>
+                                (Frais spécial : commande de 100 FCFA)
+                            </div>
+                        )}
+                    </div>
                     <hr />
                     <div className="summary-total">
                         <strong>Total</strong>
                         <strong>{total.toFixed(2)} FCFA</strong>
                     </div>
+                </div>
+
+                                <div className="shipping-options">
+                    <h3>Options de livraison</h3>
+                    {shippingOptions.map(option => (
+                        <div 
+                            key={option.id} 
+                            className={`shipping-option ${selectedShipping?.id === option.id ? 'selected' : ''}`}
+                            onClick={() => setSelectedShipping(option)}
+                        >
+                            <input
+                                type="radio"
+                                id={`shipping-${option.id}`}
+                                name="shippingOption"
+                                value={option.id}
+                                checked={selectedShipping?.id === option.id}
+                                readOnly
+                            />
+                            <label htmlFor={`shipping-${option.id}`} className="shipping-option-label">
+                                <div className="shipping-option-details">
+                                    <span className="shipping-option-name">{option.name}</span>
+                                    <span className="shipping-option-delivery">{option.estimated_delivery}</span>
+                                </div>
+                                <span className="shipping-option-price">{option.price.toFixed(2)} FCFA</span>
+                            </label>
+                        </div>
+                    ))}
                 </div>
 
                 <div className="shipping-form">

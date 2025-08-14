@@ -100,7 +100,23 @@ const OrderConfirmationPage = () => {
       </div>
 
       <div className="invoice-footer">
-        <p>Merci pour votre confiance !</p>
+        <div className="thank-you-message" style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+          <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>
+            🛍️✨💖🥳🎁
+          </div>
+          <h2 style={{ color: '#4CAF50', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+            Merci pour votre achat sur notre boutique !
+          </h2>
+          <p style={{ fontSize: '1.15rem', color: '#333' }}>
+            Votre commande a bien été enregistrée et sera traitée dans les plus brefs délais.<br/>
+            Toute l'équipe PamBri vous remercie pour votre confiance.<br/>
+            Nous espérons vous revoir très bientôt et restons à votre écoute pour toute question ou suggestion.<br/>
+            <span style={{ fontSize: '1.2rem', color: '#e67e22' }}><strong>À très bientôt sur PamBri !</strong></span>
+          </p>
+          <div style={{ fontSize: '2.5rem', marginTop: '0.5rem' }}>
+            🎊🦄🌟🛒💐
+          </div>
+        </div>
         <button onClick={() => window.print()} className="btn-print">
           Imprimer la facture
         </button>

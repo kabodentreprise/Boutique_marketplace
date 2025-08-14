@@ -41,7 +41,9 @@ const FavoriteProvider = ({ children }) => {
         method,
         headers: {
           'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
         },
+        body: method === 'POST' ? JSON.stringify({}) : null, // Ajouter un corps vide pour le POST
       });
 
       if (!response.ok) {

@@ -24,10 +24,10 @@ const AdminOrdersPage = () => {
             })
             .then(res => res.json())
             .then(data => {
-                if (data && Array.isArray(data.orders)) {
-                    setOrders(data.orders);
+                if (Array.isArray(data)) {
+                    setOrders(data);
                 } else {
-                    console.error("La réponse de l'API n'est pas dans le format attendu:", data);
+                    console.error("La réponse de l'API n'est pas un tableau comme attendu:", data);
                     setOrders([]); // Fallback to an empty array
                 }
                 setLoading(false);
@@ -106,6 +106,19 @@ const AdminOrdersPage = () => {
         return <p>Chargement des commandes...</p>;
     }
 
+    // Tri des commandes par date décroissante
+    const sortedOrders = [...orders].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+    // Badge de statut
+    const getStatusBadge = (status) => {
+        let color = '#aaa';
+        if (status.toLowerCase().includes('pay')) color = '#4CAF50';
+        else if (status.toLowerCase().includes('attente')) color = '#f39c12';
+        else if (status.toLowerCase().includes('livrée')) color = '#3498db';
+        else if (status.toLowerCase().includes('problème')) color = '#e74c3c';
+        return <span style={{background: color, color: '#fff', borderRadius: '12px', padding: '2px 10px', fontSize: '0.95em', marginLeft: 8}}>{status}</span>;
+    };
+
     return (
         <div className="admin-orders-page">
             <h2>Gestion des Commandes</h2>
@@ -120,13 +133,13 @@ const AdminOrdersPage = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {orders.map(order => (
+                    {sortedOrders.map(order => (
                         <tr key={order.id} onClick={() => handleRowClick(order)}>
                             <td>{order.id}</td>
-                            <td>{order.user.email}</td>
+                            <td>{order.owner ? order.owner.email : 'Utilisateur inconnu'}</td>
                             <td>{new Date(order.created_at).toLocaleDateString()}</td>
                             <td>{Math.round(order.total_amount)} FCFA</td>
-                            <td className={`status-${order.status.toLowerCase()}`}>{order.status}</td>
+                            <td>{getStatusBadge(order.status)}</td>
                         </tr>
                     ))}
                 </tbody>

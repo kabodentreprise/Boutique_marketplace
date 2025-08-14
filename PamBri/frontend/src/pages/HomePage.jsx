@@ -46,7 +46,7 @@ const HomePage = () => {
     }
 
     if (error) {
-        return <p className="error-message">Erreur de chargement des produits: {error}</p>;
+        return <p className="error-message">Erreur de chargement des produits: {error.message || 'Une erreur inconnue est survenue.'}</p>;
     }
 
     const urlParams = new URLSearchParams(location.search);
@@ -70,7 +70,7 @@ const HomePage = () => {
             <div className="welcome-hero">
                 <div className="welcome-text">
                     <h2>Bienvenue sur PamBri</h2>
-                    <p>"Votre nouvelle destination pour le shopping en ligne !Avec PamBri,trouver et acheter vos produits préféré n'a jamais été aussi facile.Naviguez,ajoutez au panier et commandez en toute simplicité. "</p>
+                    <p>Votre nouvelle destination pour le shopping en ligne ! Avec PamBri, trouver et acheter vos produits préférés n'a jamais été aussi facile. Naviguez, ajoutez au panier et commandez en toute simplicité.</p>
                     <p>
                         {pagination.total_items} produit{pagination.total_items > 1 ? 's' : ''} trouvé{pagination.total_items > 1 ? 's' : ''}
                     </p>
@@ -91,7 +91,7 @@ const HomePage = () => {
                       <div className="product-grid">
                 {products.length > 0 ? (
                     products.map(product => (
-                        <ProductCard key={product.id} product={product} onViewDetails={() => setSelectedProduct(product)} />
+                        <ProductCard key={product.id} product={product} />
                     ))
                 ) : (
                     <div className="no-products-found">
@@ -112,12 +112,15 @@ const HomePage = () => {
                     onClose={() => setSelectedProduct(null)} 
                 />
             )}
-            <Pagination 
-                pagination={pagination}
-                onPageChange={handlePageChange}
-            />
+            {pagination && pagination.total_items > pagination.items_per_page && (
+                <Pagination 
+                    pagination={pagination}
+                    onPageChange={handlePageChange}
+                />
+            )}
         </div>
     );
 };
 
 export default HomePage;
+

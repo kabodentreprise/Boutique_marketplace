@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
 import ProductDetailModal from '../components/ProductDetailModal';
 import { formatPrice } from '../utils/currency';
 import './FavoritesPage.css';
@@ -9,7 +10,7 @@ const FavoritesPage = () => {
     const [loading, setLoading] = useState(true);
         const [error, setError] = useState('');
     const [selectedProduct, setSelectedProduct] = useState(null);
-    const { token } = useAuth();
+    const { token } = useContext(AuthContext);
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
     const fetchFavorites = async () => {

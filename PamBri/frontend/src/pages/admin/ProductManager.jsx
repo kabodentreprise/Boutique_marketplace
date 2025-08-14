@@ -7,12 +7,16 @@ import ProductForm from '../../components/admin/ProductForm';
 import './ProductManager.css';
 
 const ProductManager = () => {
-    const { products, loading, error, addProduct, updateProduct, deleteProduct } = useProducts();
+    const { products, loading, error, fetchProducts, addProduct, updateProduct, deleteProduct } = useProducts();
     const [isFormVisible, setIsFormVisible] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
     const [actionError, setActionError] = useState(null);
     const [successMessage, setSuccessMessage] = useState(''); // State for success message
     const { token } = useContext(AuthContext);
+
+    useEffect(() => {
+        fetchProducts();
+    }, [fetchProducts]);
 
     const clearMessages = () => {
         setActionError(null);

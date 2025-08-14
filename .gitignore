@@ -1,0 +1,4 @@
+.venv/
+PamBri/frontend/node_modules/
+PamBri/backend/__pycache__/
+PamBri/backend/pam/*

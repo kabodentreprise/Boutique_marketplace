@@ -1,5 +1,19 @@
-
 from pydantic import BaseModel, EmailStr, model_validator, Field
+from typing import List, Optional
+from datetime import datetime
+
+# --- Schémas pour les Boutiques ---
+class BoutiqueBase(BaseModel):
+    name: str
+
+class BoutiqueCreate(BoutiqueBase):
+    pass
+
+class Boutique(BoutiqueBase):
+    id: str
+    id_utilisateur: str
+
+    model_config = { "from_attributes": True }
 from typing import List, Optional
 from datetime import datetime
 import re
@@ -31,6 +45,8 @@ class ProfileUpdate(BaseModel):
 
 class UserCreate(UserBase):
     password: str
+    nom: str
+    prenoms: str
     first_name: Optional[str] = None
     last_name: Optional[str] = None
 
@@ -55,6 +71,9 @@ class UserActiveStatusUpdate(BaseModel):
 
 class UserRoleUpdate(BaseModel):
     role: str
+
+
+
 
 class UserPasswordChange(BaseModel):
     current_password: str
@@ -96,7 +115,6 @@ class ProductForOrderItem(BaseModel):
 class CategoryBase(BaseModel):
     name: str
     description: Optional[str] = None
-    image_url: Optional[str] = None # Ajout du champ image_url
 
 class CategoryCreate(CategoryBase):
     pass
@@ -114,11 +132,12 @@ class CategoryWithProductCount(Category):
 # --- Schémas pour les Produits ---
 class ProductBase(BaseModel):
     name: str
-    description: Optional[str] = None
     price: float
     quantity: int
+    description: Optional[str] = None
     image_url: Optional[str] = None
-    category_id: Optional[int] = None
+    category_id: Optional[str] = None
+    id_boutique: str
 
 class ProductCreate(ProductBase):
     pass
@@ -129,10 +148,12 @@ class ProductUpdate(BaseModel):
     price: Optional[float] = None
     quantity: Optional[int] = None
     image_url: Optional[str] = None
-    category_id: Optional[int] = None
+    category_id: Optional[str] = None
 
 class Product(ProductBase):
-    id: int
+    id: str
+    created_at: datetime
+    id_boutique: str
     category: Optional[CategoryForProduct] = None
 
     model_config = { "from_attributes": True }
@@ -218,9 +239,11 @@ class Order(OrderBase):
 
 class OrderUpdateByAdmin(BaseModel):
     livreur_id: Optional[int] = None
-    tracking_number: Optional[str] = None
     status: Optional[str] = None
+    tracking_number: Optional[str] = None
 
+class OrderStatusUpdate(BaseModel):
+    status: str
 
 class OrderUpdateByLivreur(BaseModel):
     status: str
@@ -233,13 +256,18 @@ class CartItemBase(BaseModel):
 class CartItemCreate(CartItemBase):
     pass
 
-class CartItem(BaseModel):
+# --- Schéma pour les produits dans le panier ---
+class ProductForCartItem(BaseModel):
     id: int
     name: str
     price: float
     image_url: Optional[str] = None
-    quantity: int
 
+    model_config = { "from_attributes": True }
+
+class CartItem(CartItemBase):
+    id: int
+    product: ProductForCartItem
 
     model_config = { "from_attributes": True }
 
@@ -274,6 +302,18 @@ class PaginationInfo(BaseModel):
 class ProductsResponse(BaseModel):
     products: List[Product]
     pagination: PaginationInfo
+
+class OrdersResponse(BaseModel):
+    orders: List[Order]
+    pagination: PaginationInfo
+
+# =========== Shipping Schemas ===========
+class ShippingOption(BaseModel):
+    id: int
+    name: str
+    price: float
+    estimated_delivery: str
+
 
 # ==============================================================================
 # SCHÉMA POUR LE FORMULAIRE DE CONTACT

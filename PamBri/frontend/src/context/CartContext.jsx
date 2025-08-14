@@ -22,7 +22,15 @@ export const CartProvider = ({ children }) => {
             });
             if (!response.ok) throw new Error('Failed to fetch cart');
             const data = await response.json();
-            return data.items || []; // S'attendre à une structure { items: [...] }
+            // S'assurer de retourner la liste d'articles, même si la réponse est l'objet panier entier
+            if (data && Array.isArray(data.items)) {
+                return data.items;
+            }
+            // Gérer le cas où la réponse est directement une liste (moins probable mais plus sûr)
+            if (Array.isArray(data)) {
+                return data;
+            }
+            return [];
         } catch (error) {
             console.error("Error fetching cart from API:", error);
             return [];

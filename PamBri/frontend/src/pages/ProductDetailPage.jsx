@@ -3,6 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import { formatPrice } from '../utils/currency';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHeart } from '@fortawesome/free-regular-svg-icons';
+import { faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
 import './ProductDetailPage.css';
 
 const ProductDetailPage = () => {
@@ -23,7 +26,7 @@ const ProductDetailPage = () => {
             setError(null); // Reset error on new fetch
 
             // Fetch product details
-            const productResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products/${id}`);
+            const productResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products/${id}/`);
             if (!productResponse.ok) {
                 throw new Error('Produit non trouvé');
             }
@@ -31,7 +34,7 @@ const ProductDetailPage = () => {
             setProduct(productData);
 
             // Fetch product reviews
-            const reviewsResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products/${id}/reviews`);
+            const reviewsResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products/${id}/reviews/`);
             if (reviewsResponse.ok) {
                 const reviewsData = await reviewsResponse.json();
                 setReviews(reviewsData);
@@ -55,8 +58,27 @@ const ProductDetailPage = () => {
         }
     };
 
-    fetchData();
+        fetchData();
 }, [id, token]);
+
+  const getImageUrl = (url) => {
+    if (!url) {
+      return 'https://via.placeholder.com/300'; // Placeholder
+    }
+    if (url.startsWith('http')) {
+      return url; // Déjà une URL absolue
+    }
+
+    let correctedUrl = url;
+    if (correctedUrl.startsWith('images/')) {
+      correctedUrl = `static/${correctedUrl.substring('images/'.length)}`;
+    }
+
+    const baseUrl = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, ''); // Enlève le slash final
+    const imageUrl = correctedUrl.startsWith('/') ? correctedUrl.substring(1) : correctedUrl;
+
+    return `${baseUrl}/${imageUrl}`;
+  };
 
   const handleFavoriteToggle = () => {
     if (!token) return;
@@ -119,7 +141,7 @@ const ProductDetailPage = () => {
     <div className="product-detail-page">
       <div className="product-detail-container">
         <div className="product-image-container">
-          <img src={product.image_url} alt={product.name} className="product-detail-image" />
+          <img src={getImageUrl(product.image_url)} alt={product.name} className="product-detail-image" />
         </div>
         <div className="product-info-container">
           <h1>{product.name}</h1>
@@ -128,8 +150,8 @@ const ProductDetailPage = () => {
           <div className="product-actions">
             <button onClick={() => addToCart(product)} className="add-to-cart-btn">Ajouter au panier</button>
             {user && (
-              <button onClick={handleFavoriteToggle} className={`favorite-btn ${isFavorite ? 'is-favorite' : ''}`}>
-                ❤
+              <button onClick={handleFavoriteToggle} className={`favorite-btn ${isFavorite ? 'is-favorite' : ''}`} aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}>
+                <FontAwesomeIcon icon={isFavorite ? faHeartSolid : faHeart} />
               </button>
             )}
           </div>

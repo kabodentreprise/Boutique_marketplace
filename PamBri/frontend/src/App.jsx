@@ -31,12 +31,15 @@ import LivreurRoute from './components/LivreurRoute';
 import LivreurOrdersPage from './pages/livreur/LivreurOrdersPage';
 import Toast from './components/Toast';
 import DashboardPage from './pages/DashboardPage';
-import { useAuth } from './context/AuthContext';
+import LivreurDashboardPage from './pages/LivreurDashboardPage';
+import { useContext } from 'react';
+import { AuthContext } from './context/AuthContext';
+
 
 import './App.css';
 
 function App() {
-  const { user } = useAuth();
+  const { user } = useContext(AuthContext);
 
   return (
       <div className="App">
@@ -47,6 +50,8 @@ function App() {
             <Route index element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/product/:id" element={<ProductDetailPage />} />
+
             <Route path="/cart" element={<CartPage />} />
             <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
             <Route path="/help" element={<HelpPage />} />
@@ -73,7 +78,7 @@ function App() {
               }
             >
               {/* Redirection par défaut vers la gestion des produits */}
-              <Route index element={<Navigate to="/dashboard/products" replace />} /> 
+              <Route index element={<AdminDashboard />} /> 
               <Route path="products" element={<ProductManager />} />
               <Route path="categories" element={<CategoryManager />} />
               <Route path="orders" element={<AdminOrdersPage />} />
@@ -89,6 +94,15 @@ function App() {
               element={
                 <LivreurRoute>
                   <LivreurOrdersPage />
+                </LivreurRoute>
+              }
+            />
+
+            <Route 
+              path="/livreur/dashboard"
+              element={
+                <LivreurRoute>
+                  <LivreurDashboardPage />
                 </LivreurRoute>
               }
             />

@@ -69,13 +69,15 @@ const Header = () => {
               {isMenuOpen && (
                 <div className="dropdown-content">
                   <Link to="/profile" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mon Profil</Link>
-                  <Link to="/my-orders" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mes Commandes</Link>
+                  {user && user.role !== 'livreur' && (
+                    <Link to="/my-orders" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mes Commandes</Link>
+                  )}
                   <Link to="/favorites" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mes Favoris</Link>
                   {user && user.role === 'admin' && (
                     <Link to="/dashboard" onClick={() => setIsMenuOpen(false)} className="dropdown-item admin-dashboard-link">Tableau de bord</Link>
                   )}
                   {user && user.role === 'livreur' && (
-                    <Link to="/livreur/orders" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Mes Livraisons</Link>
+                    <Link to="/livreur/dashboard" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Tableau de bord</Link>
                   )}
                   <hr className="dropdown-divider" />
                   <Link to="/support" onClick={() => setIsMenuOpen(false)} className="dropdown-item">Aide et Support</Link>

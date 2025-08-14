@@ -32,7 +32,7 @@ def create_admin_user(db: Session, user_data: schemas.UserCreate):
         return
 
     hashed_password = get_password_hash(user_data.password)
-    db_user = models.User(
+    db_user = models.Utilisateur(
         email=user_data.email,
         username=user_data.username,
         hashed_password=hashed_password,

@@ -70,13 +70,13 @@ def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth2_
         raise credentials_exception
     return user
 
-def get_current_active_user(current_user: models.User = Depends(get_current_user)):
+def get_current_active_user(current_user: models.Utilisateur = Depends(get_current_user)):
     # In a real app, you might check if the user is active
     # if not current_user.is_active:
     #     raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
-def get_current_admin_user(current_user: models.User = Depends(get_current_active_user)):
+def get_current_admin_user(current_user: models.Utilisateur = Depends(get_current_active_user)):
     """Vérifie si l'utilisateur actuel est un administrateur."""
     if current_user.role != "admin":
         raise HTTPException(
@@ -85,7 +85,7 @@ def get_current_admin_user(current_user: models.User = Depends(get_current_activ
         )
     return current_user
 
-def get_current_livreur_user(current_user: models.User = Depends(get_current_active_user)):
+def get_current_livreur_user(current_user: models.Utilisateur = Depends(get_current_active_user)):
     """Vérifie si l'utilisateur actuel est un livreur ou un administrateur."""
     if current_user.role not in ["livreur", "admin"]:
         raise HTTPException(
