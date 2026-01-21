@@ -1,8 +1,0 @@
-.admin-layout {
-    display: flex;
-}
-
-.admin-content {
-    flex-grow: 1;
-    padding: 2rem;
-}

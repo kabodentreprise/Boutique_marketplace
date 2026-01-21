@@ -1,0 +1,46 @@
+{
+    "name": "frontend",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "start": "vite",
+        "build": "vite build",
+        "lint": "eslint .",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "@emotion/react": "^11.14.0",
+        "@emotion/styled": "^11.14.1",
+        "@fortawesome/fontawesome-svg-core": "^6.7.2",
+        "@fortawesome/free-regular-svg-icons": "^6.7.2",
+        "@fortawesome/free-solid-svg-icons": "^6.7.2",
+        "@fortawesome/react-fontawesome": "^0.2.2",
+        "@mui/icons-material": "^7.3.4",
+        "@mui/material": "^7.3.5",
+        "@mui/system": "^7.3.3",
+        "@mui/x-data-grid": "^8.14.1",
+        "axios": "^1.12.2",
+        "fedapay": "^1.2.4",
+        "fedapay-reactjs": "^1.1.2",
+        "framer-motion": "^12.23.24",
+        "jspdf": "^3.0.4",
+        "jspdf-autotable": "^5.0.2",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1",
+        "react-router-dom": "^7.6.3",
+        "recharts": "^3.6.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.29.0",
+        "@types/react": "^18.3.3",
+        "@types/react-dom": "^18.3.0",
+        "@vitejs/plugin-react": "^4.5.2",
+        "eslint": "^9.29.0",
+        "eslint-plugin-react-hooks": "^5.2.0",
+        "eslint-plugin-react-refresh": "^0.4.20",
+        "globals": "^16.2.0",
+        "vite": "^7.0.0"
+    }
+}
