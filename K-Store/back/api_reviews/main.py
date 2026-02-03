@@ -8,8 +8,8 @@ import os
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(
-    title="Microservice Panier, Avis et Favoris",
-    description="API pour la gestion DES AVIS",
+    title="Microservice Avis et Modération",
+    description="API pour la gestion des avis utilisateurs et outils de modération",
     version="1.0.0"
 )
 

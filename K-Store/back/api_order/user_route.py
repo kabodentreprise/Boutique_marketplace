@@ -3,10 +3,12 @@ import logging
 from typing import Optional
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
 from sqlalchemy.orm import Session
 from database import get_db
-from utils import get_order, update_order_status_to_delivered, create_order, get_orders_by_user
+from database import get_db
+from utils import get_order, update_order_status_to_delivered, create_order, get_orders_by_user, generate_order_pdf
 from security import get_current_active_user, get_current_admin, get_current_user
 from models import Products, Utilisateur
 from schemas import OrderOut, OrderStatus, OrderCreate
@@ -48,6 +50,31 @@ async def create_new_order(
     except Exception as e:
         print(f"Erreur création commande: {e}")
         raise HTTPException(status_code=500, detail="Erreur interne lors de la création de la commande")
+
+@router.get("/users/orders/{order_id}/invoice")
+async def get_order_invoice(
+    order_id: str,
+    db: Session = Depends(get_db),
+    current_user: Utilisateur = Depends(get_current_user)
+):
+    """Télécharge la facture PDF d'une commande."""
+    order = get_order(db, order_id)
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Commande non trouvée")
+    
+    # Vérifier la propriété
+    if order.id_utilisateur != current_user.id:
+        raise HTTPException(status_code=403, detail="Vous n'êtes pas autorisé à accéder à cette facture")
+    
+    pdf_buffer = generate_order_pdf(order)
+    
+    filename = f"facture_{order.id[:8]}.pdf"
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
 
 @router.put("/users/orders/{order_id}/mark-delivered", response_model=OrderOut)
 def mark_order_as_delivered(

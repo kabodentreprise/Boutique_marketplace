@@ -64,10 +64,7 @@ const SuivreOrderPages = () => {
       // Trier par date décroissante
       const sortedOrders = res.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       // Filter: Only show paid/processed orders
-      const filteredOrders = sortedOrders.filter(order =>
-        ['payé', 'prêt', 'en_chemin', 'livré'].includes(order.status)
-      );
-      setOrders(filteredOrders);
+      setOrders(sortedOrders);
     } catch (err) {
       setError("Impossible de charger vos commandes.");
     } finally {
@@ -267,7 +264,7 @@ const SuivreOrderPages = () => {
                 )}
 
                 {/* Boutons d'action */}
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2, alignItems: 'center', gap: 1 }}>
                   {isPending && !isProcessingPayment && !showSuccessDialog && (
                     <FedaCheckoutButton options={checkoutOptions}>
                       <Button variant="contained" color="warning" startIcon={<PaymentIcon />}>
@@ -282,6 +279,7 @@ const SuivreOrderPages = () => {
                   )}
 
                   {order.status === "en_chemin" && (
+
                     <Button
                       variant="contained"
                       color="success"

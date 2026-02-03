@@ -6,7 +6,7 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import axios from 'axios';
 
 // CORRECTION : Utilisation de l'API Gateway unifié
-const API_FOOTER_URL = import.meta.env.VITE_VITE_API_FOOTER_URL ;
+const API_FOOTER_URL = import.meta.env.VITE_API_FOOTER_URL;
 
 // Couleurs K-Store
 const KHC_BLUE = '#264A67';
@@ -23,23 +23,23 @@ const AboutPage = () => {
             try {
                 setLoading(true);
                 setError(null);
-                
+
                 // CORRECTION : Appel à la bonne route API
                 console.log('Chargement contenu À propos...');
                 const response = await axios.get(
                     `${API_FOOTER_URL}/api/about-content`,
                     { timeout: 10000 }
                 );
-                
+
                 setAboutContent(response.data);
                 console.log('Contenu À propos chargé:', response.data.title);
-                
+
             } catch (err) {
                 console.error(' Erreur chargement À propos:', err);
-                
+
                 // estion d'erreurs améliorée
                 let errorMessage = "Échec du chargement du contenu de la page 'À propos'.";
-                
+
                 if (axios.isAxiosError(err)) {
                     if (err.code === 'NETWORK_ERROR' || err.code === 'ECONNREFUSED') {
                         errorMessage = "Impossible de se connecter au serveur. Vérifiez votre connexion internet.";
@@ -49,9 +49,9 @@ const AboutPage = () => {
                         errorMessage = "Erreur serveur. Veuillez réessayer plus tard.";
                     }
                 }
-                
+
                 setError(errorMessage);
-                
+
                 // Contenu par défaut en cas d'erreur
                 setAboutContent({
                     title: "À propos de K-Store : Notre Histoire",
@@ -72,12 +72,12 @@ const AboutPage = () => {
 
     if (loading) {
         return (
-            <Container maxWidth="md" sx={{ 
-                mt: 6, 
-                mb: 8, 
-                display: 'flex', 
-                justifyContent: 'center', 
-                alignItems: 'center', 
+            <Container maxWidth="md" sx={{
+                mt: 6,
+                mb: 8,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
                 minHeight: '60vh',
                 flexDirection: 'column'
             }}>
@@ -101,12 +101,12 @@ const AboutPage = () => {
     };
 
     return (
-        <Container maxWidth="md" sx={{ 
-            mt: 6, 
-            mb: 8, 
-            backgroundColor: KHC_LIGHT_BLUE, 
-            borderRadius: 3, 
-            p: { xs: 2, md: 5 }, 
+        <Container maxWidth="md" sx={{
+            mt: 6,
+            mb: 8,
+            backgroundColor: KHC_LIGHT_BLUE,
+            borderRadius: 3,
+            p: { xs: 2, md: 5 },
             boxShadow: '0px 15px 30px rgba(0, 0, 0, 0.1)',
             border: `2px solid ${KHC_BLUE}`
         }}>
@@ -139,11 +139,11 @@ const AboutPage = () => {
             </Typography>
 
             {/* Section Histoire */}
-            <Paper elevation={3} sx={{ 
-                p: { xs: 3, sm: 5 }, 
-                borderRadius: 3, 
-                backgroundColor: '#FFFFFF', 
-                mb: 4, 
+            <Paper elevation={3} sx={{
+                p: { xs: 3, sm: 5 },
+                borderRadius: 3,
+                backgroundColor: '#FFFFFF',
+                mb: 4,
                 border: `2px solid ${KHC_GOLD}`,
                 transition: 'transform 0.3s ease-in-out',
                 '&:hover': {
@@ -157,8 +157,8 @@ const AboutPage = () => {
                         {currentAboutContent.history_title}
                     </Typography>
                 </Box>
-                <Typography variant="body1" paragraph sx={{ 
-                    lineHeight: 1.8, 
+                <Typography variant="body1" paragraph sx={{
+                    lineHeight: 1.8,
                     whiteSpace: 'pre-wrap',
                     color: '#333',
                     fontSize: '1.1rem'
@@ -168,11 +168,11 @@ const AboutPage = () => {
             </Paper>
 
             {/* Section Aujourd'hui */}
-            <Paper elevation={3} sx={{ 
-                p: { xs: 3, sm: 5 }, 
-                borderRadius: 3, 
-                backgroundColor: '#FFFFFF', 
-                mb: 4, 
+            <Paper elevation={3} sx={{
+                p: { xs: 3, sm: 5 },
+                borderRadius: 3,
+                backgroundColor: '#FFFFFF',
+                mb: 4,
                 border: `2px solid ${KHC_GOLD}`,
                 transition: 'transform 0.3s ease-in-out',
                 '&:hover': {
@@ -186,8 +186,8 @@ const AboutPage = () => {
                         {currentAboutContent.restaurant_today_title}
                     </Typography>
                 </Box>
-                <Typography variant="body1" paragraph sx={{ 
-                    lineHeight: 1.8, 
+                <Typography variant="body1" paragraph sx={{
+                    lineHeight: 1.8,
                     whiteSpace: 'pre-wrap',
                     color: '#333',
                     fontSize: '1.1rem'
@@ -197,10 +197,10 @@ const AboutPage = () => {
             </Paper>
 
             {/* Section Réalisations */}
-            <Paper elevation={3} sx={{ 
-                p: { xs: 3, sm: 5 }, 
-                borderRadius: 3, 
-                backgroundColor: '#FFFFFF', 
+            <Paper elevation={3} sx={{
+                p: { xs: 3, sm: 5 },
+                borderRadius: 3,
+                backgroundColor: '#FFFFFF',
                 border: `2px solid ${KHC_GOLD}`,
                 transition: 'transform 0.3s ease-in-out',
                 '&:hover': {
@@ -214,8 +214,8 @@ const AboutPage = () => {
                         {currentAboutContent.achievements_title}
                     </Typography>
                 </Box>
-                <Typography variant="body1" sx={{ 
-                    lineHeight: 1.8, 
+                <Typography variant="body1" sx={{
+                    lineHeight: 1.8,
                     whiteSpace: 'pre-wrap',
                     color: '#333',
                     fontSize: '1.1rem'

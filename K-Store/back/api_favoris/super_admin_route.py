@@ -18,7 +18,7 @@ router = APIRouter()
 # ENDPOINTS SUPER ADMIN - ANALYTIQUES PRODUITS
 # =============================================================================
 
-@router.get("/super-admin/product/{product_id}/favorites-count")
+@router.get("/favorites/count/{product_id}")
 def get_product_favorites_count(
     product_id: str,
     current_user: Utilisateur = Depends(get_current_super_admin),
@@ -75,7 +75,7 @@ def get_product_favorites_count(
 # ENDPOINTS SUPER ADMIN - STATISTIQUES GLOBALES
 # =============================================================================
 
-@router.get("/super-admin/products/popular")
+@router.get("/popular/products")
 def get_most_popular_products(
     current_user: Utilisateur = Depends(get_current_super_admin),
     db: Session = Depends(get_db),
@@ -169,103 +169,11 @@ def get_most_popular_products(
             detail=f"Erreur lors de la récupération des produits populaires: {str(e)}"
         )
 
-@router.get("/super-admin/products/analytics")
-def get_products_analytics(
-    current_user: Utilisateur = Depends(get_current_super_admin),
-    db: Session = Depends(get_db),
-    days: int = Query(30, ge=1, le=365)
-):
-    """
-    📈 SUPER ADMIN: Statistiques analytiques complètes sur les produits
-    """
-    try:
-        # Date de début pour la période analysée
-        start_date = datetime.utcnow() - timedelta(days=days)
-        
-        # Statistiques générales
-        total_products = db.query(Products).count()
-        out_of_stock_products = db.query(Products).filter(Products.quantity == 0).count()
-        low_stock_products = db.query(Products).filter(Products.quantity < 10).count()
-        
-        # Produits récemment ajoutés
-        recent_products = (
-            db.query(Products)
-            .filter(Products.created_at >= start_date)
-            .count()
-        )
-        
-        # Statistiques des avis
-        total_reviews = db.query(Reviews).count()
-        recent_reviews = (
-            db.query(Reviews)
-            .filter(Reviews.created_at >= start_date)
-            .count()
-        )
-        
-        # Moyenne des notes globale
-        avg_rating_result = db.query(func.avg(Reviews.rating)).scalar()
-        average_rating = round(float(avg_rating_result or 0), 1)
-        
-        # Statistiques des favoris
-        total_favorites = db.query(Favorites).count()
-        
-        # Produits les mieux notés
-        best_rated_products = (
-            db.query(
-                Products,
-                func.avg(Reviews.rating).label('avg_rating'),
-                func.count(Reviews.id).label('reviews_count')
-            )
-            .outerjoin(Reviews, Products.id == Reviews.id_product)
-            .group_by(Products.id)
-            .having(func.count(Reviews.id) >= 3)  # Au moins 3 avis
-            .order_by(desc('avg_rating'))
-            .limit(10)
-            .all()
-        )
-        
-        best_rated_data = []
-        for product, avg_rating, reviews_count in best_rated_products:
-            if avg_rating:  # S'assurer qu'il y a une note moyenne
-                best_rated_data.append({
-                    "product_id": product.id,
-                    "name": product.name,
-                    "average_rating": round(float(avg_rating), 1),
-                    "reviews_count": reviews_count,
-                    "price": float(product.price)
-                })
-        
-        return {
-            "period_days": days,
-            "general_statistics": {
-                "total_products": total_products,
-                "out_of_stock_products": out_of_stock_products,
-                "low_stock_products": low_stock_products,
-                "recently_added_products": recent_products
-            },
-            "reviews_statistics": {
-                "total_reviews": total_reviews,
-                "recent_reviews": recent_reviews,
-                "average_rating": average_rating
-            },
-            "favorites_statistics": {
-                "total_favorites": total_favorites
-            },
-            "best_rated_products": best_rated_data
-        }
-        
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Erreur lors de la récupération des analytiques: {str(e)}"
-        )
-
-
 # =============================================================================
 # ENDPOINTS SUPER ADMIN - TABLEAU DE BORD
 # =============================================================================
 
-@router.get("/super-admin/dashboard/stats")
+@router.get("/dashboard/stats")
 def get_super_admin_dashboard_stats(
     current_user: Utilisateur = Depends(get_current_super_admin),
     db: Session = Depends(get_db)
@@ -345,7 +253,7 @@ def get_super_admin_dashboard_stats(
 # ENDPOINTS SUPER ADMIN - GESTION UTILISATEURS
 # =============================================================================
 
-@router.get("/super-admin/users/stats")
+@router.get("/users/stats")
 def get_users_stats(
     current_user: Utilisateur = Depends(get_current_super_admin),
     db: Session = Depends(get_db)
@@ -428,7 +336,7 @@ def get_users_stats(
 # ENDPOINTS SUPER ADMIN - SANTÉ SYSTÈME
 # =============================================================================
 
-@router.get("/super-admin/system/health")
+@router.get("/system/health")
 def get_system_health(
     current_user: Utilisateur = Depends(get_current_super_admin),
     db: Session = Depends(get_db)

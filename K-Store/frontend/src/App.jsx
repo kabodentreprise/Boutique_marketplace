@@ -10,13 +10,13 @@ import LoginPage from './pages/LoginPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import AboutPage from './pages/AboutPage';
 import PolitiqueConfidentialitePage from './pages/PolitiqueConfidentialitePage';
-import AppSettingsManagementPage from './pages/AppSettingsManagementPage';
+import SuperAdminSettingsPage from './pages/SuperAdminSettingsPage';
 import RegisterPage from './pages/RegisterPage';
 import CartPage from './pages/CartPage';
-import ProductManager from './pages/ProductManager';
-import CategoryManager from './pages/CategoryManager';
-import UserManager from './pages/UserManager';
-import StockManager from './pages/StockManager';
+import AdminProductPage from './pages/AdminProductPage';
+import AdminCategoryPage from './pages/AdminCategoryPage';
+import SuperAdminUserManager from './pages/SuperAdminUserManager';
+import AdminStockPage from './pages/AdminStockPage';
 import SuivreOrderPage from './pages/SuivreOrderPage';
 import AdminDashboard from './pages/AdminDashboard';
 import HelpPage from './pages/HelpPage';
@@ -32,14 +32,15 @@ import LivreurDashboard from './pages/LivreurDashboard';
 import DonPage from './pages/DonPage';
 import SuperAdminDonsPage from './pages/SuperAdminDonsPage';
 import SuperAdminDashboard from './pages/SuperAdminDashboard';
-import OrderManager from './pages/OrderManager';
+import AdminOrderPage from './pages/AdminOrderPage';
 import AdminPrixLivraisonPage from './pages/AdminPrixLivraisonPage';
 import ProtectedRoute from './Auth/ProtectedRoute';
 import ProtectedAdminRoute from './Auth/ProtectedAdminRoute';
 import ProtectedLivreurRoute from './Auth/ProtectedLivreurRoute';
 import ProtectedSuperAdminRoute from './Auth/ProtectedSuperAdminRoute';
 import { Box } from '@mui/material';
-import ReviewsPage from './pages/ReviewsPage';
+import SuperAdminReviewsPage from './pages/SuperAdminReviewsPage';
+import AdminReviewsPage from './pages/AdminReviewsPage';
 import LivreurHistorique from './pages/LivreurHistorique';
 import MyDonationsHistoryPage from './pages/MyDonationsHistoryPage';
 
@@ -91,11 +92,12 @@ function App() {
           }
         >
           <Route index element={<AdminDashboard />} />
-          <Route path="products" element={<ProductManager />} />
-          <Route path="categories" element={<CategoryManager />} />
-          <Route path="orders" element={<OrderManager />} />
-          <Route path="stock" element={<StockManager />} />
+          <Route path="products" element={<AdminProductPage />} />
+          <Route path="categories" element={<AdminCategoryPage />} />
+          <Route path="orders" element={<AdminOrderPage />} />
+          <Route path="stock" element={<AdminStockPage />} />
           <Route path="livraison-prix" element={<AdminPrixLivraisonPage />} />
+          <Route path="reviews" element={<AdminReviewsPage />} />
         </Route>
 
         {/* Layout livreur avec route de protection */}
@@ -123,10 +125,10 @@ function App() {
           }
         >
           <Route index element={<SuperAdminDashboard />} />
-          <Route path="users" element={<UserManager />} />
+          <Route path="users" element={<SuperAdminUserManager />} />
           <Route path="don" element={<SuperAdminDonsPage />} />
-          <Route path="settings" element={<AppSettingsManagementPage />} />
-          <Route path="avis" element={<ReviewsPage />} />
+          <Route path="settings" element={<SuperAdminSettingsPage />} />
+          <Route path="avis" element={<SuperAdminReviewsPage />} />
         </Route>
       </Routes>
     </Box>

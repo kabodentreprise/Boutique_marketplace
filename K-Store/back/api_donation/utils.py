@@ -7,6 +7,13 @@ from models import Utilisateur, Products, Donation, Facture, CartItems, Orders, 
 from typing import List, Optional
 from schemas import DonationCreate, VillePrixOut, PrixLivraisonCreate, PrixLivraisonUpdate, OrderCreate, OrderItemOut
 import re, os
+import io
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from sqlalchemy.orm import joinedload
 
 
 # --- Fonctions CRUD pour les Dons (Donations) ---
@@ -45,3 +52,45 @@ def get_all_donation(db: Session):
     return db.query(Donation).order_by(Donation.date_creation.desc()).all()
 
 
+def get_donation_with_relations(db: Session, donation_id: str) -> Optional[Donation]:
+    """Récupère un don avec son utilisateur."""
+    return db.query(Donation).options(
+        joinedload(Donation.utilisateur)
+    ).filter(Donation.id == donation_id).first()
+
+
+def generate_donation_pdf(donation: Donation) -> io.BytesIO:
+    """Génère un reçu PDF pour un don."""
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4)
+    styles = getSampleStyleSheet()
+    
+    elements = []
+
+    # Title
+    elements.append(Paragraph("REÇU DE DON", styles['Title']))
+    elements.append(Spacer(1, 12))
+
+    # Content
+    # On gère le cas où l'utilisateur n'est pas chargé ou nom/prénom manquants
+    prenoms = donation.utilisateur.prenoms if donation.utilisateur else "Donateur"
+    nom = donation.utilisateur.nom if donation.utilisateur else "Inconnu"
+    
+    content = f"""
+    Ce reçu confirme que <b>{prenoms} {nom}</b> a effectué un don d'un montant de :
+    <br/><br/>
+    <font size="16"><b>{float(donation.montant):,.0f} FCFA</b></font>
+    <br/><br/>
+    Date du don : {donation.date_creation.strftime('%d/%m/%Y')}
+    <br/><br/>
+    Kabod Entreprise vous remercie chaleureusement pour votre générosité. Votre contribution aide à soutenir nos initiatives.
+    """
+    elements.append(Paragraph(content, styles['Normal']))
+    
+    elements.append(Spacer(1, 48))
+    elements.append(Paragraph(f"Fait à Cotonou, le {datetime.now().strftime('%d/%m/%Y')}", styles['Normal']))
+    elements.append(Paragraph("La Direction de Kabod", styles['Normal']))
+
+    doc.build(elements)
+    buffer.seek(0)
+    return buffer

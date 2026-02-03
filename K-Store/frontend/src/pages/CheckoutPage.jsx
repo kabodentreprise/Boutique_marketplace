@@ -11,129 +11,445 @@ import {
     Divider,
     TextField,
     Button,
-    Radio,
-    RadioGroup,
-    FormControlLabel,
-    FormControl,
     Alert,
     CircularProgress,
     Dialog,
     DialogTitle,
     DialogContent,
-    DialogContentText,
+    DialogActions,
     Stack,
     Paper,
     InputAdornment,
     Fade,
-    Chip,
-    Avatar,
-    DialogActions,
+    Slide,
+    Grow,
+    alpha,
+    useTheme,
+    useMediaQuery,
+    Stepper,
+    Step,
+    StepLabel,
+    Badge,
+    Container,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
-    TableRow
+    TableRow,
+    IconButton,
+    Tooltip
 } from '@mui/material';
 import {
-    ShoppingCart,
-    Payment,
-    Person,
-    Email,
-    Phone,
-    LocationOn,
-    CheckCircle,
-    Error as ErrorIcon,
-    ArrowBack,
-    ReceiptLong,
-    Info as InfoIcon
+    ShoppingCart as ShoppingCartIcon,
+    Payment as PaymentIcon,
+    Person as PersonIcon,
+    Email as EmailIcon,
+    Phone as PhoneIcon,
+    LocationOn as LocationIcon,
+    CheckCircle as CheckCircleIcon,
+    ArrowBack as ArrowBackIcon,
+    ReceiptLong as ReceiptIcon,
+    Info as InfoIcon,
+    LocalShipping as ShippingIcon,
+    Smartphone as SmartphoneIcon,
+    Lock as LockIcon,
+    VerifiedUser as VerifiedUserIcon,
+    ArrowForward as ArrowForwardIcon,
+    Security as SecurityIcon,
+    Delete as DeleteIcon,
+    Add as AddIcon,
+    Remove as RemoveIcon
 } from '@mui/icons-material';
+import { keyframes } from '@emotion/react';
 
+// ========== ANIMATIONS ==========
+const fadeInUp = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
+const pulseAnimation = keyframes`
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+`;
+
+const slideInRight = keyframes`
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+`;
+
+const bounceIn = keyframes`
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); opacity: 1; }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+`;
+
+// ========== CONFIGURATION API ==========
 const ORDER_API_URL = import.meta.env.VITE_API_ORDER_URL;
 const LIVRAISON_API_URL = import.meta.env.VITE_API_LIVRAISON_URL;
-const API_GATEWAY_URL = import.meta.env.VITE_API_GATEWAY_URL;
+const PAYEMENT_API_URL = import.meta.env.VITE_API_PAYEMENT_URL;
 const FEDA_PUBLIC_KEY = import.meta.env.VITE_FEDAPAY_PUBLIC_KEY || import.meta.env.VITE_FEDA_PUBLIC_KEY;
 
+// ========== COMPOSANT RÉSUMÉ COMMANDE HORIZONTAL ==========
+const OrderSummaryTable = ({ cartItems, shippingCost, onEditCart, onUpdateQuantity }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+
+    const itemsTotal = cartItems.reduce(
+        (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1),
+        0
+    );
+
+    const totalAmount = itemsTotal + Number(shippingCost || 0);
+
+    if (isMobile) {
+        return (
+            <Card sx={{
+                borderRadius: 3,
+                border: '1px solid',
+                borderColor: alpha('#667eea', 0.1),
+                boxShadow: '0 8px 32px rgba(102, 126, 234, 0.1)',
+                backgroundColor: '#ffffff',
+                mb: 4
+            }}>
+                <CardContent sx={{ p: 3 }}>
+                    <Typography variant="h5" sx={{
+                        fontWeight: 800,
+                        mb: 3,
+                        color: '#1a237e',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1
+                    }}>
+                        <ReceiptIcon sx={{ color: '#667eea' }} />
+                        Votre Commande
+                    </Typography>
+
+                    {/* Liste des articles en mobile */}
+                    {cartItems.map((item, index) => (
+                        <Box key={item.id || index} sx={{
+                            mb: 2,
+                            p: 2,
+                            borderRadius: 2,
+                            backgroundColor: alpha('#667eea', 0.03),
+                            border: `1px solid ${alpha('#667eea', 0.05)}`
+                        }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 600, color: '#1a237e' }}>
+                                    {item.name || item.product_name}
+                                </Typography>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1a237e' }}>
+                                    {((item.price || 0) * (item.quantity || 1)).toLocaleString('fr-FR')} FCFA
+                                </Typography>
+                            </Box>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Typography variant="caption" color="text.secondary">
+                                    {Number(item.price || 0).toLocaleString('fr-FR')} FCFA × {item.quantity || 1}
+                                </Typography>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                    <IconButton size="small" onClick={() => onUpdateQuantity(item, -1)}>
+                                        <RemoveIcon fontSize="small" />
+                                    </IconButton>
+                                    <Typography variant="body2" sx={{ mx: 1 }}>{item.quantity || 1}</Typography>
+                                    <IconButton size="small" onClick={() => onUpdateQuantity(item, 1)}>
+                                        <AddIcon fontSize="small" />
+                                    </IconButton>
+                                </Box>
+                            </Box>
+                        </Box>
+                    ))}
+
+                    {/* Totaux mobile */}
+                    <Stack spacing={2} sx={{ mt: 3, pt: 2, borderTop: `1px solid ${alpha('#667eea', 0.1)}` }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <Typography color="text.secondary">Sous-total</Typography>
+                            <Typography fontWeight={600}>{itemsTotal.toLocaleString('fr-FR')} FCFA</Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <Typography color="text.secondary">Livraison</Typography>
+                            <Typography fontWeight={600}>{shippingCost.toLocaleString('fr-FR')} FCFA</Typography>
+                        </Box>
+                        <Divider />
+                        <Box sx={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            backgroundColor: alpha('#667eea', 0.05),
+                            p: 2,
+                            borderRadius: 2
+                        }}>
+                            <Typography variant="h6" fontWeight={800}>Total</Typography>
+                            <Typography variant="h5" fontWeight={900} sx={{ color: '#1a237e' }}>
+                                {totalAmount.toLocaleString('fr-FR')} FCFA
+                            </Typography>
+                        </Box>
+                    </Stack>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    // Version desktop - Tableau horizontal
+    return (
+        <Card sx={{
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: alpha('#667eea', 0.1),
+            boxShadow: '0 8px 32px rgba(102, 126, 234, 0.1)',
+            backgroundColor: '#ffffff',
+            mb: 4,
+            animation: `${slideInRight} 0.6s ease-out`
+        }}>
+            <CardContent sx={{ p: 3 }}>
+                <Typography variant="h5" sx={{
+                    fontWeight: 800,
+                    mb: 3,
+                    color: '#1a237e',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1
+                }}>
+                    <ReceiptIcon sx={{ color: '#667eea' }} />
+                    Récapitulatif de votre commande
+                </Typography>
+
+                <TableContainer sx={{ borderRadius: 2, border: `1px solid ${alpha('#667eea', 0.1)}` }}>
+                    <Table>
+                        <TableHead>
+                            <TableRow sx={{ backgroundColor: alpha('#667eea', 0.05) }}>
+                                <TableCell sx={{ fontWeight: 700, color: '#1a237e' }}>Produit</TableCell>
+                                <TableCell align="center" sx={{ fontWeight: 700, color: '#1a237e' }}>Prix unitaire</TableCell>
+                                <TableCell align="center" sx={{ fontWeight: 700, color: '#1a237e' }}>Quantité</TableCell>
+                                <TableCell align="center" sx={{ fontWeight: 700, color: '#1a237e' }}>Sous-total</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {cartItems.map((item, index) => (
+                                <Grow in timeout={100 + index * 50} key={item.id || index}>
+                                    <TableRow
+                                        sx={{
+                                            '&:hover': { backgroundColor: alpha('#667eea', 0.02) },
+                                            transition: 'all 0.3s ease'
+                                        }}
+                                    >
+                                        <TableCell>
+                                            <Typography variant="subtitle2" sx={{ fontWeight: 600, color: '#1a237e' }}>
+                                                {item.name || item.product_name}
+                                            </Typography>
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <Typography color="text.secondary">
+                                                {Number(item.price || 0).toLocaleString('fr-FR')} FCFA
+                                            </Typography>
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                                                <IconButton
+                                                    size="small"
+                                                    onClick={() => onUpdateQuantity(item, -1)}
+                                                    sx={{
+                                                        color: '#667eea',
+                                                        '&:hover': { backgroundColor: alpha('#667eea', 0.1) }
+                                                    }}
+                                                >
+                                                    <RemoveIcon fontSize="small" />
+                                                </IconButton>
+                                                <Typography variant="body1" sx={{ minWidth: 30, textAlign: 'center', fontWeight: 600 }}>
+                                                    {item.quantity || 1}
+                                                </Typography>
+                                                <IconButton
+                                                    size="small"
+                                                    onClick={() => onUpdateQuantity(item, 1)}
+                                                    sx={{
+                                                        color: '#667eea',
+                                                        '&:hover': { backgroundColor: alpha('#667eea', 0.1) }
+                                                    }}
+                                                >
+                                                    <AddIcon fontSize="small" />
+                                                </IconButton>
+                                            </Box>
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e' }}>
+                                                {((item.price || 0) * (item.quantity || 1)).toLocaleString('fr-FR')} FCFA
+                                            </Typography>
+                                        </TableCell>
+                                    </TableRow>
+                                </Grow>
+                            ))}
+
+                            {/* Ligne des totaux */}
+                            <TableRow sx={{ backgroundColor: alpha('#667eea', 0.03) }}>
+                                <TableCell colSpan={2}></TableCell>
+                                <TableCell align="right" sx={{ fontWeight: 700, color: '#1a237e', py: 2 }}>
+                                    Sous-total:
+                                </TableCell>
+                                <TableCell align="center" sx={{ fontWeight: 700, color: '#1a237e', py: 2 }}>
+                                    {itemsTotal.toLocaleString('fr-FR')} FCFA
+                                </TableCell>
+                            </TableRow>
+
+                            <TableRow sx={{ backgroundColor: alpha('#667eea', 0.03) }}>
+                                <TableCell colSpan={2}></TableCell>
+                                <TableCell align="right" sx={{ fontWeight: 700, color: '#1a237e', py: 2 }}>
+                                    Livraison:
+                                </TableCell>
+                                <TableCell align="center" sx={{ fontWeight: 700, color: '#1a237e', py: 2 }}>
+                                    {shippingCost.toLocaleString('fr-FR')} FCFA
+                                </TableCell>
+                            </TableRow>
+
+                            <TableRow sx={{
+                                backgroundColor: alpha('#667eea', 0.08),
+                                borderTop: `2px solid ${alpha('#667eea', 0.2)}`
+                            }}>
+                                <TableCell colSpan={2}></TableCell>
+                                <TableCell align="right" sx={{
+                                    fontWeight: 800,
+                                    color: '#1a237e',
+                                    py: 3,
+                                    fontSize: '1.1rem'
+                                }}>
+                                    TOTAL À PAYER:
+                                </TableCell>
+                                <TableCell align="center" sx={{
+                                    fontWeight: 900,
+                                    color: '#1a237e',
+                                    py: 3,
+                                    fontSize: '1.2rem'
+                                }}>
+                                    {totalAmount.toLocaleString('fr-FR')} FCFA
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+
+                {/* Bouton modifier panier */}
+                <Button
+                    variant="outlined"
+                    fullWidth
+                    onClick={onEditCart}
+                    startIcon={<ShoppingCartIcon />}
+                    sx={{
+                        mt: 3,
+                        borderRadius: 2,
+                        borderColor: alpha('#667eea', 0.3),
+                        color: '#667eea',
+                        fontWeight: 600,
+                        py: 1.5,
+                        '&:hover': {
+                            backgroundColor: alpha('#667eea', 0.1),
+                            borderColor: '#667eea'
+                        }
+                    }}
+                >
+                    Modifier mon panier
+                </Button>
+
+                {/* Garanties */}
+                <Box sx={{
+                    mt: 3,
+                    p: 2,
+                    borderRadius: 2,
+                    backgroundColor: alpha('#4caf50', 0.05),
+                    border: `1px solid ${alpha('#4caf50', 0.1)}`
+                }}>
+                    <Grid container spacing={1} alignItems="center">
+                        <Grid item xs={12} sm={4}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <LockIcon sx={{ color: '#4caf50', fontSize: 20 }} />
+                                <Typography variant="caption" fontWeight={600}>
+                                    Paiement sécurisé
+                                </Typography>
+                            </Box>
+                        </Grid>
+                        <Grid item xs={12} sm={4}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <ShippingIcon sx={{ color: '#2196f3', fontSize: 20 }} />
+                                <Typography variant="caption" fontWeight={600}>
+                                    Livraison rapide
+                                </Typography>
+                            </Box>
+                        </Grid>
+                        <Grid item xs={12} sm={4}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <VerifiedUserIcon sx={{ color: '#ff9800', fontSize: 20 }} />
+                                <Typography variant="caption" fontWeight={600}>
+                                    Garantie produit
+                                </Typography>
+                            </Box>
+                        </Grid>
+                    </Grid>
+                </Box>
+            </CardContent>
+        </Card>
+    );
+};
+
+// ========== PAGE DE PAIEMENT PRINCIPALE ==========
 const CheckoutPage = () => {
     const navigate = useNavigate();
-    const { cartItems, clearCart } = useContext(CartContext);
+    const { cartItems, clearCart, updateQuantity } = useContext(CartContext);
     const { token, user } = useContext(UserContext);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-    // États locaux pour les notifications
-    const [localError, setLocalError] = useState(null);
-    const [localSuccess, setLocalSuccess] = useState(null);
+    // États
+    const [activeStep, setActiveStep] = useState(0);
     const [loading, setLoading] = useState(false);
-    const [formValid, setFormValid] = useState(false);
+    const [error, setError] = useState(null);
+    const [success, setSuccess] = useState(null);
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+    const [orderId, setOrderId] = useState(null);
 
-    // Informations utilisateur
+    // Données du formulaire
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
         email: '',
         addressDetail: '',
         phoneNumber: '',
-        city: '',
         additionalInfo: ''
     });
 
     const [shippingOptions, setShippingOptions] = useState([]);
     const [selectedShipping, setSelectedShipping] = useState(null);
-    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-    const [orderId, setOrderId] = useState(null);
-    const [orderData, setOrderData] = useState(null);
-    const [paymentMethod, setPaymentMethod] = useState('fedapay'); // Default method
 
-    // Validation des champs
-    const validateForm = () => {
-        const { firstName, lastName, email, addressDetail, phoneNumber } = formData;
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const phoneRegex = /^(?:(?:\+|00)229)?[0-9]{8}$/;
+    // Configuration des étapes
+    const steps = [
+        { label: 'Livraison', icon: <LocationIcon /> },
+        { label: 'Paiement', icon: <PaymentIcon /> },
+        { label: 'Confirmation', icon: <CheckCircleIcon /> }
+    ];
 
-        return (
-            firstName.trim().length >= 2 &&
-            lastName.trim().length >= 2 &&
-            emailRegex.test(email) &&
-            addressDetail.trim().length >= 10 &&
-            phoneRegex.test(phoneNumber.replace(/\s/g, '')) &&
-            selectedShipping
-        );
-    };
-
-    // Charger les informations utilisateur
+    // Charger les données utilisateur
     useEffect(() => {
-        const loadUserData = async () => {
-            try {
-                if (user) {
-                    setFormData({
-                        firstName: user.prenoms || '',
-                        lastName: user.nom || '',
-                        email: user.email || '',
-                        addressDetail: user.delivery_address || '',
-                        phoneNumber: user.telephone || '',
-                        city: user.city || '',
-                        additionalInfo: ''
-                    });
-                } else if (token) {
-                    const response = await fetch(`${API_GATEWAY_URL}/api/users/me/info`, {
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
-                    if (response.ok) {
-                        const data = await response.json();
-                        setFormData(prev => ({
-                            ...prev,
-                            firstName: data.first_name || '',
-                            lastName: data.last_name || '',
-                            email: data.email || '',
-                            phoneNumber: data.phone_number || ''
-                        }));
-                    }
-                }
-            } catch (error) {
-                console.error('Erreur chargement utilisateur:', error);
-            }
-        };
-        loadUserData();
-    }, [token, user]);
+        if (user) {
+            setFormData({
+                firstName: user.prenoms || user.first_name || '',
+                lastName: user.nom || user.last_name || '',
+                email: user.email || '',
+                addressDetail: user.delivery_address || user.address || '',
+                phoneNumber: user.telephone || user.phone_number || '',
+                additionalInfo: ''
+            });
+        }
+    }, [user]);
 
     // Charger les options de livraison
     useEffect(() => {
@@ -156,7 +472,7 @@ const CheckoutPage = () => {
         loadShippingOptions();
     }, []);
 
-    // Charger le script FedaPay
+    // Charger FedaPay
     useEffect(() => {
         if (!window.FedaPay) {
             const script = document.createElement("script");
@@ -166,71 +482,73 @@ const CheckoutPage = () => {
         }
     }, []);
 
-    // Validation dynamique du formulaire
-    useEffect(() => {
-        setFormValid(validateForm());
-    }, [formData, selectedShipping]);
-
+    // Gestion des notifications
     const showNotification = (message, type = 'info') => {
         if (type === 'error') {
-            setLocalError(message);
-            setLocalSuccess(null);
-            setTimeout(() => setLocalError(null), 5000);
+            setError(message);
+            setTimeout(() => setError(null), 5000);
         } else {
-            setLocalSuccess(message);
-            setLocalError(null);
-            setTimeout(() => setLocalSuccess(null), 5000);
+            setSuccess(message);
+            setTimeout(() => setSuccess(null), 5000);
         }
     };
 
-    const handleInputChange = (field) => (event) => {
-        setFormData(prev => ({
-            ...prev,
-            [field]: event.target.value
-        }));
+    // Validation du formulaire
+    const validateStep = (step) => {
+        switch (step) {
+            case 0: // Livraison
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                const phoneRegex = /^(?:\+229|00229)?\d{8}$/;
+                return (
+                    formData.firstName.trim().length >= 2 &&
+                    formData.lastName.trim().length >= 2 &&
+                    emailRegex.test(formData.email) &&
+                    formData.addressDetail.trim().length >= 10 &&
+                    phoneRegex.test(formData.phoneNumber.replace(/\s/g, '')) &&
+                    selectedShipping
+                );
+            case 1: // Paiement
+                return true; // FedaPay uniquement
+            default:
+                return true;
+        }
     };
 
-    const handleShippingChange = (event) => {
-        const selectedOption = shippingOptions.find(opt => opt.ville === event.target.value);
-        setSelectedShipping(selectedOption);
+    // Mise à jour des données du formulaire
+    const handleFormUpdate = (field, value) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
     };
 
-    // Calcul des totaux
-    const itemsTotal = cartItems.reduce(
-        (sum, item) => sum + Number(item.price) * Number(item.quantity),
-        0
-    );
+    // Mise à jour de la quantité
+    const handleUpdateQuantity = (item, change) => {
+        const newQuantity = Math.max(1, (item.quantity || 1) + change);
+        updateQuantity(item.id || item.product_id, newQuantity);
+    };
 
-    const shippingCost = selectedShipping ? Number(selectedShipping.prix) : 0;
-    const totalAmount = itemsTotal + shippingCost;
-    const taxAmount = totalAmount * 0.18; // 18% de TVA (simulé ou inclus, à voir selon la logique métier)
-    // NOTE: Si le grand total est juste totalAmount, alors grandTotal = totalAmount.
-    // Si la taxe est en plus : grandTotal = totalAmount + taxAmount.
-    // D'après le code précédent, grandTotal incluait la taxe.
-    const grandTotal = totalAmount; // Modifié pour simplifier ou correspondre au backend si le back ne gère pas la taxe explicite. Restauration logique précédente si besoin.
+    // Navigation entre les étapes
+    const handleNext = () => {
+        if (validateStep(activeStep)) {
+            setActiveStep((prev) => Math.min(prev + 1, steps.length - 1));
+        } else {
+            showNotification('Veuillez remplir tous les champs obligatoires', 'error');
+        }
+    };
 
+    const handleBack = () => {
+        setActiveStep((prev) => Math.max(prev - 1, 0));
+    };
+
+    // Finalisation de la commande avec FedaPay
     const handlePlaceOrder = async () => {
-        if (!formValid) {
-            showNotification('Veuillez remplir tous les champs obligatoires (Livraison)', 'error');
-            // Scroll to top or form
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!validateStep(activeStep)) {
+            showNotification('Veuillez vérifier vos informations', 'error');
             return;
         }
 
-        if (paymentMethod === 'fedapay') {
-            if (!FEDA_PUBLIC_KEY) {
-                showNotification("Configuration FedaPay manquante (Clé publique).", "error");
-                return;
-            }
-            if (!window.FedaPay) {
-                showNotification("Le système de paiement charge encore, veuillez patienter...", "error");
-                return;
-            }
-        }
-
         setLoading(true);
+
         try {
-            // 1. Création de la commande (Backend)
+            // Création de la commande
             const orderPayload = {
                 delivery_address: formData.addressDetail,
                 shipping_city: selectedShipping.ville,
@@ -238,9 +556,10 @@ const CheckoutPage = () => {
                 phone_number: formData.phoneNumber,
                 items: cartItems.map(item => ({
                     product_id: String(item.id || item.product_id),
-                    quantity: Number(item.quantity)
+                    quantity: Number(item.quantity || 1)
                 })),
-                status: "en_attente"
+                status: "en_attente",
+                payment_method: "fedapay"
             };
 
             const response = await fetch(`${ORDER_API_URL}/api/orders/`, {
@@ -252,334 +571,777 @@ const CheckoutPage = () => {
                 body: JSON.stringify(orderPayload)
             });
 
-            if (!response.ok) throw new Error("Erreur lors de la création de la commande");
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || 'Erreur lors de la création de la commande');
+            }
 
             const order = await response.json();
-            const createdOrderId = order.id;
-            setOrderData(order);
+            setOrderId(order.id);
 
-            // 2. Traitement du paiement
-            if (paymentMethod === 'fedapay') {
-                const config = {
-                    public_key: FEDA_PUBLIC_KEY,
-                    transaction: {
-                        amount: Math.round(grandTotal),
-                        description: `Commande #${createdOrderId.slice(0, 8)}`,
-                        currency: { iso: "XOF" },
-                        callback_url: `${import.meta.env.VITE_API_PAYEMENT_URL}/api/payements/callback`,
-                        metadata: {
-                            commande_id: createdOrderId,
-                            customer_phone: formData.phoneNumber
-                        }
-                    },
-                    customer: {
-                        email: formData.email,
-                        lastname: formData.lastName,
-                        firstname: formData.firstName,
-                        phone_number: {
-                            number: formData.phoneNumber.replace(/\D/g, ''),
-                            country: "bj"
-                        }
-                    },
-                    trigger: "manual",
-                    onComplete: async ({ reason, transaction }) => {
-                        console.log("FedaPay Complete:", reason, transaction);
-                        if (transaction?.status === 'approved') {
-                            try {
-                                await fetch(`${import.meta.env.VITE_API_PAYEMENT_URL}/api/payements/callback`, {
-                                    method: "POST",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({
-                                        transaction_id: String(transaction.id),
-                                        amount: transaction.amount,
-                                        status: transaction.status,
-                                        commande_id: createdOrderId,
-                                        customer_phone: formData.phoneNumber
-                                    })
-                                });
+            // Calcul du total pour FedaPay
+            const itemsTotal = cartItems.reduce(
+                (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1),
+                0
+            );
+            const shippingCost = selectedShipping ? Number(selectedShipping.prix) : 0;
+            const totalAmount = Math.round(itemsTotal + shippingCost);
 
-                                setOrderId(createdOrderId);
-                                setShowSuccessDialog(true);
-                                setLoading(false);
-                            } catch (err) {
-                                console.error("Callback Error:", err);
-                                showNotification("Paiement validé mais erreur lors de la confirmation serveur.", "warning");
-                                setOrderId(createdOrderId);
-                                setShowSuccessDialog(true);
-                                setLoading(false);
-                            }
-                        } else {
-                            showNotification("Paiement non validé ou annulé.", "info");
-                            setLoading(false);
-                        }
-                    },
-                    onClose: function () {
-                        setLoading(false);
+            // Configuration FedaPay
+            const config = {
+                public_key: FEDA_PUBLIC_KEY,
+                transaction: {
+                    amount: totalAmount,
+                    description: `Commande #${order.id.substring(0, 8)}`,
+                    currency: { iso: "XOF" },
+                    callback_url: `${window.location.origin}/commande-confirmee`,
+                    metadata: {
+                        commande_id: order.id,
+                        customer_phone: formData.phoneNumber
                     }
-                };
-
-                if (window.FedaPay) {
-                    const instance = window.FedaPay.init(config);
-                    if (Array.isArray(instance)) instance.forEach(el => el.open());
-                    else instance.open();
+                },
+                customer: {
+                    email: formData.email,
+                    lastname: formData.lastName,
+                    firstname: formData.firstName,
+                    phone_number: {
+                        number: formData.phoneNumber.replace(/\D/g, ''),
+                        country: "bj"
+                    }
+                },
+                onComplete: async ({ transaction }) => {
+                    console.log("Transaction complète:", transaction);
+                    if (transaction?.status === 'approved') {
+                        try {
+                            // Enregistrer le paiement dans la base de données
+                            await fetch(`${PAYEMENT_API_URL}/api/payements/`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${token}`
+                                },
+                                body: JSON.stringify({
+                                    order_id: order.id,
+                                    status: transaction.status,
+                                    transaction_id: String(transaction.id),
+                                    amount: Number(transaction.amount),
+                                    customer_phone: formData.phoneNumber
+                                })
+                            });
+                            setShowSuccessDialog(true);
+                        } catch (err) {
+                            console.error("Erreur savePayment:", err);
+                            // On affiche quand même le succès car le paiement FedaPay a réussi
+                            // Le webhook devrait prendre le relais si l'appel échoue
+                            setShowSuccessDialog(true);
+                        }
+                    } else {
+                        showNotification('Paiement annulé ou échoué', 'error');
+                    }
+                    setLoading(false);
+                },
+                onClose: () => {
+                    showNotification('Paiement annulé', 'info');
+                    setLoading(false);
                 }
+            };
 
+            // Lancer FedaPay
+            if (window.FedaPay) {
+                const instance = window.FedaPay.init(config);
+                instance.open();
             } else {
-                // Paiement à la livraison
-                setOrderId(createdOrderId);
-                setShowSuccessDialog(true);
+                throw new Error('Service de paiement non disponible');
             }
 
         } catch (error) {
-            console.error(error);
+            console.error('Erreur:', error);
             showNotification(error.message, 'error');
             setLoading(false);
         }
     };
 
+    // Fermeture de la boîte de dialogue de succès
     const handleCloseSuccessDialog = () => {
         setShowSuccessDialog(false);
         clearCart();
-        navigate('/commande-confirmee', { state: { orderId: orderId, order: orderData } });
+        navigate('/commande-confirmee', { state: { orderId } });
     };
 
-    if (cartItems.length === 0) {
+    // Calcul des totaux
+    const itemsTotal = cartItems.reduce(
+        (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1),
+        0
+    );
+    const shippingCost = selectedShipping ? Number(selectedShipping.prix) : 0;
+    const totalAmount = itemsTotal + shippingCost;
+
+    // Si panier vide
+    if (!cartItems || cartItems.length === 0) {
         return (
-            <Box sx={{ maxWidth: 800, mx: 'auto', mt: 4, p: 3 }}>
-                <Paper elevation={3} sx={{ p: 6, textAlign: 'center', borderRadius: 2 }}>
-                    <ShoppingCart sx={{ fontSize: 80, color: 'text.disabled', mb: 3 }} />
-                    <Typography variant="h5" sx={{ mb: 2, color: 'text.secondary' }}>
+            <Container maxWidth="md" sx={{ py: 10 }}>
+                <Box sx={{
+                    textAlign: 'center',
+                    animation: `${fadeInUp} 0.8s ease-out`
+                }}>
+                    <Box sx={{
+                        width: 120,
+                        height: 120,
+                        borderRadius: '50%',
+                        backgroundColor: alpha('#667eea', 0.1),
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        mx: 'auto',
+                        mb: 4,
+                        animation: `${bounceIn} 0.8s ease-out`
+                    }}>
+                        <ShoppingCartIcon sx={{ fontSize: 60, color: '#667eea' }} />
+                    </Box>
+
+                    <Typography variant="h3" sx={{
+                        fontWeight: 800,
+                        mb: 2,
+                        color: '#1a237e',
+                        fontSize: { xs: '2rem', md: '2.5rem' }
+                    }}>
                         Votre panier est vide
                     </Typography>
+
+                    <Typography variant="h6" color="text.secondary" sx={{
+                        mb: 4,
+                        maxWidth: 500,
+                        mx: 'auto',
+                        fontWeight: 300
+                    }}>
+                        Ajoutez des articles à votre panier pour procéder au paiement
+                    </Typography>
+
                     <Button
                         variant="contained"
                         size="large"
-                        onClick={() => navigate('/boutique')}
-                        startIcon={<ArrowBack />}
+                        startIcon={<ArrowBackIcon />}
+                        onClick={() => navigate('/cart')}
+                        sx={{
+                            backgroundColor: '#667eea',
+                            color: 'white',
+                            fontWeight: 700,
+                            px: 4,
+                            py: 1.5,
+                            borderRadius: 2,
+                            boxShadow: '0 8px 25px rgba(102, 126, 234, 0.3)',
+                            '&:hover': {
+                                backgroundColor: '#5a67d8',
+                                transform: 'translateY(-2px)'
+                            }
+                        }}
                     >
-                        Retour à la boutique
+                        Retour au panier
                     </Button>
-                </Paper>
-            </Box>
+                </Box>
+            </Container>
         );
     }
 
     return (
-        <Box sx={{ maxWidth: 1200, mx: 'auto', py: 4, px: 2 }}>
-            <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold', color: 'primary.dark' }}>
-                Finaliser votre commande
-            </Typography>
-
-            {/* Notifications */}
-            <Fade in={!!localError || !!localSuccess}>
-                <Box sx={{ mb: 3 }}>
-                    {localError && <Alert severity="error" onClose={() => setLocalError(null)}>{localError}</Alert>}
-                    {localSuccess && <Alert severity="success" onClose={() => setLocalSuccess(null)}>{localSuccess}</Alert>}
-                </Box>
-            </Fade>
-
-            <Grid container spacing={4}>
-                {/* Colonne Gauche : Formulaire + Paiement */}
-                <Grid item xs={12} md={12}>
-                    <Stack spacing={4}>
-                        {/* 1. Informations de Livraison */}
-                        <Paper elevation={1} sx={{ p: 3, borderRadius: 2 }}>
-                            <Typography variant="h6" sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <LocationOn color="primary" /> Informations de livraison
+        <Box sx={{
+            minHeight: '100vh',
+            backgroundColor: '#f8f9ff'
+        }}>
+            {/* En-tête */}
+            <Box sx={{
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                py: 4
+            }}>
+                <Container maxWidth="xl">
+                    <Box sx={{
+                        display: 'flex',
+                        flexDirection: isMobile ? 'column' : 'row',
+                        justifyContent: 'space-between',
+                        alignItems: isMobile ? 'flex-start' : 'center',
+                        gap: 2
+                    }}>
+                        <Box sx={{ animation: `${fadeInUp} 0.6s ease-out` }}>
+                            <Typography
+                                variant="h3"
+                                sx={{
+                                    fontWeight: 900,
+                                    fontSize: { xs: '1.8rem', md: '2.5rem' },
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 2
+                                }}
+                            >
+                                <PaymentIcon sx={{ fontSize: { xs: 32, md: 40 } }} />
+                                Finaliser la commande
                             </Typography>
-                            <Grid container spacing={3}>
-                                <Grid item xs={12} sm={6}>
-                                    <TextField
-                                        label="Prénom"
-                                        value={formData.firstName}
-                                        onChange={handleInputChange('firstName')}
-                                        required
-                                        fullWidth
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><Person fontSize="small" /></InputAdornment> }}
-                                        error={formData.firstName.length < 2 && formData.firstName.length > 0}
-                                    />
-                                </Grid>
-                                <Grid item xs={12} sm={6}>
-                                    <TextField
-                                        label="Nom"
-                                        value={formData.lastName}
-                                        onChange={handleInputChange('lastName')}
-                                        required
-                                        fullWidth
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><Person fontSize="small" /></InputAdornment> }}
-                                        error={formData.lastName.length < 2 && formData.lastName.length > 0}
-                                    />
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <TextField
-                                        label="Email"
-                                        type="email"
-                                        value={formData.email}
-                                        onChange={handleInputChange('email')}
-                                        required
-                                        fullWidth
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><Email fontSize="small" /></InputAdornment> }}
-                                        error={!/\S+@\S+\.\S+/.test(formData.email) && formData.email.length > 0}
-                                        helperText="Pour recevoir la confirmation de commande"
-                                    />
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <TextField
-                                        label="Téléphone"
-                                        value={formData.phoneNumber}
-                                        onChange={handleInputChange('phoneNumber')}
-                                        required
-                                        fullWidth
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><Phone fontSize="small" /></InputAdornment> }}
-                                        placeholder="Ex: 97000000"
-                                        error={!/^(?:\+229|00229)?\d{8}$/.test(formData.phoneNumber.replace(/\s/g, '')) && formData.phoneNumber.length > 0}
-                                        helperText="Pour le livreur et le paiement mobile"
-                                    />
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <TextField
-                                        label="Adresse de livraison"
-                                        value={formData.addressDetail}
-                                        onChange={handleInputChange('addressDetail')}
-                                        required
-                                        fullWidth
-                                        multiline
-                                        rows={2}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><LocationOn fontSize="small" /></InputAdornment> }}
-                                        helperText="Quartier, rue, maison, indications..."
-                                    />
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <FormControl fullWidth>
-                                        <Typography variant="subtitle2" sx={{ mb: 1, color: 'text.secondary' }}>Ville</Typography>
-                                        <RadioGroup value={selectedShipping?.ville || ''} onChange={handleShippingChange}>
+                            <Typography
+                                variant="h6"
+                                sx={{
+                                    opacity: 0.9,
+                                    fontWeight: 300,
+                                    mt: 1
+                                }}
+                            >
+                                Dernière étape avant de recevoir vos articles
+                            </Typography>
+                        </Box>
+
+                        <Badge
+                            badgeContent={cartItems.length}
+                            color="secondary"
+                            sx={{
+                                '& .MuiBadge-badge': {
+                                    fontSize: '1rem',
+                                    fontWeight: 'bold',
+                                    padding: '0 8px',
+                                    height: 24,
+                                    minWidth: 24
+                                }
+                            }}
+                        >
+                            <Button
+                                variant="outlined"
+                                startIcon={<ShoppingCartIcon />}
+                                onClick={() => navigate('/cart')}
+                                sx={{
+                                    borderColor: 'rgba(255, 255, 255, 0.5)',
+                                    color: 'white',
+                                    fontWeight: 600,
+                                    borderRadius: 2,
+                                    px: 3,
+                                    py: 1,
+                                    '&:hover': {
+                                        borderColor: 'white',
+                                        backgroundColor: 'rgba(255, 255, 255, 0.1)'
+                                    }
+                                }}
+                            >
+                                Voir mon panier
+                            </Button>
+                        </Badge>
+                    </Box>
+                </Container>
+            </Box>
+
+            {/* Barre de progression */}
+            <Container maxWidth="xl" sx={{ mt: 4, mb: 6 }}>
+                <Stepper
+                    activeStep={activeStep}
+                    alternativeLabel
+                    sx={{
+                        '& .MuiStepLabel-root .Mui-completed': {
+                            color: '#4caf50',
+                        },
+                        '& .MuiStepLabel-root .Mui-active': {
+                            color: '#667eea',
+                        },
+                    }}
+                >
+                    {steps.map((step, index) => (
+                        <Step key={step.label}>
+                            <StepLabel
+                                icon={
+                                    <Box sx={{
+                                        width: 40,
+                                        height: 40,
+                                        borderRadius: '50%',
+                                        backgroundColor: activeStep >= index ? '#667eea' : '#e0e0e0',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: 'white',
+                                        fontWeight: 'bold'
+                                    }}>
+                                        {activeStep > index ? <CheckCircleIcon /> : step.icon}
+                                    </Box>
+                                }
+                            >
+                                <Typography variant="subtitle1" fontWeight={600}>
+                                    {step.label}
+                                </Typography>
+                            </StepLabel>
+                        </Step>
+                    ))}
+                </Stepper>
+            </Container>
+
+            {/* Contenu principal - UNE PAGE UNIQUE */}
+            <Container maxWidth="xl">
+                <Grid container spacing={4}>
+                    {/* Colonne gauche : Formulaire */}
+                    <Grid item xs={12} lg={8}>
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                p: 4,
+                                borderRadius: 3,
+                                border: '1px solid',
+                                borderColor: alpha('#667eea', 0.1),
+                                backgroundColor: '#ffffff',
+                                animation: `${fadeInUp} 0.6s ease-out`
+                            }}
+                        >
+                            {/* Notifications */}
+                            <Fade in={!!error || !!success}>
+                                <Box sx={{ mb: 3 }}>
+                                    {error && (
+                                        <Alert
+                                            severity="error"
+                                            onClose={() => setError(null)}
+                                            sx={{ borderRadius: 2 }}
+                                        >
+                                            {error}
+                                        </Alert>
+                                    )}
+                                    {success && (
+                                        <Alert
+                                            severity="success"
+                                            onClose={() => setSuccess(null)}
+                                            sx={{ borderRadius: 2 }}
+                                        >
+                                            {success}
+                                        </Alert>
+                                    )}
+                                </Box>
+                            </Fade>
+
+                            {/* Étape 1 : Livraison */}
+                            {activeStep === 0 && (
+                                <Box>
+                                    <Typography variant="h5" sx={{
+                                        fontWeight: 700,
+                                        mb: 3,
+                                        color: '#1a237e',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 1
+                                    }}>
+                                        <LocationIcon sx={{ color: '#667eea' }} />
+                                        Informations de livraison
+                                    </Typography>
+
+                                    <Grid container spacing={3}>
+                                        <Grid item xs={12} sm={6}>
+                                            <TextField
+                                                label="Prénom"
+                                                value={formData.firstName}
+                                                onChange={(e) => handleFormUpdate('firstName', e.target.value)}
+                                                required
+                                                fullWidth
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <PersonIcon sx={{ color: alpha('#667eea', 0.7) }} />
+                                                        </InputAdornment>
+                                                    )
+                                                }}
+                                                sx={{
+                                                    '& .MuiOutlinedInput-root': {
+                                                        borderRadius: 2
+                                                    }
+                                                }}
+                                            />
+                                        </Grid>
+
+                                        <Grid item xs={12} sm={6}>
+                                            <TextField
+                                                label="Nom"
+                                                value={formData.lastName}
+                                                onChange={(e) => handleFormUpdate('lastName', e.target.value)}
+                                                required
+                                                fullWidth
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <PersonIcon sx={{ color: alpha('#667eea', 0.7) }} />
+                                                        </InputAdornment>
+                                                    )
+                                                }}
+                                                sx={{
+                                                    '& .MuiOutlinedInput-root': {
+                                                        borderRadius: 2
+                                                    }
+                                                }}
+                                            />
+                                        </Grid>
+
+                                        <Grid item xs={12} sm={6}>
+                                            <TextField
+                                                label="Email"
+                                                type="email"
+                                                value={formData.email}
+                                                onChange={(e) => handleFormUpdate('email', e.target.value)}
+                                                required
+                                                fullWidth
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <EmailIcon sx={{ color: alpha('#667eea', 0.7) }} />
+                                                        </InputAdornment>
+                                                    )
+                                                }}
+                                                sx={{
+                                                    '& .MuiOutlinedInput-root': {
+                                                        borderRadius: 2
+                                                    }
+                                                }}
+                                            />
+                                        </Grid>
+
+                                        <Grid item xs={12} sm={6}>
+                                            <TextField
+                                                label="Téléphone"
+                                                value={formData.phoneNumber}
+                                                onChange={(e) => handleFormUpdate('phoneNumber', e.target.value)}
+                                                required
+                                                fullWidth
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <PhoneIcon sx={{ color: alpha('#667eea', 0.7) }} />
+                                                        </InputAdornment>
+                                                    )
+                                                }}
+                                                sx={{
+                                                    '& .MuiOutlinedInput-root': {
+                                                        borderRadius: 2
+                                                    }
+                                                }}
+                                            />
+                                        </Grid>
+
+                                        <Grid item xs={12}>
+                                            <TextField
+                                                label="Adresse complète"
+                                                value={formData.addressDetail}
+                                                onChange={(e) => handleFormUpdate('addressDetail', e.target.value)}
+                                                required
+                                                fullWidth
+                                                multiline
+                                                rows={2}
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <LocationIcon sx={{ color: alpha('#667eea', 0.7) }} />
+                                                        </InputAdornment>
+                                                    )
+                                                }}
+                                                sx={{
+                                                    '& .MuiOutlinedInput-root': {
+                                                        borderRadius: 2
+                                                    }
+                                                }}
+                                            />
+                                        </Grid>
+
+                                        <Grid item xs={12}>
+                                            <Typography variant="subtitle1" sx={{
+                                                fontWeight: 600,
+                                                mb: 2,
+                                                color: '#1a237e',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 1
+                                            }}>
+                                                <ShippingIcon sx={{ color: '#4caf50' }} />
+                                                Ville de livraison
+                                            </Typography>
+
                                             <Grid container spacing={2}>
                                                 {shippingOptions.map((option) => (
-                                                    <Grid item xs={12} sm={6} key={option.ville}>
-                                                        <Paper
-                                                            variant="outlined"
-                                                            sx={{
-                                                                p: 2,
-                                                                cursor: 'pointer',
-                                                                borderColor: selectedShipping?.ville === option.ville ? 'primary.main' : 'divider',
-                                                                bgcolor: selectedShipping?.ville === option.ville ? 'primary.50' : 'background.paper'
-                                                            }}
+                                                    <Grid item xs={12} sm={6} md={4} key={option.ville}>
+                                                        <Card
                                                             onClick={() => setSelectedShipping(option)}
+                                                            sx={{
+                                                                cursor: 'pointer',
+                                                                border: '2px solid',
+                                                                borderColor: selectedShipping?.ville === option.ville ? '#667eea' : alpha('#667eea', 0.1),
+                                                                backgroundColor: selectedShipping?.ville === option.ville ? alpha('#667eea', 0.05) : '#ffffff',
+                                                                borderRadius: 2,
+                                                                transition: 'all 0.3s ease',
+                                                                '&:hover': {
+                                                                    borderColor: '#667eea',
+                                                                    transform: 'translateY(-2px)'
+                                                                }
+                                                            }}
                                                         >
-                                                            <Stack direction="row" justifyContent="space-between" alignItems="center">
-                                                                <Typography fontWeight="medium">{option.ville}</Typography>
-                                                                <Typography color="primary" fontWeight="bold">{Number(option.prix)} F</Typography>
-                                                            </Stack>
-                                                        </Paper>
+                                                            <CardContent sx={{ p: 2.5 }}>
+                                                                <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e' }}>
+                                                                    {option.ville}
+                                                                </Typography>
+                                                                <Typography variant="h6" sx={{ fontWeight: 800, color: '#1a237e', mt: 1 }}>
+                                                                    {Number(option.prix).toLocaleString('fr-FR')} FCFA
+                                                                </Typography>
+                                                            </CardContent>
+                                                        </Card>
                                                     </Grid>
                                                 ))}
                                             </Grid>
-                                        </RadioGroup>
-                                    </FormControl>
-                                </Grid>
-                            </Grid>
-                        </Paper>
-                    </Stack>
-                </Grid>
+                                        </Grid>
+                                    </Grid>
+                                </Box>
+                            )}
 
-                {/* Colonne Droite : Résumé Panier + Action */}
-                <Grid item xs={12} md={12}>
-                    <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-                        <Typography variant="h6" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <ShoppingCart color="primary" /> Votre Commande
-                        </Typography>
+                            {/* Étape 2 : Paiement (FedaPay uniquement) */}
+                            {activeStep === 1 && (
+                                <Box>
+                                    <Typography variant="h5" sx={{
+                                        fontWeight: 700,
+                                        mb: 3,
+                                        color: '#1a237e',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 1
+                                    }}>
+                                        <PaymentIcon sx={{ color: '#667eea' }} />
+                                        Paiement par mobile
+                                    </Typography>
 
-                        <TableContainer component={Paper} elevation={0} sx={{ maxHeight: 400, mb: 3, border: '1px solid #eee' }}>
-                            <Table stickyHeader size="small" aria-label="panier table">
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell>Produit</TableCell>
-                                        <TableCell align="center">Qté</TableCell>
-                                        <TableCell align="right">Total</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {cartItems.map((item) => (
-                                        <TableRow key={item.id || item.product_id} hover>
-                                            <TableCell component="th" scope="row">
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                                    <Avatar src={item.image_url} variant="rounded" sx={{ width: 40, height: 40 }} />
-                                                    <Box>
-                                                        <Typography variant="body2" fontWeight="bold" sx={{ lineHeight: 1.2 }}>
-                                                            {item.name}
-                                                        </Typography>
-                                                        <Typography variant="caption" color="text.secondary">
-                                                            {Number(item.price).toFixed(0)} F
-                                                        </Typography>
-                                                    </Box>
+                                    <Card sx={{
+                                        border: '1px solid',
+                                        borderColor: alpha('#2196f3', 0.2),
+                                        backgroundColor: alpha('#2196f3', 0.05),
+                                        borderRadius: 2,
+                                        p: 3,
+                                        mb: 3
+                                    }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+                                            <SmartphoneIcon sx={{ fontSize: 40, color: '#2196f3' }} />
+                                            <Box>
+                                                <Typography variant="h6" sx={{ fontWeight: 700, color: '#1a237e' }}>
+                                                    FedaPay - Paiement Mobile
+                                                </Typography>
+                                                <Typography variant="body2" color="text.secondary">
+                                                    Payer avec Flooz, TMoney, Moov Money
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                        <Typography variant="body2" sx={{ mb: 2 }}>
+                                            Vous serez redirigé vers l'interface sécurisée de FedaPay pour finaliser votre paiement.
+                                        </Typography>
+                                        <Alert severity="info" sx={{ borderRadius: 2 }}>
+                                            Le paiement est 100% sécurisé et crypté. Aucune information bancaire n'est stockée sur nos serveurs.
+                                        </Alert>
+                                    </Card>
+
+                                    {/* Informations récapitulatives */}
+                                    <Box sx={{
+                                        p: 2,
+                                        borderRadius: 2,
+                                        backgroundColor: alpha('#4caf50', 0.05),
+                                        border: `1px solid ${alpha('#4caf50', 0.1)}`
+                                    }}>
+                                        <Grid container spacing={2}>
+                                            <Grid item xs={12} sm={4}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                    <LockIcon sx={{ color: '#4caf50', fontSize: 20 }} />
+                                                    <Typography variant="caption" fontWeight={600}>
+                                                        Cryptage SSL
+                                                    </Typography>
                                                 </Box>
-                                            </TableCell>
-                                            <TableCell align="center">{item.quantity}</TableCell>
-                                            <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                                                {(item.quantity * item.price).toFixed(0)} F
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                                            </Grid>
+                                            <Grid item xs={12} sm={4}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                    <VerifiedUserIcon sx={{ color: '#2196f3', fontSize: 20 }} />
+                                                    <Typography variant="caption" fontWeight={600}>
+                                                        FedaPay certifié
+                                                    </Typography>
+                                                </Box>
+                                            </Grid>
+                                            <Grid item xs={12} sm={4}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                    <SecurityIcon sx={{ color: '#ff9800', fontSize: 20 }} />
+                                                    <Typography variant="caption" fontWeight={600}>
+                                                        Sans frais cachés
+                                                    </Typography>
+                                                </Box>
+                                            </Grid>
+                                        </Grid>
+                                    </Box>
+                                </Box>
+                            )}
 
-                        <Divider sx={{ mb: 2 }} />
+                            {/* Étape 3 : Confirmation */}
+                            {activeStep === 2 && (
+                                <Box sx={{ textAlign: 'center', py: 4 }}>
+                                    <CheckCircleIcon sx={{ fontSize: 80, color: '#4caf50', mb: 3 }} />
+                                    <Typography variant="h4" sx={{ fontWeight: 800, mb: 2, color: '#1a237e' }}>
+                                        Confirmer votre commande
+                                    </Typography>
+                                    <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 600, mx: 'auto' }}>
+                                        Vérifiez vos informations avant de finaliser. Vous recevrez un email de confirmation.
+                                    </Typography>
+                                    <Alert severity="info" sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}>
+                                        Cliquez sur "Payer maintenant" pour être redirigé vers FedaPay.
+                                    </Alert>
+                                </Box>
+                            )}
 
-                        <Stack spacing={1} sx={{ mb: 3 }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography color="text.secondary">Sous-total</Typography>
-                                <Typography>{itemsTotal.toFixed(0)} F</Typography>
+                            {/* Navigation */}
+                            <Box sx={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                mt: 4,
+                                pt: 3,
+                                borderTop: `1px solid ${alpha('#667eea', 0.1)}`
+                            }}>
+                                <Button
+                                    variant="outlined"
+                                    onClick={handleBack}
+                                    disabled={activeStep === 0 || loading}
+                                    startIcon={<ArrowBackIcon />}
+                                    sx={{
+                                        borderRadius: 2,
+                                        px: 4,
+                                        py: 1.5
+                                    }}
+                                >
+                                    Retour
+                                </Button>
+
+                                {activeStep < steps.length - 1 ? (
+                                    <Button
+                                        variant="contained"
+                                        onClick={handleNext}
+                                        endIcon={<ArrowForwardIcon />}
+                                        sx={{
+                                            backgroundColor: '#667eea',
+                                            color: 'white',
+                                            fontWeight: 700,
+                                            borderRadius: 2,
+                                            px: 4,
+                                            py: 1.5,
+                                            boxShadow: '0 8px 25px rgba(102, 126, 234, 0.3)',
+                                            '&:hover': {
+                                                backgroundColor: '#5a67d8',
+                                                transform: 'translateY(-2px)'
+                                            }
+                                        }}
+                                    >
+                                        Continuer
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        variant="contained"
+                                        onClick={handlePlaceOrder}
+                                        disabled={loading}
+                                        startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <PaymentIcon />}
+                                        sx={{
+                                            backgroundColor: '#4caf50',
+                                            color: 'white',
+                                            fontWeight: 700,
+                                            borderRadius: 2,
+                                            px: 4,
+                                            py: 1.5,
+                                            boxShadow: '0 8px 25px rgba(76, 175, 80, 0.3)',
+                                            animation: loading ? 'none' : `${pulseAnimation} 2s infinite`,
+                                            '&:hover': {
+                                                backgroundColor: '#43a047',
+                                                transform: 'translateY(-2px)'
+                                            }
+                                        }}
+                                    >
+                                        {loading ? 'Redirection...' : 'Payer maintenant'}
+                                    </Button>
+                                )}
                             </Box>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography color="text.secondary">Livraison</Typography>
-                                <Typography>{shippingCost.toFixed(0)} F</Typography>
-                            </Box>
-                            <Divider />
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography variant="h6" fontWeight="bold">Total à payer</Typography>
-                                <Typography variant="h5" fontWeight="bold" color="primary">{grandTotal.toFixed(0)} FCFA</Typography>
-                            </Box>
-                        </Stack>
+                        </Paper>
+                    </Grid>
 
-                        <Button
-                            variant="contained"
-                            fullWidth
-                            size="large"
-                            onClick={handlePlaceOrder}
-                            disabled={loading || !formValid}
-                            sx={{ py: 2, fontSize: '1.1rem', fontWeight: 'bold', mb: 2 }}
-                        >
-                            {loading ? <CircularProgress size={24} color="inherit" /> : `Confirmer la commande`}
-                        </Button>
-
-                        <Alert severity="info" icon={<InfoIcon fontSize="small" />} sx={{ fontSize: '0.8rem' }}>
-                            En confirmant, vous acceptez nos conditions générales de vente.
-                        </Alert>
-                    </Paper>
-
+                    {/* Colonne droite : Récapitulatif horizontal */}
+                    <Grid item xs={12} lg={4}>
+                        <OrderSummaryTable
+                            cartItems={cartItems}
+                            shippingCost={shippingCost}
+                            onEditCart={() => navigate('/cart')}
+                            onUpdateQuantity={handleUpdateQuantity}
+                        />
+                    </Grid>
                 </Grid>
-            </Grid>
+            </Container>
 
-            {/* Dialog Succès */}
-            <Dialog open={showSuccessDialog} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ textAlign: 'center', pt: 4 }}>
-                    <CheckCircle color="success" sx={{ fontSize: 60, mb: 1 }} />
-                    <Typography variant="h5" fontWeight="bold">Commande Validée !</Typography>
+            {/* Boîte de dialogue de succès */}
+            <Dialog
+                open={showSuccessDialog}
+                maxWidth="sm"
+                fullWidth
+                TransitionComponent={Fade}
+            >
+                <DialogTitle sx={{
+                    textAlign: 'center',
+                    pt: 4,
+                    pb: 2
+                }}>
+                    <Box sx={{
+                        width: 80,
+                        height: 80,
+                        borderRadius: '50%',
+                        backgroundColor: alpha('#4caf50', 0.1),
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        mx: 'auto',
+                        mb: 2
+                    }}>
+                        <CheckCircleIcon sx={{ fontSize: 48, color: '#4caf50' }} />
+                    </Box>
+                    <Typography variant="h4" fontWeight={900} sx={{ color: '#1a237e' }}>
+                        Paiement Réussi !
+                    </Typography>
                 </DialogTitle>
+
                 <DialogContent>
-                    <DialogContentText textAlign="center">
-                        Merci pour votre achat. Votre commande a été enregistrée avec succès.
-                        Vous allez être redirigé vers la confirmation.
-                    </DialogContentText>
+                    <Typography
+                        variant="body1"
+                        color="text.secondary"
+                        sx={{
+                            textAlign: 'center',
+                            mb: 3
+                        }}
+                    >
+                        Votre paiement a été effectué avec succès.
+                        <br />
+                        <strong>Référence: #{orderId?.substring(0, 8).toUpperCase() || 'CMD-XXXX'}</strong>
+                    </Typography>
+
+                    <Alert
+                        severity="success"
+                        icon={<CheckCircleIcon />}
+                        sx={{ mb: 3, borderRadius: 2 }}
+                    >
+                        Votre commande est confirmée. Vous recevrez un email et un SMS de confirmation.
+                    </Alert>
                 </DialogContent>
-                <DialogActions sx={{ justifyContent: 'center', pb: 3 }}>
-                    <Button onClick={handleCloseSuccessDialog} variant="contained" autoFocus>
+
+                <DialogActions sx={{
+                    justifyContent: 'center',
+                    pb: 4,
+                    px: 3
+                }}>
+                    <Button
+                        variant="contained"
+                        onClick={handleCloseSuccessDialog}
+                        startIcon={<ReceiptIcon />}
+                        sx={{
+                            backgroundColor: '#667eea',
+                            color: 'white',
+                            fontWeight: 700,
+                            borderRadius: 2,
+                            px: 4,
+                            py: 1.5,
+                            minWidth: 200
+                        }}
+                    >
                         Voir ma commande
                     </Button>
                 </DialogActions>
             </Dialog>
-        </Box >
+
+            {/* Espace en bas */}
+            <Box sx={{ height: 100 }} />
+        </Box>
     );
 };
 

@@ -1,9 +1,10 @@
 import axios from 'axios';
 
-const API_FACTURE_URL = import.meta.env.VITE_API_FACTURE_URL;
+const API_ORDER_URL = import.meta.env.VITE_API_ORDER_URL;
+const API_DONATION_URL = import.meta.env.VITE_API_DONATION_URL;
 
 /**
- * Télécharge la facture PDF d'une commande depuis le backend.
+ * Télécharge la facture PDF d'une commande depuis le backend (api_order).
  * @param {Object} order - L'objet commande
  * @param {Object} user - L'objet utilisateur (contenant le token)
  */
@@ -15,10 +16,7 @@ export const generateInvoice = async (order, user) => {
             return;
         }
 
-        const is_admin = user?.is_admin || user?.is_super_admin;
-        const endpoint = is_admin
-            ? `${API_FACTURE_URL}/api/admin/orders/${order.id}/pdf`
-            : `${API_FACTURE_URL}/api/user/orders/${order.id}/pdf`;
+        const endpoint = `${API_ORDER_URL}/api/users/orders/${order.id}/invoice`;
 
         const response = await axios.get(endpoint, {
             headers: {
@@ -44,22 +42,23 @@ export const generateInvoice = async (order, user) => {
 };
 
 /**
- * Télécharge le reçu PDF d'un don depuis le backend.
+ * Télécharge le reçu PDF d'un don depuis le backend (api_donation).
  * @param {Object} donation - L'objet don
- * @param {Object} user - L'objet utilisateur (contenant le token)
+ * @param {Object} user - L'objet utilisateur (contenant le token et roles)
  */
 export const generateDonationInvoice = async (donation, user) => {
     try {
-        const token = user?.token;
+        const token = user?.token || user?.token; // cas où l'objet passé est juste {token: ...}
         if (!token) {
             alert("Erreur: Vous devez être connecté pour télécharger le reçu.");
             return;
         }
 
-        const is_admin = user?.is_admin || user?.is_super_admin;
+        const is_admin = user?.is_admin || user?.is_super_admin || user?.isAdmin || user?.isSuperAdmin;
+
         const endpoint = is_admin
-            ? `${API_FACTURE_URL}/api/admin/donations/${donation.id}/pdf`
-            : `${API_FACTURE_URL}/api/user/donations/${donation.id}/pdf`;
+            ? `${API_DONATION_URL}/api/super-admin/don/${donation.id}/receipt`
+            : `${API_DONATION_URL}/api/user/don/${donation.id}/receipt`;
 
         const response = await axios.get(endpoint, {
             headers: {

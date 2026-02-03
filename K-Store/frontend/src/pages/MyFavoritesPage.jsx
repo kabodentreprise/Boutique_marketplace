@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext } from "react";
 import { UserContext } from "../Context/UserContext";
 import { useFavorites } from "../Context/FavoriteContext";
 import { NotificationContext } from "../Context/NotificationContext";
+import { CartContext } from "../Context/CartContext";
 import {
   Box,
   Typography,
@@ -31,6 +32,7 @@ const MyFavoritesPage = () => {
   const { user, isAuthenticated } = useContext(UserContext);
   const { toggleFavorite, isFavorite, refreshFavorites } = useFavorites();
   const { success, error: showError } = useContext(NotificationContext);
+  const { addToCart } = useContext(CartContext);
 
   const [favoritesDetails, setFavoritesDetails] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -163,7 +165,10 @@ const MyFavoritesPage = () => {
   };
 
   const handleAddToCart = (productId) => {
-    navigate(`/product/${productId}`);
+    const product = favoritesDetails.find(p => p.id === productId);
+    if (product) {
+      addToCart(product);
+    }
   };
 
   const handleViewProduct = (productId) => {

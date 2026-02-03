@@ -20,7 +20,7 @@ router = APIRouter()
 # ENDPOINTS SUPER ADMIN - ANALYTIQUES PRODUITS
 # =============================================================================
 
-@router.get("/super-admin/product/{product_id}/reviews")
+@router.get("/product/{product_id}/reviews")
 def get_product_reviews_super_admin(
     product_id: str,
     current_user: Utilisateur = Depends(get_current_super_admin),
