@@ -7,7 +7,9 @@ from schemas import (
     PolitiqueUtilisationCreate,
     AboutContentOut,
     FooterSettingsUpdate,
-    FooterSettingsOut
+    FooterSettingsOut,
+    AboutContentUpdate,
+    FooterContactUpdate
 )
 from datetime import datetime
 
@@ -310,7 +312,7 @@ def get_about_content(db: Session) -> AboutContentOut:
         achievements_content=settings_entry.achievements_content,
     )
 
-def update_about_content(db: Session, update_data: FooterSettingsUpdate) -> AboutContentOut:
+def update_about_content(db: Session, update_data: AboutContentUpdate) -> AboutContentOut:
     """Met à jour les champs de la page 'À propos' (super admin uniquement)."""
     settings_entry = _get_singleton_settings(db)
     for field, value in update_data.model_dump(exclude_unset=True).items():
@@ -334,7 +336,7 @@ def get_footer_settings(db: Session) -> FooterSettingsOut:
     settings_entry = _get_singleton_settings(db)
     return FooterSettingsOut.model_validate(settings_entry)
 
-def update_footer_settings(db: Session, update_data: FooterSettingsUpdate) -> FooterSettingsOut:
+def update_footer_settings(db: Session, update_data: FooterContactUpdate) -> FooterSettingsOut:
     """Met à jour les champs du footer (super admin uniquement)."""
     settings_entry = _get_singleton_settings(db)
     for field, value in update_data.model_dump(exclude_unset=True).items():
@@ -360,11 +362,18 @@ def initialize_footer_and_about_settings(db: Session):
             boutique_today_content="Aujourd'hui, K-Store est une destination incontournable pour les amateurs de bonne chère. Nous offrons une carte variée, allant des classiques béninois aux créations modernes, le tout dans une ambiance conviviale et chaleureuse. Notre engagement envers la qualité et le service client reste notre priorité.",
             achievements_title="Nos Récompenses et Votre Fidélité",
             achievements_content="Nous sommes fiers d'avoir reçu le prix du 'Meilleur Restaurant de Cuisine Locale' en 2022 et d'être salués par la critique pour notre innovation. Mais notre plus grande réussite reste la fidélité de nos clients, qui nous poussent chaque jour à nous surpasser. Merci de faire partie de l'aventure K-Store !",
+            copyright="© 2026 K-STORE. Tous droits réservés.",
         )
         db.add(default_settings)
         db.commit()
         db.refresh(default_settings)
         return default_settings
+    # S'assurer que le copyright est initialisé même pour les enregistrements existants
+    if settings_entry and not settings_entry.copyright:
+        settings_entry.copyright = "© {new Date().getFullYear()} K-STORE. Tous droits réservés."
+        db.add(settings_entry)
+        db.commit()
+        db.refresh(settings_entry)
     
     return settings_entry
 

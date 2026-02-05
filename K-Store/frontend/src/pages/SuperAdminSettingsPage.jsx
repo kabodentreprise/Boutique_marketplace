@@ -33,6 +33,7 @@ const defaultFooterContactSettings = {
     address: "123 Rue de la Gourmandise, Cotonou, Bénin",
     phone_number: "+229 97 00 00 00",
     email: "contact@afriqfood.com",
+    copyright: "© 2026 K-STORE. Tous droits réservés.",
 };
 
 // Valeurs par défaut pour la page "À propos"
@@ -40,8 +41,8 @@ const defaultAboutSettings = {
     title: "À propos de K-Store : Notre Histoire",
     history_title: "Notre parcours depuis le début",
     history_content: "Fondée en 2023, K-Store a commencé avec une vision simple : apporter des repas de qualité supérieure directement à votre porte. De modestes débuts, nous avons grandi pour devenir un service de livraison de référence, en nous engageant toujours envers l'excellence culinaire et la satisfaction de nos clients. Chaque plat est une histoire, chaque livraison une promesse.",
-    restaurant_today_title: "K-Store aujourd'hui",
-    restaurant_today_content: "Aujourd'hui, K-Store est plus qu'un simple service de livraison. Nous sommes une communauté de passionnés de cuisine, de chefs talentueux et de livreurs dévoués, tous unis par l'amour de la bonne nourriture. Nous sélectionnons rigoureusement nos partenaires restaurants et mettons tout en œuvre pour vous offrir une expérience culinaire inoubliable, à chaque commande. Notre technologie avancée garantit des livraisons rapides et efficaces.",
+    boutique_today_title: "K-Store aujourd'hui",
+    boutique_today_content: "Aujourd'hui, K-Store est plus qu'un simple service de livraison. Nous sommes une communauté de passionnés de cuisine, de chefs talentueux et de livreurs dévoués, tous unis par l'amour de la bonne nourriture. Nous sélectionnons rigoureusement nos partenaires restaurants et mettons tout en œuvre pour vous offrir une expérience culinaire inoubliable, à chaque commande. Notre technologie avancée garantit des livraisons rapides et efficaces.",
     achievements_title: "Nos réussites et valeurs",
     achievements_content: "Depuis notre lancement, nous sommes fiers d'avoir servi des milliers de clients satisfaits et d'avoir noué des partenariats solides avec les meilleurs restaurants locaux. Nos valeurs fondamentales sont l'innovation, la qualité, la fiabilité et le service client exceptionnel. Nous nous efforçons constamment d'améliorer nos services et de dépasser vos attentes, en vous proposant toujours plus de choix et de saveurs.",
 };
@@ -402,7 +403,10 @@ const SuperAdminSettingsPage = () => {
                                 <TextField fullWidth label="Numéro de Téléphone" name="phone_number" value={footerSettings.phone_number} onChange={(e) => handleChange(e, "footer")} variant="outlined" type="tel" inputMode="tel" error={!!phoneError} helperText={phoneError} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 6 }}>
-                                <TextField fullWidth label="Email" name="email" type="email" value={footerSettings.email} onChange={(e) => handleChange(e, "footer")} variant="outlined" sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
+                                <TextField fullWidth label="Email" name="email" type="email" value={footerSettings.email || ""} onChange={(e) => handleChange(e, "footer")} variant="outlined" sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField fullWidth label="Texte de Copyright" name="copyright" value={footerSettings.copyright || ""} onChange={(e) => handleChange(e, "footer")} variant="outlined" sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
                             </Grid>
                         </Grid>
                     </SectionPaper>
@@ -423,10 +427,10 @@ const SuperAdminSettingsPage = () => {
                                 <TextField fullWidth label="Contenu de la section Histoire" name="history_content" value={aboutSettings.history_content} onChange={(e) => handleChange(e, "about")} variant="outlined" multiline rows={4} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
                             </Grid>
                             <Grid size={{ xs: 12 }}>
-                                <TextField fullWidth label="Titre de la section 'K-Store aujourd'hui'" name="restaurant_today_title" value={aboutSettings.restaurant_today_title} onChange={(e) => handleChange(e, "about")} variant="outlined" sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
+                                <TextField fullWidth label="Titre de la section 'K-Store aujourd'hui'" name="boutique_today_title" value={aboutSettings.boutique_today_title || ""} onChange={(e) => handleChange(e, "about")} variant="outlined" sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
                             </Grid>
                             <Grid size={{ xs: 12 }}>
-                                <TextField fullWidth label="Contenu de la section 'K-Store aujourd'hui'" name="restaurant_today_content" value={aboutSettings.restaurant_today_content} onChange={(e) => handleChange(e, "about")} variant="outlined" multiline rows={4} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
+                                <TextField fullWidth label="Contenu de la section 'K-Store aujourd'hui'" name="boutique_today_content" value={aboutSettings.boutique_today_content || ""} onChange={(e) => handleChange(e, "about")} variant="outlined" multiline rows={4} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />
                             </Grid>
                             <Grid size={{ xs: 12 }}>
                                 <TextField fullWidth label="Titre de la section 'Nos réussites et valeurs'" name="achievements_title" value={aboutSettings.achievements_title} onChange={(e) => handleChange(e, "about")} variant="outlined" sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }} />

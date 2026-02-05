@@ -7,7 +7,8 @@ from schemas import (
     PolitiqueUtilisationOut,
     AboutContentOut,
     UtilisateurOut,
-    FooterSettingsUpdate,
+    FooterContactUpdate,
+    AboutContentUpdate,
     FooterSettingsOut,
 )
 from utils import (
@@ -56,7 +57,7 @@ def get_about_content_sa(
 
 @router.put("/about", response_model=AboutContentOut)
 def update_about_content_sa(
-    about_update: FooterSettingsUpdate,
+    about_update: AboutContentUpdate,
     db: Session = Depends(get_db),
     super_admin: UtilisateurOut = Depends(get_current_super_admin)
 ):
@@ -106,7 +107,7 @@ def get_footer_contact_sa(
 
 @router.put("/footer-contact", response_model=FooterSettingsOut)
 def update_footer_contact_sa(
-    footer_update: FooterSettingsUpdate,
+    footer_update: FooterContactUpdate,
     db: Session = Depends(get_db),
     super_admin: UtilisateurOut = Depends(get_current_super_admin)
 ):

@@ -747,6 +747,7 @@ class FooterSettings(Base):
     boutique_today_content: Mapped[str] = mapped_column(Text)
     achievements_title: Mapped[str] = mapped_column(String(255))
     achievements_content: Mapped[str] = mapped_column(Text)
+    copyright: Mapped[str] = mapped_column(String(255))
 
 class Categories(Base):
     __tablename__ = 'categories'

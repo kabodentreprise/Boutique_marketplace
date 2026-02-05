@@ -110,13 +110,14 @@ class FooterSettingsBase(BaseModel):
     address: Optional[str] = Field(None, min_length=5, max_length=200)
     phone_number: Optional[str] = None
     email: Optional[EmailStr] = None
-    title: Optional[str]
-    history_title: Optional[str]
-    history_content: Optional[str]
-    boutique_today_title: Optional[str]
-    boutique_today_content: Optional[str]
-    achievements_title: Optional[str]
-    achievements_content: Optional[str]
+    title: Optional[str] = None
+    history_title: Optional[str] = None
+    history_content: Optional[str] = None
+    boutique_today_title: Optional[str] = None
+    boutique_today_content: Optional[str] = None
+    achievements_title: Optional[str] = None
+    achievements_content: Optional[str] = None
+    copyright: Optional[str] = None
 
     @model_validator(mode='before')
     @classmethod
@@ -133,8 +134,35 @@ class FooterSettingsBase(BaseModel):
             raise ValueError("Numéro de téléphone invalide.")
         return v
 
-class FooterSettingsCreate(FooterSettingsBase):
-    pass
+class FooterContactUpdate(BaseModel):
+    address: Optional[str] = Field(None, min_length=5, max_length=200)
+    phone_number: Optional[str] = None
+    email: Optional[EmailStr] = None
+    copyright: Optional[str] = None
+
+    @model_validator(mode='before')
+    @classmethod
+    def clean_phone_number_footer(cls, data: Any) -> Any:
+        if isinstance(data, dict) and data.get("phone_number"):
+            phone = str(data["phone_number"])
+            data["phone_number"] = '+' + re.sub(r'\D', '', phone[1:]) if phone.startswith('+') else re.sub(r'\D', '', phone)
+        return data
+
+    @field_validator('phone_number')
+    @classmethod
+    def validate_phone_footer(cls, v: Optional[str]) -> Optional[str]:
+        if v and not re.fullmatch(PHONE_NUMBER_CLEANED_REGEX, v):
+            raise ValueError("Numéro de téléphone invalide.")
+        return v
+
+class AboutContentUpdate(BaseModel):
+    title: Optional[str] = None
+    history_title: Optional[str] = None
+    history_content: Optional[str] = None
+    boutique_today_title: Optional[str] = None
+    boutique_today_content: Optional[str] = None
+    achievements_title: Optional[str] = None
+    achievements_content: Optional[str] = None
 
 class FooterSettingsUpdate(FooterSettingsBase):
     pass
@@ -145,13 +173,14 @@ class FooterSettingsOut(FooterSettingsBase):
 
 class AboutContentOut(BaseModel):
     id: str
-    title: Optional[str]
-    history_title: Optional[str]
-    history_content: Optional[str]
-    boutique_today_title: Optional[str]
-    boutique_today_content: Optional[str]
-    achievements_title: Optional[str]
-    achievements_content: Optional[str]
+    title: Optional[str] = None
+    history_title: Optional[str] = None
+    history_content: Optional[str] = None
+    boutique_today_title: Optional[str] = None
+    boutique_today_content: Optional[str] = None
+    achievements_title: Optional[str] = None
+    achievements_content: Optional[str] = None
+    copyright: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
 

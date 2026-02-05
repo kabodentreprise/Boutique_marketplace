@@ -747,6 +747,7 @@ class FooterSettings(Base):
     boutique_today_content: Mapped[str] = mapped_column(Text)
     achievements_title: Mapped[str] = mapped_column(String(255))
     achievements_content: Mapped[str] = mapped_column(Text)
+    copyright: Mapped[str] = mapped_column(String(255))
 
 class Categories(Base):
     __tablename__ = 'categories'
@@ -870,7 +871,7 @@ class CartItems(Base):
     )
 
     id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
-    order_id: Mapped[Optional[str]] = mapped_column(String(12), ForeignKey('boutique.orders.id', ondelete='CASCADE'))
+    order_id: Mapped[str] = mapped_column(String(12), ForeignKey('boutique.orders.id', ondelete='CASCADE'))
     id_utilisateur: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='CASCADE'))
     id_product: Mapped[str] = mapped_column(String(12), ForeignKey('boutique.products.id', ondelete='CASCADE'))
     quantity: Mapped[int] = mapped_column(Integer)

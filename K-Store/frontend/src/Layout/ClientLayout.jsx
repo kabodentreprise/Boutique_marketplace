@@ -265,7 +265,9 @@ const ClientLayout = () => {
                     </Box>
                     <Divider sx={{ bgcolor: 'rgba(255,255,255,0.1)', mb: 4 }} />
                     <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', opacity: 0.4 }}>
-                        © {new Date().getFullYear()} K-STORE. Tous droits réservés.
+                        {footerData?.copyright
+                            ? footerData.copyright.replace(/\{new Date\(\)\.getFullYear\(\)\}/g, new Date().getFullYear())
+                            : `© ${new Date().getFullYear()} K-STORE. Tous droits réservés.`}
                     </Typography>
                 </Container>
             </Box>

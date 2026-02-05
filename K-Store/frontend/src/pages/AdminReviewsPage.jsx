@@ -1144,7 +1144,7 @@ const AdminReviewsPage = () => {
                             </Box>
 
                             <Alert severity="warning" sx={{ mb: 2 }}>
-                                ⚠️ Cet avis a une note de {reviewToDelete.rating}/5 et sera définitivement supprimé.
+                                Cet avis a une note de {reviewToDelete.rating}/5 et sera définitivement supprimé.
                                 Le client ne sera pas notifié de cette suppression.
                             </Alert>
                         </>
