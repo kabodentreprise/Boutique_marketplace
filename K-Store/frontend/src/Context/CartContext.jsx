@@ -9,8 +9,35 @@ const API_CART_URL = import.meta.env.VITE_API_CART_URL;
 export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [tvaRate, setTvaRate] = useState(0); // Taux par défaut
+    const [isTvaActive, setIsTvaActive] = useState(false);
+
     const { isAuthenticated, token } = useContext(UserContext);
     const { success } = useContext(NotificationContext);
+
+    // Fetch TVA Settings
+    useEffect(() => {
+        const fetchTva = async () => {
+            try {
+                // On utilise VITE_API_ORDER_URL définie dans .env, ou on suppose localhost:8007
+                const ORDER_URL = import.meta.env.VITE_API_ORDER_URL || 'http://127.0.0.1:8007';
+                const response = await fetch(`${ORDER_URL}/api/tva`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.is_active) {
+                        setTvaRate(data.tva_rate);
+                        setIsTvaActive(true);
+                    } else {
+                        setTvaRate(0);
+                        setIsTvaActive(false);
+                    }
+                }
+            } catch (e) {
+                console.error("Erreur fetch TVA:", e);
+            }
+        };
+        fetchTva();
+    }, []);
 
     // --- Fonctions pour interagir avec l'API ---
 
@@ -367,7 +394,9 @@ export const CartProvider = ({ children }) => {
         clearCart,
         itemCount: cartItems.reduce((sum, item) => sum + (item.quantity || 0), 0),
         totalAmount: cartItems.reduce((sum, item) => sum + ((item.price || 0) * (item.quantity || 0)), 0),
-        refreshCart: fetchCartAPI
+        refreshCart: fetchCartAPI,
+        tvaRate,
+        isTvaActive
     };
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

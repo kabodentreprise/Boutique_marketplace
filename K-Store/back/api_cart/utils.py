@@ -5,7 +5,7 @@ from models import CartItems, Products, Orders
 from sqlalchemy import desc, func
 
 # ----------------------------------------------------------
-# 📌 Récupérer le panier (Items orphelins)
+# Récupérer le panier (Items orphelins)
 # ----------------------------------------------------------
 def get_cart_by_user_id(db: Session, user_id: str):
     """
@@ -39,20 +39,36 @@ def get_cart_by_user_id(db: Session, user_id: str):
             cart_items.append(item_data)
             total += float(item.products.price) * item.quantity
 
-    # On ne stocke plus le total en base car pas d'objet Order parent.
-    # On le retourne simplement.
+    # Calcul TVA (similaire à api_order)
+    # On importe TvaSettings pour récupérer le taux
+    from models import TvaSettings
+    from decimal import Decimal
+    
+    tva_rate = Decimal("0.0")
+    try:
+        setting = db.query(TvaSettings).filter(TvaSettings.is_active == True).first()
+        if setting:
+            tva_rate = Decimal(str(setting.tva_rate))
+    except Exception as e:
+        print(f"Erreur récupération TVA cart: {e}")
+
+    total_ht = Decimal(str(total))
+    tva_amount = total_ht * (tva_rate / Decimal("100"))
+    total_ttc = total_ht + tva_amount
 
     return {
         "user_id": user_id,
         "order_id": None, # Plus d'ID de commande panier
         "items": cart_items,
-        "total": total,
+        "total": float(total_ttc), # Total TTC pour l'affichage
+        "subtotal": float(total_ht),
+        "tva_amount": float(tva_amount),
         "items_count": len(cart_items)
     }
 
 
 # ----------------------------------------------------------
-# 🧹 Vider le panier après paiement
+# Vider le panier après paiement
 # ----------------------------------------------------------
 def clear_cart_items(db: Session, user_id: str):
     """
@@ -107,7 +123,7 @@ def get_cart_items(db: Session, user_id: str):
         CartItems.order_id == None
     ).all()
 
-# ❌ Supprimer un item du panier
+# Supprimer un item du panier
 # ----------------------------------------------------------
 def remove_item_from_cart(db: Session, cart_item_id: str):
     # On vérifie juste que c'est un item sans commande (pour sécurité)
@@ -130,11 +146,11 @@ def remove_item_from_cart(db: Session, cart_item_id: str):
 def add_item_to_cart(db: Session, user_id: str, product_id: str, quantity: int = 1):
     product = db.query(Products).filter(Products.id == product_id).first()
     if not product:
-        print(f"❌ Produit {product_id} non trouvé")
+        print(f"Produit {product_id} non trouvé")
         return None
 
     if product.quantity < quantity:
-        print("❌ Stock insuffisant")
+        print("Stock insuffisant")
         return None
 
     # Chercher item existant orphelin
@@ -148,7 +164,7 @@ def add_item_to_cart(db: Session, user_id: str, product_id: str, quantity: int =
         # augmenter quantité
         new_quantity = db_cart_item.quantity + quantity
         if new_quantity > product.quantity:
-            print("❌ Quantité demandée > stock")
+            print("Quantité demandée > stock")
             return None
 
         db_cart_item.quantity = new_quantity
@@ -200,4 +216,4 @@ def decrement_cart_item(db: Session, user_id: str, product_id: str):
         db.commit()
         return {"message": "Item deleted"}
 
-# Note: calculate_and_update_total removed as needed.Logic moved to get_cart_by_user_id.
+

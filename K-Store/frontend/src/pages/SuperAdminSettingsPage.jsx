@@ -156,6 +156,11 @@ const SuperAdminSettingsPage = () => {
 
     const [politiqueHistory, setPolitiqueHistory] = useState([]);
 
+    // NOUVEUX états pour la TVA
+    const [tvaRate, setTvaRate] = useState(18.0);
+    const [tvaActive, setTvaActive] = useState(true);
+    const [tvaExists, setTvaExists] = useState(false); // État pour savoir si la TVA est déjà créée
+
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState(null);
@@ -174,15 +179,21 @@ const SuperAdminSettingsPage = () => {
                 return;
             }
 
-            const [footerResponse, aboutResponse, activePolitiqueResponse, allPolitiquesResponse] = await Promise.all([
+            const [footerResponse, aboutResponse, activePolitiqueResponse, allPolitiquesResponse, tvaResponse] = await Promise.all([
                 axios.get(`${API_FOOTER_URL}/api/super-admin/footer-contact`, { headers: { Authorization: `Bearer ${token}` } }),
                 axios.get(`${API_FOOTER_URL}/api/super-admin/about`, { headers: { Authorization: `Bearer ${token}` } }),
                 axios.get(`${API_FOOTER_URL}/api/super-admin/politiques-confidentialite/active`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null),
                 axios.get(`${API_FOOTER_URL}/api/super-admin/politiques-confidentialite/`, { headers: { Authorization: `Bearer ${token}` } }),
+                axios.get(`${import.meta.env.VITE_API_ORDER_URL}/api/admin/tva`, { headers: { Authorization: `Bearer ${token}` } }),
             ]);
 
             setFooterSettings({ ...defaultFooterContactSettings, ...footerResponse.data });
             setAboutSettings({ ...defaultAboutSettings, ...aboutResponse.data });
+            if (tvaResponse.data) {
+                setTvaRate(tvaResponse.data.tva_rate);
+                setTvaActive(tvaResponse.data.is_active);
+                setTvaExists(tvaResponse.data.id !== 'default'); // Vérifier si une config réelle existe
+            }
 
             // Politique active ou fallback sur la politique par défaut
             if (activePolitiqueResponse?.data) {
@@ -321,6 +332,33 @@ const SuperAdminSettingsPage = () => {
             }
 
             setSnackbarMessage(errorMessage);
+            setSnackbarSeverity("error");
+            setSnackbarOpen(true);
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+
+
+    const handleTvaSubmit = async () => {
+        setSubmitting(true);
+        try {
+            const method = tvaExists ? 'put' : 'post';
+            await axios[method](`${import.meta.env.VITE_API_ORDER_URL}/api/admin/tva`,
+                {
+                    tva_rate: parseFloat(tvaRate),
+                    is_active: tvaActive
+                },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            setSnackbarMessage(tvaExists ? "Paramètres TVA mis à jour avec succès !" : "Paramètres TVA créés avec succès !");
+            setSnackbarSeverity("success");
+            setSnackbarOpen(true);
+            fetchAllAppSettings();
+        } catch (err) {
+            console.error("Erreur update TVA:", err);
+            setSnackbarMessage("Erreur lors de la mise à jour de la TVA");
             setSnackbarSeverity("error");
             setSnackbarOpen(true);
         } finally {
@@ -525,6 +563,55 @@ const SuperAdminSettingsPage = () => {
                             </List>
                         </Box>
                     )}
+                </SectionPaper>
+
+                {/* Nouvelle Section "Gestion de la TVA" */}
+                <SectionPaper sx={{ mt: 4 }}>
+                    <Typography variant="h5" sx={{ mb: 3, color: '#8B4513', fontWeight: 'bold' }}>
+                        Gestion de la TVA
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        Configurez le taux de TVA applicable aux commandes.
+                    </Typography>
+                    <Grid container spacing={2} alignItems="center">
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                            <TextField
+                                fullWidth
+                                label="Taux de TVA (%)"
+                                type="number"
+                                value={tvaRate}
+                                onChange={(e) => setTvaRate(e.target.value)}
+                                InputProps={{ inputProps: { min: 0, max: 100, step: 0.01 } }}
+                                variant="outlined"
+                                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px' } }}
+                            />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                            <Button
+                                variant={tvaActive ? "contained" : "outlined"}
+                                color={tvaActive ? "success" : "error"}
+                                onClick={() => setTvaActive(!tvaActive)}
+                                sx={{ borderRadius: '8px', width: '100%', height: '56px' }}
+                            >
+                                {tvaActive ? "TVA Active" : "TVA Désactivée"}
+                            </Button>
+                        </Grid>
+                        <Grid size={{ xs: 12 }}>
+                            <Button
+                                variant="contained"
+                                startIcon={<SaveIcon />}
+                                onClick={handleTvaSubmit}
+                                disabled={submitting}
+                                sx={{ bgcolor: '#8B4513', '&:hover': { bgcolor: '#A0522D', transform: 'scale(1.02)' }, color: '#FFD700', fontWeight: 'bold', py: 1.5, px: 3, borderRadius: '8px', fontSize: { xs: '0.9rem', md: '1rem' }, minWidth: { xs: '100%', sm: 'auto' }, transition: 'all 0.3s ease-in-out' }}
+                            >
+                                {submitting ? (
+                                    <CircularProgress size={24} color="inherit" />
+                                ) : (
+                                    tvaExists ? "Modifier les paramètres de la TVA" : "Enregistrer TVA"
+                                )}
+                            </Button>
+                        </Grid>
+                    </Grid>
                 </SectionPaper>
 
             </Paper>

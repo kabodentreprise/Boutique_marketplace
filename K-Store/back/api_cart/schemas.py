@@ -10,7 +10,7 @@ PHONE_NUMBER_CLEANED_REGEX = r"^\+?\d{7,20}$"
 NAME_REGEX = r"^[a-zA-ZÀ-ÿ\s'-]+$"
 USERNAME_REGEX = r"^[a-zA-Z0-9_.-]+$"
 # ----------------------------------------
-# 🔐 UTILISATEURS
+# UTILISATEURS
 # ----------------------------------------
 
 class UtilisateurBase(BaseModel):
@@ -133,3 +133,17 @@ class ProductBase(BaseModel):
     quantite_stock: Optional[int] = Field(0, ge=0)
     image_url: Optional[str] = None
     category_id: str
+
+
+class TvaSettingsBase(BaseModel):
+    tva_rate: float = Field(..., ge=0, le=100, description="Taux de TVA en pourcentage")
+    is_active: bool = False
+
+class TvaSettingsCreate(TvaSettingsBase):
+    pass
+
+class TvaSettingsOut(TvaSettingsBase):
+    id: str
+    updated_at: datetime
+    updated_by: Optional[str]
+    model_config = ConfigDict(from_attributes=True)

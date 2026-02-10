@@ -12,7 +12,8 @@ from utils import get_order, update_order_status_to_delivered, create_order, get
 from security import get_current_active_user, get_current_admin, get_current_user
 from models import Products, Utilisateur
 from schemas import OrderOut, OrderStatus, OrderCreate
-from models import Utilisateur
+from models import Utilisateur, TvaSettings
+from schemas import OrderOut, OrderStatus, OrderCreate, TvaSettingsOut
 import os
 
 router = APIRouter()
@@ -21,6 +22,17 @@ router = APIRouter()
 # ENDPOINTS POUR LES COMMANDES (ORDERS)
 # ENDPOINTS POUR LES COMMANDES (ORDERS)
 # ==============================================================================
+
+@router.get("/tva", response_model=TvaSettingsOut)
+def get_public_tva_settings(db: Session = Depends(get_db)):
+    """
+    Récupère le taux de TVA actuel (Endpoint public pour le panier/invités).
+    """
+    setting = db.query(TvaSettings).filter(TvaSettings.is_active == True).order_by(TvaSettings.updated_at.desc()).first()
+    if not setting:
+         from datetime import datetime
+         return TvaSettingsOut(tva_rate=0.0, is_active=False, id="default", updated_at=datetime.utcnow(), updated_by="system")
+    return setting
 
 @router.get("/users/orders", response_model=List[OrderOut])
 def read_users_orders(

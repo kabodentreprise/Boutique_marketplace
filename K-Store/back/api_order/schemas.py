@@ -194,11 +194,12 @@ class OrderOut(BaseModel):
     id_utilisateur: str
     status: OrderStatus
     total: Decimal
+    tva_amount: Decimal
     created_at: datetime
     updated_at: Optional[datetime]
     updated_by: Optional[str]
     delivery_address: Optional[str]
-    shipping_cost: Optional[Decimal] = 0
+    shipping_cost: Decimal
     assigned_livreur_id: Optional[str]
     items: List[OrderItemOut] = Field(default=[], validation_alias="cart_items")
     user: Optional[UtilisateurOut] = Field(default=None, validation_alias="utilisateur")
@@ -231,3 +232,26 @@ class SalesStats(BaseModel):
     total_sales: float
     total_orders: int
     evolution: List[MonthlyStat]
+
+# ----------------------------------------
+# ⚙️ PARAMETRES
+# ----------------------------------------
+
+class TvaSettingsBase(BaseModel):
+    tva_rate: float = Field(..., ge=0, le=100, description="Taux de TVA en pourcentage")
+    is_active: bool = False
+
+class TvaSettingsCreate(TvaSettingsBase):
+    pass
+
+class TvaSettingsUpdate(BaseModel):
+    tva_rate: Optional[float] = Field(None, ge=0, le=100, description="Taux de TVA en pourcentage")
+    is_active: Optional[bool] = None
+    updated_at: Optional[datetime] = None
+    updated_by: Optional[str] = None
+
+class TvaSettingsOut(TvaSettingsBase):
+    id: str
+    updated_at: datetime
+    updated_by: Optional[str]
+    model_config = ConfigDict(from_attributes=True)

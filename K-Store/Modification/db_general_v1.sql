@@ -181,11 +181,22 @@ CREATE TABLE boutique.products (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+--Table TVA
+CREATE TABLE boutique.tvaSettings (
+    id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
+    tva_rate NUMERIC(10, 2) DEFAULT 0.0,
+    is_active BOOLEAN DEFAULT FALSE,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_by VARCHAR(255)
+);
+
 --Table Commandes
 CREATE TABLE boutique.orders (
     id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
     id_utilisateur VARCHAR(12) NOT NULL REFERENCES public.utilisateur(id) ON DELETE CASCADE,
     assigned_livreur_id VARCHAR(12) REFERENCES public.utilisateur(id) ON DELETE SET NULL,
+    tva_amount numeric(10,2),
+    shipping_cost numeric(10,2),
     status character varying(50) NOT NULL,
     total numeric(10,2),
     created_at timestamp without time zone NOT NULL,

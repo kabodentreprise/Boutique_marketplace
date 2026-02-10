@@ -3,7 +3,7 @@ import logging
 from fastapi import HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
-from models import Utilisateur, Products, CartItems, Orders, OrderHistory, Payments, Facture
+from models import Utilisateur, Products, CartItems, Orders, OrderHistory, Payments, Facture, TvaSettings
 from typing import List, Optional
 from schemas import OrderStatus, OrderCreate
 from decimal import Decimal
@@ -30,7 +30,16 @@ FEDAPAY_SECRET_KEY = os.getenv("FEDAPAY_SECRET_KEY")
 print(f"DEBUG: Loaded FEDAPAY_SECRET_KEY: {FEDAPAY_SECRET_KEY[:10]}..." if FEDAPAY_SECRET_KEY else "DEBUG: FEDAPAY_SECRET_KEY is None")
 FEDAPAY_API_BASE_URL = os.getenv("FEDAPAY_API_BASE_URL", "https://api.fedapay.com")
 
-TVA_RATE = Decimal("0.0")
+def get_current_tva_rate(db: Session) -> Decimal:
+    """Récupère le taux de TVA actif depuis la base de données (en pourcentage, ex: 18.0)."""
+    try:
+        setting = db.query(TvaSettings).filter(TvaSettings.is_active == True).first()
+        if setting:
+            return Decimal(str(setting.tva_rate))
+        return Decimal("0.0")
+    except Exception as e:
+        print(f"Erreur récupération TVA: {e}")
+        return Decimal("0.0")
 
 VALID_SALES_STATUSES = [
     OrderStatus.PAYE.value,
@@ -261,17 +270,21 @@ async def create_order(
             price = Decimal(str(item.products.price))
             total_before_tva += price * item.quantity
 
-    tva_amount = total_before_tva * TVA_RATE
-    total_with_tva = total_before_tva + tva_amount
-
+    # Récupération dynamique de la TVA
+    tva_rate_percent = get_current_tva_rate(db)
+    tva_amount = total_before_tva * (tva_rate_percent / Decimal("100"))
+    
     # 3. Gestion adresse
     delivery_addr = order_data.delivery_address
     if order_data.shipping_city and order_data.delivery_address:
          delivery_addr = f"{order_data.delivery_address}, {order_data.shipping_city}"
     
     # 4. Ajout frais livraison
-    if order_data.shipping_cost:
-        total_with_tva += Decimal(str(order_data.shipping_cost))
+    shipping_cost = Decimal(str(order_data.shipping_cost)) if order_data.shipping_cost else Decimal("0.00")
+
+    # 5. Calcul Total Final 
+    # Total = (Prix Produits) + (TVA sur produits) + (Livraison)
+    total_with_tva = total_before_tva + tva_amount + shipping_cost
 
     # 5. Création de la commande
     new_order_id = generate_unique_order_id(db)
@@ -304,6 +317,8 @@ async def create_order(
         id_utilisateur=user_id,
         delivery_address=delivery_addr,
         status=status.value,
+        tva_amount=tva_amount,
+        shipping_cost=Decimal(str(order_data.shipping_cost)) if order_data.shipping_cost else 0,
         total=total_with_tva,
         assigned_livreur_id=assigned_livreur_id,
         created_at=datetime.utcnow(),
@@ -780,9 +795,16 @@ def generate_order_pdf(order: Orders) -> io.BytesIO:
         ]
         table_data.append(row)
 
-    # Shipping Line
+    # Subtotal, Shipping, TVA
+    subtotal = sum(item.quantity * (item.produit_prix_au_moment if hasattr(item, 'produit_prix_au_moment') and item.produit_prix_au_moment else (item.products.price if item.products else 0)) for item in order.cart_items)
+    
+    table_data.append(["", "", "SOUS-TOTAL", f"{float(subtotal):,.0f} FCFA"])
+    
     if hasattr(order, 'shipping_cost') and order.shipping_cost:
-        table_data.append(["Frais de livraison", "-", "-", f"{float(order.shipping_cost):,.0f} FCFA"])
+        table_data.append(["", "", "LIVRAISON", f"{float(order.shipping_cost):,.0f} FCFA"])
+
+    if hasattr(order, 'tva_amount') and order.tva_amount:
+        table_data.append(["", "", "TVA", f"{float(order.tva_amount):,.0f} FCFA"])
 
     # Total Line
     table_data.append(["", "", "TOTAL PAYÉ", f"{float(order.total):,.0f} FCFA"])

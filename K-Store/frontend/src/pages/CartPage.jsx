@@ -454,7 +454,7 @@ const EmptyCartState = () => {
                         variant="outlined"
                         size="large"
                         startIcon={<ShoppingBagIcon />}
-                        onClick={() => navigate('/products')}
+                        onClick={() => navigate('/')}
                         sx={{
                             borderColor: '#667eea',
                             color: '#667eea',
@@ -486,22 +486,9 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
 
     const subtotal = totalAmount;
     const shipping = 0; // Livraison gratuite
-    const tax = subtotal * 0.18; // 18% de TVA (exemple)
-    const grandTotal = subtotal + shipping + tax;
 
-    const handleProceedToCheckout = () => {
-        if (cartItems.length === 0) {
-            error('Votre panier est vide');
-            return;
-        }
+    const grandTotal = subtotal;
 
-        if (isAuthenticated) {
-            navigate('/checkout');
-        } else {
-            success('Connectez-vous pour finaliser votre commande');
-            navigate('/login?redirect=checkout');
-        }
-    };
 
     return (
         <Slide direction="right" in timeout={500}>
@@ -542,34 +529,6 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
                             </Typography>
                         </Box>
 
-                        <Box sx={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
-                        }}>
-                            <Typography color="text.secondary">
-                                Livraison
-                            </Typography>
-                            <Typography
-                                fontWeight={600}
-                                sx={{ color: '#4caf50' }}
-                            >
-                                GRATUIT
-                            </Typography>
-                        </Box>
-
-                        <Box sx={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
-                        }}>
-                            <Typography color="text.secondary">
-                                TVA (18%)
-                            </Typography>
-                            <Typography fontWeight={600}>
-                                {tax.toLocaleString('fr-FR')} FCFA
-                            </Typography>
-                        </Box>
 
                         <Divider sx={{ my: 1 }} />
 
@@ -627,7 +586,7 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
                             variant="contained"
                             size="large"
                             fullWidth
-                            onClick={handleProceedToCheckout}
+                            onClick={onCheckout}
                             disabled={cartItems.length === 0}
                             startIcon={<TrendingFlatIcon />}
                             sx={{
@@ -718,8 +677,25 @@ const CartPage = () => {
         incrementItem,
         decrementItem
     } = useContext(CartContext);
-
     const theme = useTheme();
+    const navigate = useNavigate();
+    const { success, error } = useContext(NotificationContext);
+    const { isAuthenticated } = useContext(UserContext);
+
+    const handleProceedToCheckout = () => {
+        if (cartItems.length === 0) {
+            error('Votre panier est vide');
+            return;
+        }
+
+        if (isAuthenticated) {
+            navigate('/checkout');
+        } else {
+            success('Connectez-vous pour finaliser votre commande');
+            navigate('/login?redirect=checkout');
+        }
+    };
+
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const [isClearing, setIsClearing] = useState(false);
 
@@ -934,7 +910,7 @@ const CartPage = () => {
                             cartItems={cartItems}
                             totalAmount={totalAmount}
                             onClearCart={handleClearCart}
-                            onCheckout={() => { }}
+                            onCheckout={handleProceedToCheckout}
                         />
                     </Grid>
                 </Grid>

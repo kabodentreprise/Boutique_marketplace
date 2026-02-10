@@ -38,7 +38,11 @@ import {
     TableHead,
     TableRow,
     IconButton,
-    Tooltip
+    Tooltip,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem
 } from '@mui/material';
 import {
     ShoppingCart as ShoppingCartIcon,
@@ -106,7 +110,7 @@ const PAYEMENT_API_URL = import.meta.env.VITE_API_PAYEMENT_URL;
 const FEDA_PUBLIC_KEY = import.meta.env.VITE_FEDAPAY_PUBLIC_KEY || import.meta.env.VITE_FEDA_PUBLIC_KEY;
 
 // ========== COMPOSANT RÉSUMÉ COMMANDE HORIZONTAL ==========
-const OrderSummaryTable = ({ cartItems, shippingCost, onEditCart, onUpdateQuantity }) => {
+const OrderSummaryTable = ({ cartItems, shippingCost, onEditCart, onUpdateQuantity, tvaRate, isTvaActive }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
@@ -115,7 +119,12 @@ const OrderSummaryTable = ({ cartItems, shippingCost, onEditCart, onUpdateQuanti
         0
     );
 
-    const totalAmount = itemsTotal + Number(shippingCost || 0);
+    let taxAmount = 0;
+    if (isTvaActive) {
+        taxAmount = itemsTotal * (tvaRate / 100);
+    }
+
+    const totalAmount = itemsTotal + Number(shippingCost || 0) + taxAmount;
 
     if (isMobile) {
         return (
@@ -184,6 +193,12 @@ const OrderSummaryTable = ({ cartItems, shippingCost, onEditCart, onUpdateQuanti
                             <Typography color="text.secondary">Livraison</Typography>
                             <Typography fontWeight={600}>{shippingCost.toLocaleString('fr-FR')} FCFA</Typography>
                         </Box>
+                        {isTvaActive && (
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <Typography color="text.secondary">TVA ({tvaRate}%)</Typography>
+                                <Typography fontWeight={600}>{taxAmount.toLocaleString('fr-FR')} FCFA</Typography>
+                            </Box>
+                        )}
                         <Divider />
                         <Box sx={{
                             display: 'flex',
@@ -313,6 +328,18 @@ const OrderSummaryTable = ({ cartItems, shippingCost, onEditCart, onUpdateQuanti
                                 </TableCell>
                             </TableRow>
 
+                            {isTvaActive && (
+                                <TableRow sx={{ backgroundColor: alpha('#667eea', 0.03) }}>
+                                    <TableCell colSpan={2}></TableCell>
+                                    <TableCell align="right" sx={{ fontWeight: 700, color: '#1a237e', py: 2 }}>
+                                        TVA ({tvaRate}%):
+                                    </TableCell>
+                                    <TableCell align="center" sx={{ fontWeight: 700, color: '#1a237e', py: 2 }}>
+                                        {taxAmount.toLocaleString('fr-FR')} FCFA
+                                    </TableCell>
+                                </TableRow>
+                            )}
+
                             <TableRow sx={{
                                 backgroundColor: alpha('#667eea', 0.08),
                                 borderTop: `2px solid ${alpha('#667eea', 0.2)}`
@@ -404,7 +431,7 @@ const OrderSummaryTable = ({ cartItems, shippingCost, onEditCart, onUpdateQuanti
 // ========== PAGE DE PAIEMENT PRINCIPALE ==========
 const CheckoutPage = () => {
     const navigate = useNavigate();
-    const { cartItems, clearCart, updateQuantity } = useContext(CartContext);
+    const { cartItems, clearCart, updateQuantity, tvaRate, isTvaActive } = useContext(CartContext);
     const { token, user } = useContext(UserContext);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -585,7 +612,13 @@ const CheckoutPage = () => {
                 0
             );
             const shippingCost = selectedShipping ? Number(selectedShipping.prix) : 0;
-            const totalAmount = Math.round(itemsTotal + shippingCost);
+
+            let taxAmount = 0;
+            if (isTvaActive) {
+                taxAmount = itemsTotal * (tvaRate / 100);
+            }
+
+            const totalAmount = Math.round(itemsTotal + shippingCost + taxAmount);
 
             // Configuration FedaPay
             const config = {
@@ -674,7 +707,13 @@ const CheckoutPage = () => {
         0
     );
     const shippingCost = selectedShipping ? Number(selectedShipping.prix) : 0;
-    const totalAmount = itemsTotal + shippingCost;
+
+    let taxAmount = 0;
+    if (isTvaActive) {
+        taxAmount = itemsTotal * (tvaRate / 100);
+    }
+
+    const totalAmount = itemsTotal + shippingCost + taxAmount;
 
     // Si panier vide
     if (!cartItems || cartItems.length === 0) {
@@ -1049,36 +1088,25 @@ const CheckoutPage = () => {
                                                 Ville de livraison
                                             </Typography>
 
-                                            <Grid container spacing={2}>
-                                                {shippingOptions.map((option) => (
-                                                    <Grid item xs={12} sm={6} md={4} key={option.ville}>
-                                                        <Card
-                                                            onClick={() => setSelectedShipping(option)}
-                                                            sx={{
-                                                                cursor: 'pointer',
-                                                                border: '2px solid',
-                                                                borderColor: selectedShipping?.ville === option.ville ? '#667eea' : alpha('#667eea', 0.1),
-                                                                backgroundColor: selectedShipping?.ville === option.ville ? alpha('#667eea', 0.05) : '#ffffff',
-                                                                borderRadius: 2,
-                                                                transition: 'all 0.3s ease',
-                                                                '&:hover': {
-                                                                    borderColor: '#667eea',
-                                                                    transform: 'translateY(-2px)'
-                                                                }
-                                                            }}
-                                                        >
-                                                            <CardContent sx={{ p: 2.5 }}>
-                                                                <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a237e' }}>
-                                                                    {option.ville}
-                                                                </Typography>
-                                                                <Typography variant="h6" sx={{ fontWeight: 800, color: '#1a237e', mt: 1 }}>
-                                                                    {Number(option.prix).toLocaleString('fr-FR')} FCFA
-                                                                </Typography>
-                                                            </CardContent>
-                                                        </Card>
-                                                    </Grid>
-                                                ))}
-                                            </Grid>
+                                            <FormControl fullWidth sx={{ mt: 1 }}>
+                                                <InputLabel id="shipping-city-label">Choisir votre ville</InputLabel>
+                                                <Select
+                                                    labelId="shipping-city-label"
+                                                    value={selectedShipping?.ville || ''}
+                                                    label="Choisir votre ville"
+                                                    onChange={(e) => {
+                                                        const option = shippingOptions.find(opt => opt.ville === e.target.value);
+                                                        setSelectedShipping(option);
+                                                    }}
+                                                    sx={{ borderRadius: 2 }}
+                                                >
+                                                    {shippingOptions.map((option) => (
+                                                        <MenuItem key={option.ville} value={option.ville}>
+                                                            {option.ville} - {Number(option.prix).toLocaleString('fr-FR')} FCFA
+                                                        </MenuItem>
+                                                    ))}
+                                                </Select>
+                                            </FormControl>
                                         </Grid>
                                     </Grid>
                                 </Box>
@@ -1257,6 +1285,8 @@ const CheckoutPage = () => {
                             shippingCost={shippingCost}
                             onEditCart={() => navigate('/cart')}
                             onUpdateQuantity={handleUpdateQuantity}
+                            tvaRate={tvaRate}
+                            isTvaActive={isTvaActive}
                         />
                     </Grid>
                 </Grid>

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional, List
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -6,7 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from database import get_db
 from security import get_current_admin
-from models import Utilisateur, Prixlivraison, Donation, Orders
+from models import Utilisateur, Prixlivraison, Donation, Orders, TvaSettings
 import os
 account = APIRouter()
 admin = APIRouter()
@@ -26,7 +27,7 @@ conf = ConnectionConfig(
     VALIDATE_CERTS=True
 )
 
-from schemas import SalesStats, MonthlyStat, OrderOut, OrderUpdateStatus, OrderAssignLivreur, OrderStatus
+from schemas import SalesStats, MonthlyStat, OrderOut, OrderUpdateStatus, OrderAssignLivreur, OrderStatus, TvaSettingsCreate, TvaSettingsOut, TvaSettingsUpdate
 from utils import (
     get_order,
     update_order_status,
@@ -151,3 +152,65 @@ def update_order_status_endpoint(
         raise HTTPException(status_code=400, detail=str(e))
 
     return {"message": f"Statut de la commande {updated_order.id} mis à jour à '{updated_order.status}'."}
+
+@router.get("/tva", response_model=TvaSettingsOut)
+def get_tva_settings(db: Session = Depends(get_db), current_admin: Utilisateur = Depends(get_current_admin)):
+    """Récupère le taux de TVA actuel."""
+    # On récupère le dernier paramètre enregistré, actif ou non
+    setting = db.query(TvaSettings).order_by(TvaSettings.updated_at.desc()).first()
+    if not setting:
+         # Retourne un objet par défaut si rien n'est configuré
+         from datetime import datetime
+         return TvaSettingsOut(tva_rate=0.0, is_active=False, id="default", updated_at=datetime.utcnow(), updated_by="system")
+    return setting
+
+@router.post("/tva", response_model=TvaSettingsOut)
+def create_tva_settings(
+    settings: TvaSettingsCreate, 
+    db: Session = Depends(get_db), 
+    current_admin: Utilisateur = Depends(get_current_admin)
+):
+    """
+    Initialise le taux de TVA. Ne peut être appelé que si aucune configuration n'existe.
+    """
+    existing = db.query(TvaSettings).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="La TVA est déjà configurée. Utilisez la modification.")
+    
+    new_setting = TvaSettings(
+        tva_rate=settings.tva_rate,
+        is_active=settings.is_active,
+        updated_by=current_admin.email
+    )
+    db.add(new_setting)
+    db.commit()
+    db.refresh(new_setting)
+    return new_setting
+
+@router.put("/tva", response_model=TvaSettingsOut)
+def update_tva_settings(
+    settings: TvaSettingsUpdate, 
+    db: Session = Depends(get_db), 
+    current_admin: Utilisateur = Depends(get_current_admin)
+):
+    """
+    Met à jour l'enregistrement existant de la TVA (mise à jour directe).
+    Seuls les administrateurs peuvent accéder à cette route.
+    """
+    # 1. Récupérer l'enregistrement existant (le plus récent ou le premier)
+    setting = db.query(TvaSettings).order_by(TvaSettings.updated_at.desc()).first()
+    if not setting:
+        raise HTTPException(status_code=400, detail="Aucune configuration de TVA à modifier. Créez-en une d'abord.")
+    
+    # 2. Mise à jour des champs
+    if settings.tva_rate is not None:
+        setting.tva_rate = settings.tva_rate
+    if settings.is_active is not None:
+        setting.is_active = settings.is_active
+    
+    setting.updated_at = datetime.utcnow()
+    setting.updated_by = current_admin.email
+    
+    db.commit()
+    db.refresh(setting)
+    return setting
