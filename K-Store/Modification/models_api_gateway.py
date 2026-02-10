@@ -723,7 +723,6 @@ class Products(Base):
     reviews: Mapped[List['Reviews']] = relationship('Reviews', back_populates='products')
     favorites: Mapped[List['Favorites']] = relationship('Favorites', back_populates='products')
     cart_items: Mapped[List['CartItems']] = relationship('CartItems', back_populates='products')
-    factures: Mapped[List['Facture']] = relationship('Facture', back_populates='products')
     photos: Mapped[List['Photo']] = relationship('Photo', back_populates='products')
     commentaire: Mapped[List['Commentaire']] = relationship('Commentaire', back_populates='products')
     reaction: Mapped[List['Reaction']] = relationship('Reaction', back_populates='products')
@@ -731,7 +730,24 @@ class Products(Base):
     notification: Mapped[List['Notification']] = relationship('Notification', back_populates='products')
 
 
-# Classes complémentaires pour les relations
+class FooterSettings(Base):
+    __tablename__ = 'footer_settings'
+    __table_args__ = (
+        PrimaryKeyConstraint('id', name='footer_settings_pkey'),
+        {'schema': 'boutique'}
+    )
+    id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
+    address: Mapped[str] = mapped_column(String(255))
+    phone_number: Mapped[str] = mapped_column(String(255))
+    email: Mapped[str] = mapped_column(String(255))
+    title: Mapped[str] = mapped_column(String(255))
+    history_title: Mapped[str] = mapped_column(String(255))
+    history_content: Mapped[str] = mapped_column(Text)
+    boutique_today_title: Mapped[str] = mapped_column(String(255))
+    boutique_today_content: Mapped[str] = mapped_column(Text)
+    achievements_title: Mapped[str] = mapped_column(String(255))
+    achievements_content: Mapped[str] = mapped_column(Text)
+    copyright: Mapped[str] = mapped_column(String(255))
 
 class Categories(Base):
     __tablename__ = 'categories'
@@ -745,7 +761,7 @@ class Categories(Base):
     name: Mapped[str] = mapped_column(String(100))
     id_utilisateur: Mapped[Optional[str]] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='SET NULL'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('CURRENT_TIMESTAMP'))
-    description: Mapped[Optional[str]] = mapped_column(Text)
+    #description: Mapped[Optional[str]] = mapped_column(Text)
 
     # Relations
     utilisateur: Mapped[Optional['Utilisateur']] = relationship('Utilisateur', back_populates='categories')
@@ -781,7 +797,6 @@ class Orders(Base):
     id_utilisateur: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='CASCADE'))
     assigned_livreur_id: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='SET NULL'))
     status: Mapped[str] = mapped_column(String(50))
-    tva_amount: Mapped[float] = mapped_column(Numeric(10,2))
     total: Mapped[float] = mapped_column(Numeric(10,2))
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime)
     updated_at: Mapped[datetime.datetime] = mapped_column(DateTime)
@@ -793,6 +808,24 @@ class Orders(Base):
     livreur: Mapped[Optional['Utilisateur']] = relationship('Utilisateur', foreign_keys=[assigned_livreur_id])
     payments: Mapped[list['Payments']] = relationship('Payments', back_populates='order')
     cart_items: Mapped[List['CartItems']] = relationship('CartItems', back_populates='order')
+    history: Mapped[List['OrderHistory']] = relationship('OrderHistory', back_populates='order')
+    factures: Mapped[List['Facture']] = relationship('Facture', back_populates='order')
+    
+class OrderHistory(Base):
+    __tablename__ = 'order_history'
+    __table_args__ = (
+        PrimaryKeyConstraint('id', name='order_history_pkey'),
+        {'schema': 'boutique'}
+    )
+    id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
+    order_id: Mapped[str] = mapped_column(String(12), ForeignKey('boutique.orders.id', ondelete='CASCADE'))
+    ancien_statut: Mapped[str] = mapped_column(Text)
+    nouveau_statut: Mapped[str] = mapped_column(Text)
+    modifie_par: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime)
+
+    order: Mapped['Orders'] = relationship('Orders', back_populates='history')
 
 
 class Favorites(Base):
@@ -846,7 +879,6 @@ class CartItems(Base):
     # Relations
     utilisateur: Mapped['Utilisateur'] = relationship('Utilisateur', back_populates='cart_items')
     products: Mapped['Products'] = relationship('Products', back_populates='cart_items')
-    factures: Mapped[List['Facture']] = relationship('Facture', back_populates='cart_items')
     order: Mapped['Orders'] = relationship('Orders', back_populates='cart_items')
 
 class Facture(Base):
@@ -855,17 +887,15 @@ class Facture(Base):
         PrimaryKeyConstraint('id', name='facture_pkey'),
         Index('idx_facture_utilisateur', 'id_utilisateur'),
         Index('idx_facture_donation', 'id_donation'),
-        Index('idx_facture_product', 'id_product'),
         {'schema': 'boutique'}
     )
 
     id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
     id_utilisateur: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='RESTRICT'))
-    id_cart_item: Mapped[str] = mapped_column(String(12), ForeignKey('boutique.cart_items.id', ondelete='RESTRICT'))
+    order_id: Mapped[str] = mapped_column(String(12), ForeignKey('boutique.orders.id', ondelete='CASCADE'))
     date_creation: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
     date_modif: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
     id_donation: Mapped[Optional[str]] = mapped_column(String(12), ForeignKey('boutique.donation.id', ondelete='SET NULL'))
-    id_product: Mapped[Optional[str]] = mapped_column(String(12), ForeignKey('boutique.products.id', ondelete='SET NULL'))
     total: Mapped[Optional[Numeric]] = mapped_column(Numeric(10, 2))
     reference: Mapped[Optional[str]] = mapped_column(String(100))
     description: Mapped[Optional[str]] = mapped_column(String(255))
@@ -873,10 +903,8 @@ class Facture(Base):
 
     # Relations
     utilisateur: Mapped['Utilisateur'] = relationship('Utilisateur', back_populates='factures')
-    cart_items: Mapped['CartItems'] = relationship('CartItems', back_populates='factures')
     donation: Mapped[Optional['Donation']] = relationship('Donation', back_populates='factures')
-    products: Mapped[Optional['Products']] = relationship('Products', back_populates='factures')
-
+    order: Mapped['Orders'] = relationship('Orders', back_populates='factures')
 
 class Photo(Base):
     __tablename__ = 'photo'

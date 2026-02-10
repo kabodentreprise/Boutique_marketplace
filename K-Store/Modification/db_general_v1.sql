@@ -304,7 +304,8 @@ CREATE TABLE boutique.footer_settings (
     boutique_today_title VARCHAR(255),
     boutique_today_content TEXT,
     achievements_title VARCHAR(255),
-    achievements_content TEXT
+    achievements_content TEXT,
+    copyright VARCHAR(255)
 );
 
 
