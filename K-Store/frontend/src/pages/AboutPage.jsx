@@ -25,17 +25,17 @@ const AboutPage = () => {
                 setError(null);
 
                 // CORRECTION : Appel à la bonne route API
-                console.log('Chargement contenu À propos...');
+
                 const response = await axios.get(
                     `${API_FOOTER_URL}/api/about-content`,
                     { timeout: 10000 }
                 );
 
                 setAboutContent(response.data);
-                console.log('Contenu À propos chargé:', response.data.title);
+
 
             } catch (err) {
-                console.error(' Erreur chargement À propos:', err);
+                setError('Une erreur est survenue lors du chargement du contenu.');
 
                 // estion d'erreurs améliorée
                 let errorMessage = "Échec du chargement du contenu de la page 'À propos'.";

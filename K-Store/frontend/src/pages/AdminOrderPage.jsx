@@ -307,7 +307,7 @@ const AdminOrderPage = () => {
 
         setError("");
       } catch (err) {
-        console.error("Erreur chargement commandes:", err);
+
         setError("Impossible de charger les commandes ou les livreurs.");
       } finally {
         setFetching(false);
@@ -390,7 +390,7 @@ const AdminOrderPage = () => {
       setError("");
 
     } catch (err) {
-      console.error("Erreur assignation livreur:", err);
+
       setError("Impossible d'assigner le livreur ou de mettre à jour le statut.");
     } finally {
       setAssigning(false);

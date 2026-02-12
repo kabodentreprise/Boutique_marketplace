@@ -70,7 +70,7 @@ const MyFavoritesPage = () => {
         setLoading(true);
         setError("");
 
-        console.log("🔄 Chargement des favoris...");
+
 
         const favoritesResponse = await fetch(`${API_FAVORITE_URL}/api/favorites/`, {
           headers: {
@@ -87,7 +87,7 @@ const MyFavoritesPage = () => {
         }
 
         const favoritesData = await favoritesResponse.json();
-        console.log("✅ Données reçues:", favoritesData);
+
 
         if (!favoritesData.favorites || favoritesData.favorites.length === 0) {
           setFavoritesDetails([]);
@@ -109,7 +109,7 @@ const MyFavoritesPage = () => {
         setFavoritesDetails(products);
 
       } catch (err) {
-        console.error("❌ Erreur lors du chargement des favoris:", err);
+
 
         if (err.message.includes('401') || err.message.includes('Session')) {
           setError("Session expirée. Veuillez vous reconnecter.");
@@ -151,7 +151,7 @@ const MyFavoritesPage = () => {
         success("Produit retiré des favoris");
       }
     } catch (err) {
-      console.error("❌ Erreur lors de la suppression du favori:", err);
+
 
       setError("Impossible de retirer ce produit des favoris. Veuillez réessayer.");
       showError("Impossible de retirer ce produit des favoris");

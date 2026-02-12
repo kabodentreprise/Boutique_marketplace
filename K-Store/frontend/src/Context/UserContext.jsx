@@ -16,11 +16,11 @@ const UserProvider = ({ children }) => {
     useEffect(() => {
         const initializeAuth = async () => {
             try {
-                // ✅ CORRECTION : Vérifier sessionStorage ET localStorage
+                // Vérifier sessionStorage ET localStorage
                 const storedToken = sessionStorage.getItem('token') || localStorage.getItem('token');
                 const storedUserString = localStorage.getItem('user');
 
-                console.log('🔄 Initialisation auth - Token trouvé:', !!storedToken);
+
 
                 if (storedToken) {
                     let storedUser = null;
@@ -28,13 +28,12 @@ const UserProvider = ({ children }) => {
                         try {
                             storedUser = JSON.parse(storedUserString);
                         } catch (e) {
-                            console.warn('Erreur parsing user storage:', e);
+                            // Silent error
                         }
                     }
 
-                    // ✅ CORRECTION : Vérification avec l'API COMPLÈTE
+                    // Vérification avec l'API COMPLÈTE
                     try {
-                        console.log('🔍 Vérification token avec API...');
                         const response = await fetch(`${API_GATEWAY_URL}/api/users/me`, {
                             headers: {
                                 'Authorization': `Bearer ${storedToken}`,
@@ -44,7 +43,6 @@ const UserProvider = ({ children }) => {
 
                         if (response.ok) {
                             const userData = await response.json();
-                            console.log('✅ Token valide - Utilisateur:', userData.username);
 
                             // Mettre à jour l'état avec les données fraîches
                             setUserState({ ...userData, token: storedToken });
@@ -58,30 +56,24 @@ const UserProvider = ({ children }) => {
                             localStorage.setItem('user', JSON.stringify(userForStorage));
 
                         } else {
-                            console.warn('❌ Token invalide - Déconnexion automatique');
                             await logout();
                         }
                     } catch (error) {
-                        console.error('❌ Erreur vérification token:', error);
                         // En cas d'erreur réseau, on utilise les données stockées SI elles existent
                         if (storedUser) {
-                            console.log('📦 Utilisation données stockées en cache');
                             setUserState({ ...storedUser, token: storedToken });
                             setIsAdmin(storedUser.is_admin || false);
                             setIsSuperAdmin(storedUser.is_super_admin || false);
                             setIsLivreur(storedUser.is_livreur || false);
                         } else {
                             // Erreur réseau ET pas de backup -> on ne peut rien faire
-                            console.warn('Impossible de restaurer la session sans réseau ni cache local');
                             setLoading(false);
                         }
                     }
                 } else {
-                    console.log('🔐 Aucune session trouvée');
                     setLoading(false);
                 }
             } catch (error) {
-                console.error('❌ Erreur initialisation auth:', error);
                 await logout();
             } finally {
                 setLoading(false);
@@ -113,10 +105,7 @@ const UserProvider = ({ children }) => {
     };
 
     const login = (userData) => {
-        console.log('🔑 Connexion utilisateur:', userData.username);
-
         if (!userData.token) {
-            console.error('❌ Aucun token fourni lors de la connexion');
             return;
         }
 
@@ -132,17 +121,13 @@ const UserProvider = ({ children }) => {
         setIsAdmin(userData.is_admin || false);
         setIsSuperAdmin(userData.is_super_admin || false);
         setIsLivreur(userData.is_livreur || false);
-
-        console.log('Utilisateur connecté avec succès');
     };
 
     const logout = async () => {
         try {
             const token = user?.token || sessionStorage.getItem('token') || localStorage.getItem('token');
 
-            console.log('Déconnexion en cours...');
-
-            //  CORRECTION : URL DE DÉCONNEXION CORRECTE
+            // URL DE DÉCONNEXION CORRECTE
             if (token) {
                 try {
                     await fetch(`${API_GATEWAY_URL}/api/users/logout`, {
@@ -153,16 +138,14 @@ const UserProvider = ({ children }) => {
                             'Accept': 'application/json'
                         }
                     });
-                    console.log('Déconnexion API réussie');
                 } catch (err) {
-                    console.warn('Erreur déconnexion API:', err);
                     // Continuer le nettoyage côté client même si l'API échoue
                 }
             }
         } catch (error) {
-            console.warn('Erreur lors de la déconnexion:', error);
+            // Ignore logout errors
         } finally {
-            // NETTOYAGE COMPLET
+            // Nettoyage client
             setUserState(null);
             setIsAdmin(false);
             setIsSuperAdmin(false);
@@ -173,7 +156,6 @@ const UserProvider = ({ children }) => {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
 
-            console.log('Nettoyage session terminé');
             navigate('/login');
         }
     };
@@ -182,11 +164,10 @@ const UserProvider = ({ children }) => {
     const checkAuth = () => {
         const token = user?.token || sessionStorage.getItem('token') || localStorage.getItem('token');
         const isAuth = !!token;
-        console.log('Vérification auth - Token présent:', isAuth);
         return isAuth;
     };
 
-    // FONCTION : Récupérer le token pour les requêtes API
+    // Récupérer le token pour les requêtes API
     const getToken = () => {
         return user?.token || sessionStorage.getItem('token') || localStorage.getItem('token');
     };
@@ -194,7 +175,7 @@ const UserProvider = ({ children }) => {
     const contextValue = {
         user,
         setUser: updateUserProfile,
-        token: getToken(), //  Utiliser la fonction getToken
+        token: getToken(),
         isAdmin,
         isSuperAdmin,
         isLivreur,

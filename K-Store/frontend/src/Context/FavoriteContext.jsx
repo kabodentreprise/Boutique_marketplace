@@ -10,7 +10,7 @@ const FavoriteProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const { isAuthenticated, token, user } = useContext(UserContext);
   const { success, error: showError } = useContext(NotificationContext);
-  
+
   const API_FAVORITE_URL = import.meta.env.VITE_API_FAVORITE_URL;
 
   // Récupérer les favoris
@@ -24,7 +24,7 @@ const FavoriteProvider = ({ children }) => {
       setLoading(true);
       setError(null);
 
-      // CORRECTION ICI : Utiliser /favorites/ au lieu de /api/user/favorites/
+      // Utiliser /favorites/ au lieu de /api/user/favorites/
       const response = await fetch(`${API_FAVORITE_URL}/api/favorites/`, {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -40,8 +40,8 @@ const FavoriteProvider = ({ children }) => {
       }
 
       const data = await response.json();
-      
-      // CORRECTION : Le backend retourne {favorites: [...]}
+
+      // Le backend retourne {favorites: [...]}
       let favoritesArray = [];
       if (data && Array.isArray(data.favorites)) {
         favoritesArray = data.favorites;
@@ -54,7 +54,6 @@ const FavoriteProvider = ({ children }) => {
       setFavoriteIds(ids);
 
     } catch (error) {
-      console.error('Error fetching favorites:', error);
       setError(error.message);
       setFavoriteIds(new Set());
     } finally {
@@ -67,7 +66,7 @@ const FavoriteProvider = ({ children }) => {
     fetchFavorites();
   }, [fetchFavorites]);
 
-  // Basculer un favori - VERSION CORRIGÉE
+  // Basculer un favori
   const toggleFavorite = useCallback(async (productId) => {
     if (!isAuthenticated || !token) {
       showError('Veuillez vous connecter pour gérer vos favoris');
@@ -75,12 +74,12 @@ const FavoriteProvider = ({ children }) => {
     }
 
     const isCurrentlyFavorite = favoriteIds.has(productId);
-    
+
     try {
       setError(null);
 
       if (isCurrentlyFavorite) {
-        // Retirer des favoris - CORRECTION : /favorites/remove/
+        // Retirer des favoris
         const response = await fetch(`${API_FAVORITE_URL}/api/favorites/remove/${productId}`, {
           method: 'DELETE',
           headers: {
@@ -102,9 +101,9 @@ const FavoriteProvider = ({ children }) => {
         });
 
         success('Produit retiré des favoris');
-        
+
       } else {
-        // Ajouter aux favoris - CORRECTION : /favorites/add/
+        // Ajouter aux favoris
         const response = await fetch(`${API_FAVORITE_URL}/api/favorites/add/${productId}`, {
           method: 'POST',
           headers: {
@@ -115,14 +114,14 @@ const FavoriteProvider = ({ children }) => {
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
-          
-          // Si le produit est déjà dans les favoris, on le considère comme ajouté
+
+
           if (response.status === 400 && errorData.detail === "Ce produit est déjà dans vos favoris") {
             setFavoriteIds(prevIds => new Set(prevIds).add(productId));
             success('Ce produit est déjà dans vos favoris');
             return true;
           }
-          
+
           throw new Error(errorData.detail || `Erreur ${response.status}`);
         }
 
@@ -134,12 +133,11 @@ const FavoriteProvider = ({ children }) => {
       return true;
 
     } catch (error) {
-      console.error('Error toggling favorite:', error);
       showError(error.message);
-      
+
       // Recharger les favoris pour synchroniser l'état
       fetchFavorites();
-      
+
       return false;
     }
   }, [isAuthenticated, token, favoriteIds, API_FAVORITE_URL, fetchFavorites, success, showError]);
@@ -169,13 +167,13 @@ const FavoriteProvider = ({ children }) => {
     favoritesCount,
     loading,
     error,
-    
+
     // Actions
     toggleFavorite,
     isFavorite,
     refreshFavorites,
     clearError,
-    
+
     // Utilitaires
     hasFavorites: favoritesCount > 0
   };

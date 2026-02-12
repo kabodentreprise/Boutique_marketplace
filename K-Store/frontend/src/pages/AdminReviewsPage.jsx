@@ -235,7 +235,7 @@ const AdminReviewsPage = () => {
             calculateStats(moderationQueue);
 
         } catch (err) {
-            console.error("Erreur loading moderation queue:", err);
+
             setError("Impossible de charger la file de modération. Vérifiez la connexion au microservice api_reviews.");
         } finally {
             setLoading(false);
@@ -286,7 +286,7 @@ const AdminReviewsPage = () => {
             calculateStats(reviews.filter(r => r.review_id !== reviewToDelete.review_id));
 
         } catch (err) {
-            console.error("Erreur suppression avis:", err);
+
             setError("Erreur lors de la suppression de l'avis.");
         } finally {
             setDeleting(false);

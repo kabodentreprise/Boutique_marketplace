@@ -18,7 +18,7 @@ from schemas import ReviewCreate
 router = APIRouter()
 
 # ----------------------------------------------------------
-# 📦 Récupérer le panier de l'utilisateur connecté
+#  Récupérer le panier de l'utilisateur connecté
 # ----------------------------------------------------------
 @router.get("/cart/")
 def get_user_cart(
@@ -38,7 +38,7 @@ def get_user_cart(
 from schemas import CartItemCreate, CartItemBase
 
 # ----------------------------------------------------------
-# ➕ Ajouter un produit au panier
+#  Ajouter un produit au panier
 # ----------------------------------------------------------
 @router.post("/cart/add")
 def add_to_cart(
@@ -58,7 +58,7 @@ def add_to_cart(
 
 
 # ----------------------------------------------------------
-# 🔄 Mettre à jour la quantité
+# Mettre à jour la quantité
 # ----------------------------------------------------------
 @router.put("/cart/update")
 def update_cart_quantity(
@@ -83,7 +83,7 @@ def update_cart_quantity(
 
 
 # ----------------------------------------------------------
-# ❌ Supprimer un item spécifique
+#  Supprimer un item spécifique
 # ----------------------------------------------------------
 @router.delete("/cart/item/{cart_item_id}")
 def remove_from_cart(
@@ -104,7 +104,7 @@ def remove_from_cart(
 
 
 # ----------------------------------------------------------
-# ➕ Incrémenter (+1)
+# Incrémenter (+1)
 # ----------------------------------------------------------
 @router.post("/cart/increment")
 def increment_item(
@@ -123,7 +123,7 @@ def increment_item(
 
 
 # ----------------------------------------------------------
-# ➖ Décrémenter (-1)
+# Décrémenter (-1)
 # ----------------------------------------------------------
 @router.post("/cart/decrement")
 def decrement_item(
@@ -143,7 +143,7 @@ def decrement_item(
 
 
 # ----------------------------------------------------------
-# 🧹 Vider le panier
+# Vider le panier
 # ----------------------------------------------------------
 @router.delete("/cart/clear")
 def clear_cart(

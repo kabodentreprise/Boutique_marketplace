@@ -25,7 +25,7 @@ const MyDonationsHistoryPage = () => {
                 });
                 setDonations(res.data);
             } catch (err) {
-                console.error("Error fetching donations history:", err);
+
                 setError("Impossible de charger l'historique de vos dons.");
             } finally {
                 setFetching(false);

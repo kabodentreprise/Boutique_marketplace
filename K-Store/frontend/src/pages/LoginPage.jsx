@@ -66,7 +66,7 @@ const LoginPage = () => {
       formData.append('grant_type', 'password');
       formData.append('scope', '');
 
-      console.log('🔄 Tentative de connexion avec:', identifier);
+
 
       const response = await axios.post(`${API_GATEWAY_URL}/api/users/token`,
         formData,
@@ -80,7 +80,7 @@ const LoginPage = () => {
       );
 
       const { access_token: accessToken, user } = response.data;
-      console.log('✅ Connexion réussie:', user.username);
+
 
       // ✅ CORRECTION : Gestion améliorée de la vérification politique
       let hasAcceptedPolitique = false;
@@ -88,13 +88,13 @@ const LoginPage = () => {
 
       // 🚨 CORRECTION IMPORTANTE : Les super-admins sont exemptés
       if (user.is_super_admin) {
-        console.log('👑 Super admin - exemption politique');
+
         hasAcceptedPolitique = true;
         shouldCheckPolitique = false;
       }
       // ✅ CORRECTION : Vérifier aussi si l'utilisateur est admin
       else if (user.is_admin) {
-        console.log('⚡ Admin - exemption politique');
+
         hasAcceptedPolitique = true;
         shouldCheckPolitique = false;
       }
@@ -102,7 +102,7 @@ const LoginPage = () => {
       // ✅ CORRECTION : Seulement vérifier la politique si nécessaire
       if (shouldCheckPolitique) {
         try {
-          console.log('📋 Vérification acceptation politique...');
+
           const checkResponse = await axios.get(
             `${API_FOOTER_URL}/api/politique-confidentialite/has-accepted`,
             {
@@ -114,20 +114,16 @@ const LoginPage = () => {
             }
           );
 
-          // ✅ CORRECTION : Le backend retourne directement un booléen
           hasAcceptedPolitique = checkResponse.data;
-          console.log('📋 Statut politique:', hasAcceptedPolitique);
+
 
         } catch (checkError) {
-          console.error('❌ Erreur vérification politique:', checkError);
 
-          // ✅ CORRECTION CRITIQUE : En cas d'erreur, on considère l'utilisateur comme N'AYANT PAS accepté
-          // C'est plus sécurisé que de le laisser passer sans vérification
           if (checkError.response?.status === 404) {
-            console.log('📝 Aucune acceptation trouvée - politique non acceptée');
+            // Aucune acceptation trouvée
             hasAcceptedPolitique = false;
           } else if (checkError.response?.status === 500) {
-            console.error('🚨 Erreur serveur lors de la vérification politique');
+            // Erreur serveur
             // Pour les erreurs serveur, on pourrait soit bloquer soit laisser passer
             // Ici on choisit de bloquer par sécurité
             hasAcceptedPolitique = false;
@@ -138,11 +134,8 @@ const LoginPage = () => {
         }
       }
 
-      // ✅ CORRECTION : Logique de redirection améliorée
-      console.log('🎯 Décision redirection - Politique acceptée:', hasAcceptedPolitique);
-
       if (!hasAcceptedPolitique && shouldCheckPolitique) {
-        console.log('📄 Redirection vers page politique (non acceptée)');
+
         navigate('/politique-confidentialite', {
           state: {
             userId: user.id,
@@ -155,21 +148,8 @@ const LoginPage = () => {
         return;
       }
 
-      // ✅ Connexion normale réussie
-      console.log('🚀 Connexion complète - mise à jour contexte');
-
-      // Stockage du token (toujours dans localStorage pour cette version pro)
       localStorage.setItem('token', accessToken);
-
-      // Mise à jour du contexte utilisateur
       login({ ...user, token: accessToken });
-
-      // Redirection selon le rôle
-      console.log('🎯 Redirection selon rôle:', {
-        is_super_admin: user.is_super_admin,
-        is_admin: user.is_admin,
-        is_livreur: user.is_livreur
-      });
 
       if (user.is_super_admin) {
         navigate('/dashboard/super-admin', { replace: true });
@@ -182,12 +162,6 @@ const LoginPage = () => {
       }
 
     } catch (err) {
-      console.error('❌ Erreur connexion détaillée:', err);
-
-      if (err.response) {
-        console.error('📋 Réponse erreur:', err.response.data);
-        console.error('🔧 Status:', err.response.status);
-      }
 
       if (axios.isAxiosError(err)) {
         const errorDetail = err.response?.data?.detail;

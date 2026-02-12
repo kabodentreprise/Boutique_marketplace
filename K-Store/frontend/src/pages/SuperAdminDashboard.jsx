@@ -316,7 +316,7 @@ const SuperAdminDashboard = () => {
             setStats({ ...statsRes.data, system_health: healthRes.data });
             setLastUpdateTime(new Date());
         } catch (error) {
-            console.error("Dashboard Error:", error);
+
         } finally {
             setLoading(false);
             setRefreshing(false);

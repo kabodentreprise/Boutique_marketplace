@@ -94,7 +94,7 @@ const SuivreOrderPages = () => {
       });
 
       setIsProcessingPayment(false);
-      // setSuccessMsg("Paiement enregistré avec succès !"); // On utilise le Dialog
+
       setShowSuccessDialog(true);
       fetchOrders(); // Rafraîchir la liste
 
@@ -105,7 +105,7 @@ const SuivreOrderPages = () => {
 
     } catch (err) {
       setIsProcessingPayment(false);
-      console.error("Erreur savePayment:", err);
+
       // Même si l'enregistrement échoue au front, le callback backend devrait gérer
       setSuccessMsg("Paiement effectué. Mise à jour en cours...");
       fetchOrders();
@@ -197,7 +197,7 @@ const SuivreOrderPages = () => {
                 const txId = resp?.id || resp?.transaction?.id;
 
                 if (approved) {
-                  console.log("Paiement validé SuivreOrder. ID:", txId);
+
                   setShowSuccessDialog(true); // Feedback immédiat
 
                   // Utilisation du téléphone du user si dispo

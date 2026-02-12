@@ -157,7 +157,7 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
             await onToggleFavorite(product.id);
         } catch (error) {
             setLocalFavorite(!localFavorite);
-            console.error("Erreur favori:", error);
+
         } finally {
             setIsProcessing(false);
         }
@@ -920,7 +920,7 @@ const HomePage = () => {
             }
 
         } catch (err) {
-            console.error("Erreur:", err);
+
             setError(`Impossible de charger les produits: ${err.message}`);
             showError(`Erreur de chargement: ${err.message}`);
         } finally {
@@ -969,7 +969,7 @@ const HomePage = () => {
             return true;
 
         } catch (error) {
-            console.error('Error toggling favorite:', error);
+
             showError(error.message || "Impossible de mettre à jour les favoris");
             return false;
         }

@@ -1,5 +1,3 @@
-// C:\Users\hp\Desktop\K-Store v2\frontend\src\pages\AppSettingsManagementPage.jsx
-
 import React, { useState, useEffect, useContext, useCallback } from "react";
 import {
     Box,
@@ -25,7 +23,7 @@ import { useNavigate } from "react-router-dom";
 import axios from 'axios';
 import { styled } from '@mui/material/styles';
 
-// URL du microservice super_admin depuis le .env
+
 const API_FOOTER_URL = import.meta.env.VITE_API_FOOTER_URL;
 
 // Valeurs par défaut pour le footer
@@ -149,14 +147,14 @@ const SuperAdminSettingsPage = () => {
     const [footerSettings, setFooterSettings] = useState(defaultFooterContactSettings);
     const [aboutSettings, setAboutSettings] = useState(defaultAboutSettings);
 
-    // NOUVEAUX états pour la politique de confidentialité
+
     const [politiqueTitle, setPolitiqueTitle] = useState("");
     const [politiqueVersion, setPolitiqueVersion] = useState("");
     const [politiqueContent, setPolitiqueContent] = useState("");
 
     const [politiqueHistory, setPolitiqueHistory] = useState([]);
 
-    // NOUVEUX états pour la TVA
+
     const [tvaRate, setTvaRate] = useState(18.0);
     const [tvaActive, setTvaActive] = useState(true);
     const [tvaExists, setTvaExists] = useState(false); // État pour savoir si la TVA est déjà créée
@@ -211,7 +209,7 @@ const SuperAdminSettingsPage = () => {
             setSnackbarSeverity("success");
             setSnackbarOpen(true);
         } catch (err) {
-            console.error("Erreur lors de la récupération des paramètres :", err);
+
             setError("Échec du chargement des paramètres. Veuillez réessayer.");
             setSnackbarMessage("Échec du chargement des paramètres.");
             setSnackbarSeverity("error");
@@ -222,8 +220,7 @@ const SuperAdminSettingsPage = () => {
     }, [navigate, token]); // Added token to dependencies
 
     useEffect(() => {
-        // Redundant checks removed because ProtectedSuperAdminRoute handles this.
-        // We just fetch if token exists.
+
         if (token) {
             fetchAllAppSettings();
         }
@@ -274,7 +271,7 @@ const SuperAdminSettingsPage = () => {
             setSnackbarSeverity("success");
             setSnackbarOpen(true);
         } catch (err) {
-            console.error("Erreur lors de la mise à jour des paramètres :", err);
+
             let errorMessage = "Échec de la mise à jour des paramètres de l'application.";
             if (err.response?.data?.detail) {
                 errorMessage = Array.isArray(err.response.data.detail) ? err.response.data.detail.map(d => d.msg).join(", ") : err.response.data.detail;
@@ -317,7 +314,7 @@ const SuperAdminSettingsPage = () => {
             setPolitiqueContent("");
             fetchAllAppSettings();
         } catch (err) {
-            console.error("Erreur lors de la création de la politique :", err.response?.data || err.message);
+
 
             let errorMessage = "Échec de la création de la politique. Veuillez réessayer.";
             if (err.response && err.response.data && err.response.data.detail) {
@@ -357,7 +354,7 @@ const SuperAdminSettingsPage = () => {
             setSnackbarOpen(true);
             fetchAllAppSettings();
         } catch (err) {
-            console.error("Erreur update TVA:", err);
+
             setSnackbarMessage("Erreur lors de la mise à jour de la TVA");
             setSnackbarSeverity("error");
             setSnackbarOpen(true);

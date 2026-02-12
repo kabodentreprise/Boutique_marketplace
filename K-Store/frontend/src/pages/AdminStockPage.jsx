@@ -260,7 +260,7 @@ const AdminStockPage = () => {
         calculateStats(productsData);
         setError("");
       } catch (err) {
-        console.error("Erreur chargement produits:", err);
+
         setError("Impossible de charger les produits.");
       } finally {
         setFetching(false);
@@ -376,7 +376,7 @@ const AdminStockPage = () => {
 
       setTimeout(() => setSuccess(""), 4000);
     } catch (err) {
-      console.error("Erreur mise à jour stock:", err);
+
       setError("Impossible de mettre à jour la quantité en stock.");
     }
   };

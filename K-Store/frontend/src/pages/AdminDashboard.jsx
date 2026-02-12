@@ -340,7 +340,7 @@ const AdminDashboard = () => {
 
             setStats(enhancedData);
         } catch (err) {
-            console.error("Dashboard Fetch Error:", err);
+
             setError('Impossible de charger les données. Vérifiez votre connexion.');
         } finally {
             setLoading(false);

@@ -757,7 +757,7 @@ class TvaSettings(Base):
     )
     id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
     tva_rate: Mapped[float] = mapped_column(Numeric(5, 2), default=18.0)
-    is_active: Mapped[bool] = mapped_column(Boolean, server_default=text('true'))
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default=text('false'))
     updated_at: Mapped[datetime.datetime] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
     updated_by: Mapped[Optional[str]] = mapped_column(String(255))
 
@@ -773,7 +773,6 @@ class Categories(Base):
     name: Mapped[str] = mapped_column(String(100))
     id_utilisateur: Mapped[Optional[str]] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='SET NULL'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('CURRENT_TIMESTAMP'))
-    #description: Mapped[Optional[str]] = mapped_column(Text)
 
     # Relations
     utilisateur: Mapped[Optional['Utilisateur']] = relationship('Utilisateur', back_populates='categories')

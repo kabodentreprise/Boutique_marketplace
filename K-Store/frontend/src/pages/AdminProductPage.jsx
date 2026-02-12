@@ -479,7 +479,7 @@ const AdminProductPage = () => {
 
         setError("");
       } catch (err) {
-        console.error("Erreur chargement des données:", err);
+
         setError("Impossible de charger les produits ou les catégories.");
       } finally {
         setFetching(false);
@@ -558,7 +558,7 @@ const AdminProductPage = () => {
       }));
     } catch (err) {
       setError(`Erreur lors de la création du produit: ${err.response?.data?.detail || err.message}`);
-      console.error(err);
+
     } finally {
       setProcessing(false);
     }
@@ -585,7 +585,7 @@ const AdminProductPage = () => {
       }));
     } catch (err) {
       setError(`Erreur lors de la suppression: ${err.response?.data?.detail || err.message}`);
-      console.error(err);
+
     }
   };
 
@@ -645,7 +645,7 @@ const AdminProductPage = () => {
       setError("");
     } catch (err) {
       setError(`Erreur lors de la modification: ${err.response?.data?.detail || err.message}`);
-      console.error(err);
+
     } finally {
       setProcessing(false);
     }

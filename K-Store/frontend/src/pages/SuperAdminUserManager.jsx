@@ -399,7 +399,7 @@ const SuperAdminUserManager = () => {
             }));
             setUsers(usersWithIds);
         } catch (error) {
-            console.error("Erreur lors du chargement des utilisateurs:", error);
+
             const errorMessage = error.response?.data?.detail || "Erreur lors du chargement des utilisateurs.";
             showSnackbar(errorMessage, "error");
         } finally {
@@ -437,13 +437,11 @@ const SuperAdminUserManager = () => {
             }
 
             try {
-                // CORRECTION : Utilisez un payload plus simple
+
                 const payload = {};
                 payload[payloadKey] = !currentValue;
 
-                console.log("Sending request to:", `${API_GATEWAY_URL}/api/super-admin/users/${userId}/${endpoint}`);
-                console.log("Payload:", payload);
-                console.log("Token available:", !!token);
+
 
                 const response = await axios.put(
                     `${API_GATEWAY_URL}/api/super-admin/users/${userId}/${endpoint}`,
@@ -456,11 +454,11 @@ const SuperAdminUserManager = () => {
                     }
                 );
 
-                console.log("Response:", response.data);
+
 
                 showSnackbar(`${successMessage} de ${response.data.email} mis à jour.`, "success");
 
-                // CORRECTION : Mettez à jour l'état local correctement
+
                 setUsers(prevUsers => prevUsers.map(user =>
                     user.id === userId ? {
                         ...user,
@@ -469,17 +467,16 @@ const SuperAdminUserManager = () => {
                 ));
 
             } catch (error) {
-                console.error(`Erreur lors de la mise à jour du statut ${payloadKey}:`, error);
 
-                // CORRECTION : Meilleure gestion des erreurs
+
+
                 let errorMessage = failureMessage;
 
                 if (error.response) {
-                    console.error("Response data:", error.response.data);
-                    console.error("Response status:", error.response.status);
+
 
                     if (error.response.status === 403) {
-                        // CORRECTION : Essayez une méthode différente pour les Super Admin
+
                         if (endpoint === 'set-super-admin-status') {
                             errorMessage = "Vous ne pouvez pas modifier votre propre statut Super Admin. Demandez à un autre Super Admin de le faire.";
                         } else {
@@ -503,7 +500,7 @@ const SuperAdminUserManager = () => {
 
             setResetPasswordLoading(true);
             try {
-                // CORRECTION : Utilisez l'endpoint admin pour réinitialiser le mot de passe
+
                 await axios.put(
                     `${API_GATEWAY_URL}/api/super-admin/users/${userToResetPassword.id}/reset-password`,
                     { new_password: newPassword },
@@ -519,9 +516,9 @@ const SuperAdminUserManager = () => {
                 setNewPassword('');
                 setUserToResetPassword(null);
             } catch (error) {
-                console.error("Erreur lors de la réinitialisation du mot de passe:", error);
 
-                // CORRECTION : Essayez l'ancienne méthode si la nouvelle échoue
+
+
                 try {
                     await axios.post(
                         `${API_GATEWAY_URL}/api/users/reset-password`,
@@ -556,7 +553,7 @@ const SuperAdminUserManager = () => {
         setConfirmDialogData(null);
     };
 
-    // CORRECTION : Fonctions simplifiées pour les statuts
+
     const handleToggleAdminStatus = (userId, currentIsAdmin, userEmail) => {
         updatePermissionStatus(
             userId,
@@ -582,7 +579,7 @@ const SuperAdminUserManager = () => {
                     }
                 }
             } catch (e) {
-                console.log("Impossible de décoder le token:", e);
+                // Silent error
             }
         }
 
@@ -620,7 +617,7 @@ const SuperAdminUserManager = () => {
                     }
                 }
             } catch (e) {
-                console.log("Impossible de décoder le token:", e);
+                // Silent error
             }
         }
 
@@ -682,7 +679,7 @@ const SuperAdminUserManager = () => {
             fetchUsers();
             handleCloseAddUserDialog();
         } catch (error) {
-            console.error("Erreur lors de la création de l'utilisateur:", error);
+
             const backendMsg = error.response?.data?.detail || error.message;
             if (backendMsg && backendMsg.includes("Ce nom d'utilisateur existe déjà")) {
                 showSnackbar("Ce nom d'utilisateur existe déjà. Veuillez en choisir un autre.", "warning");
@@ -1757,7 +1754,7 @@ const SuperAdminUserManager = () => {
                                 borderLeft: '4px solid #EE5D50'
                             }}>
                                 <Typography variant="caption" sx={{ color: '#EE5D50', fontWeight: 600 }}>
-                                    ⚠️ Cette action est irréversible. L'utilisateur devra utiliser ce nouveau mot de passe pour se connecter.
+                                    Cette action est irréversible. L'utilisateur devra utiliser ce nouveau mot de passe pour se connecter.
                                 </Typography>
                             </Paper>
                         )}

@@ -643,7 +643,7 @@ const CheckoutPage = () => {
                     }
                 },
                 onComplete: async ({ transaction }) => {
-                    console.log("Transaction complète:", transaction);
+
                     if (transaction?.status === 'approved') {
                         try {
                             // Enregistrer le paiement dans la base de données
@@ -663,7 +663,7 @@ const CheckoutPage = () => {
                             });
                             setShowSuccessDialog(true);
                         } catch (err) {
-                            console.error("Erreur savePayment:", err);
+
                             // On affiche quand même le succès car le paiement FedaPay a réussi
                             // Le webhook devrait prendre le relais si l'appel échoue
                             setShowSuccessDialog(true);
@@ -688,7 +688,7 @@ const CheckoutPage = () => {
             }
 
         } catch (error) {
-            console.error('Erreur:', error);
+
             showNotification(error.message, 'error');
             setLoading(false);
         }

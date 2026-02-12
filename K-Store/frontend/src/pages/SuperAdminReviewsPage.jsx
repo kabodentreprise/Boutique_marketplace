@@ -664,7 +664,7 @@ const SuperAdminReviewsPage = () => {
       }
     } catch (err) {
       setError("Le microservice de gestion des avis ne répond pas. Vérifiez le port 8011.");
-      console.error("Fetch error:", err);
+
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -690,7 +690,7 @@ const SuperAdminReviewsPage = () => {
         total: prev.total - 1
       }));
     } catch (err) {
-      alert("Erreur lors de la suppression.");
+      console.error("Erreur lors de la suppression.");
     }
   };
 
@@ -705,7 +705,7 @@ const SuperAdminReviewsPage = () => {
         setReviews(prev => prev.filter(r => (r.id || r.review_id) !== reviewId));
       }
     } catch (err) {
-      alert("Erreur lors de l'approbation.");
+      console.error("Erreur lors de l'approbation.");
     }
   };
 

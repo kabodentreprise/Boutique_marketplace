@@ -42,11 +42,11 @@ const PolitiqueConfidentialitePage = () => {
     const [snackbarSeverity, setSnackbarSeverity] = useState("success");
 
     // ✅ Récupération des données depuis la redirection Login
-    const { 
-        userId: stateUserId, 
-        message: stateMessage, 
+    const {
+        userId: stateUserId,
+        message: stateMessage,
         token: stateToken,
-        userData: stateUserData 
+        userData: stateUserData
     } = location.state || {};
 
     // ✅ Déterminer l'ID utilisateur (priorité: state > localStorage > user context)
@@ -61,15 +61,15 @@ const PolitiqueConfidentialitePage = () => {
         const fetchPolitique = async () => {
             setLoading(true);
             try {
-                console.log('📋 Chargement politique depuis:', `${API_FOOTER_URL}/api/politique-confidentialite/active`);
+
                 const response = await axios.get(
                     `${API_FOOTER_URL}/api/politique-confidentialite/active`,
                     { timeout: 10000 }
                 );
                 setPolitique(response.data);
-                console.log('✅ Politique chargée:', response.data.titre);
+
             } catch (err) {
-                console.error('❌ Erreur chargement politique:', err);
+
                 if (axios.isAxiosError(err)) {
                     if (err.code === 'NETWORK_ERROR' || err.code === 'ECONNREFUSED') {
                         setError("Impossible de se connecter au serveur. Vérifiez votre connexion internet.");
@@ -85,7 +85,7 @@ const PolitiqueConfidentialitePage = () => {
                 setLoading(false);
             }
         };
-        
+
         fetchPolitique();
     }, []);
 
@@ -105,8 +105,8 @@ const PolitiqueConfidentialitePage = () => {
         setError(null);
 
         try {
-            console.log('✅ Acceptation politique pour utilisateur:', targetUserId);
-            
+
+
             // ✅ Appel API pour accepter la politique
             await axios.put(
                 `${API_FOOTER_URL}/api/politique-confidentialite/accept`,
@@ -127,7 +127,7 @@ const PolitiqueConfidentialitePage = () => {
             setSnackbarSeverity("success");
             setSnackbarOpen(true);
 
-            console.log('✅ Politique acceptée - redirection...');
+
 
             // ✅ Mettre à jour le contexte utilisateur si on a les données
             if (stateUserData && stateToken) {
@@ -149,7 +149,7 @@ const PolitiqueConfidentialitePage = () => {
                     }
                 } else {
                     // Fallback si pas de userData
-                    navigate('/', { 
+                    navigate('/', {
                         replace: true,
                         state: {
                             policyAccepted: true,
@@ -160,10 +160,10 @@ const PolitiqueConfidentialitePage = () => {
             }, 1500);
 
         } catch (err) {
-            console.error('❌ Erreur acceptation politique:', err);
-            
+
+
             let errorMessage = "Échec de l'acceptation de la politique.";
-            
+
             if (axios.isAxiosError(err)) {
                 if (err.response?.status === 401) {
                     errorMessage = "Session expirée. Veuillez vous reconnecter.";
@@ -175,7 +175,7 @@ const PolitiqueConfidentialitePage = () => {
                     errorMessage = "Problème de connexion. Vérifiez votre internet.";
                 }
             }
-            
+
             setError(errorMessage);
             setSnackbarMessage(errorMessage);
             setSnackbarSeverity("error");
@@ -191,9 +191,9 @@ const PolitiqueConfidentialitePage = () => {
 
     const handleConfirmRefuse = () => {
         setOpenDialog(false);
-        
+
         // ✅ Redirection vers login avec message
-        navigate("/login", { 
+        navigate("/login", {
             replace: true,
             state: {
                 errorMessage: "Vous devez accepter la politique de confidentialité pour accéder à la plateforme."
@@ -218,8 +218,8 @@ const PolitiqueConfidentialitePage = () => {
                 <Alert severity="warning" sx={{ mb: 2 }}>
                     Données de session incomplètes. Impossible de traiter l'acceptation.
                 </Alert>
-                <Button 
-                    variant="contained" 
+                <Button
+                    variant="contained"
                     onClick={handleBackToLogin}
                     sx={{ bgcolor: KHC_BLUE }}
                 >
@@ -244,7 +244,7 @@ const PolitiqueConfidentialitePage = () => {
     if (error || !politique) {
         return (
             <Container maxWidth="md" sx={{ mt: 8 }}>
-                <Alert 
+                <Alert
                     severity={error ? "error" : "info"}
                     action={
                         <Button color="inherit" size="small" onClick={() => window.location.reload()}>
@@ -287,8 +287,8 @@ const PolitiqueConfidentialitePage = () => {
 
                 {/* Introduction */}
                 <Typography align="center" sx={{ mb: 3, color: KHC_BLUE, fontSize: '1.1rem' }}>
-                    {isReadonly 
-                        ? "Politique de confidentialité de K-Store" 
+                    {isReadonly
+                        ? "Politique de confidentialité de K-Store"
                         : "Veuillez lire et accepter notre politique de confidentialité pour continuer"
                     }
                 </Typography>
@@ -307,11 +307,11 @@ const PolitiqueConfidentialitePage = () => {
                     <Typography variant="h6" sx={{ color: KHC_BLUE, fontWeight: 'bold', mb: 2 }}>
                         {politique.titre} {politique.version ? `- Version ${politique.version}` : ""}
                     </Typography>
-                    
+
                     {/* ✅ Affichage sécurisé du contenu */}
-                    <Typography 
-                        component="div" 
-                        sx={{ 
+                    <Typography
+                        component="div"
+                        sx={{
                             whiteSpace: 'pre-wrap',
                             lineHeight: 1.6,
                             color: '#333'
@@ -330,15 +330,15 @@ const PolitiqueConfidentialitePage = () => {
                             onClick={handleAccept}
                             disabled={submitting}
                             sx={{
-                                px: 5, 
-                                py: 1.5, 
+                                px: 5,
+                                py: 1.5,
                                 borderRadius: '25px',
-                                fontWeight: 'bold', 
+                                fontWeight: 'bold',
                                 fontSize: '1.1rem',
                                 bgcolor: KHC_BLUE,
-                                '&:hover': { 
-                                    bgcolor: '#1C3B53', 
-                                    transform: 'scale(1.03)' 
+                                '&:hover': {
+                                    bgcolor: '#1C3B53',
+                                    transform: 'scale(1.03)'
                                 },
                                 '&:disabled': {
                                     bgcolor: '#ccc'
@@ -360,10 +360,10 @@ const PolitiqueConfidentialitePage = () => {
                             onClick={handleRefuse}
                             disabled={submitting}
                             sx={{
-                                px: 5, 
-                                py: 1.5, 
+                                px: 5,
+                                py: 1.5,
                                 borderRadius: '25px',
-                                fontWeight: 'bold', 
+                                fontWeight: 'bold',
                                 fontSize: '1.1rem',
                                 border: `2px solid ${KHC_ERROR_RED}`,
                                 color: KHC_ERROR_RED,
@@ -390,8 +390,8 @@ const PolitiqueConfidentialitePage = () => {
                             variant="outlined"
                             onClick={() => navigate(-1)}
                             sx={{
-                                px: 5, 
-                                py: 1.5, 
+                                px: 5,
+                                py: 1.5,
                                 borderRadius: '25px',
                                 borderColor: KHC_BLUE,
                                 color: KHC_BLUE
@@ -404,15 +404,15 @@ const PolitiqueConfidentialitePage = () => {
             </Paper>
 
             {/* Snackbar de confirmation */}
-            <Snackbar 
-                open={snackbarOpen} 
-                autoHideDuration={4000} 
+            <Snackbar
+                open={snackbarOpen}
+                autoHideDuration={4000}
                 onClose={handleSnackbarClose}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
             >
-                <Alert 
-                    onClose={handleSnackbarClose} 
-                    severity={snackbarSeverity} 
+                <Alert
+                    onClose={handleSnackbarClose}
+                    severity={snackbarSeverity}
                     sx={{ width: '100%' }}
                 >
                     {snackbarMessage}
@@ -434,10 +434,10 @@ const PolitiqueConfidentialitePage = () => {
                     <Button onClick={handleCloseDialog} sx={{ color: KHC_BLUE }}>
                         Annuler
                     </Button>
-                    <Button 
-                        onClick={handleConfirmRefuse} 
-                        color="error" 
-                        autoFocus 
+                    <Button
+                        onClick={handleConfirmRefuse}
+                        color="error"
+                        autoFocus
                         sx={{ color: KHC_ERROR_RED }}
                     >
                         Confirmer le refus

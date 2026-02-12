@@ -19,7 +19,6 @@ export const CartProvider = ({ children }) => {
     useEffect(() => {
         const fetchTva = async () => {
             try {
-                // On utilise VITE_API_ORDER_URL définie dans .env, ou on suppose localhost:8007
                 const ORDER_URL = import.meta.env.VITE_API_ORDER_URL || 'http://127.0.0.1:8007';
                 const response = await fetch(`${ORDER_URL}/api/tva`);
                 if (response.ok) {
@@ -33,7 +32,7 @@ export const CartProvider = ({ children }) => {
                     }
                 }
             } catch (e) {
-                console.error("Erreur fetch TVA:", e);
+                // Silent error
             }
         };
         fetchTva();
@@ -56,7 +55,6 @@ export const CartProvider = ({ children }) => {
             }
             return [];
         } catch (error) {
-            console.error("Error fetching cart from API:", error);
             return [];
         }
     }, [token]);
@@ -74,7 +72,6 @@ export const CartProvider = ({ children }) => {
             });
             return response.ok;
         } catch (error) {
-            console.error("Error adding item to cart API:", error);
             return false;
         }
     }, [token]);
@@ -83,7 +80,6 @@ export const CartProvider = ({ children }) => {
     const removeItemFromCartAPI = useCallback(async (productId) => {
         if (!token) return false;
         try {
-            // Note: Votre API utilise cart_item_id, donc nous devons d'abord trouver l'ID de l'item
             const cart = await fetchCartAPI();
             const cartItem = cart.find(item => item.product_id === productId || item.id === productId);
 
@@ -97,12 +93,10 @@ export const CartProvider = ({ children }) => {
                 },
             });
             if (!response.ok) {
-                const errorText = await response.text();
-                console.error("Server error details:", errorText);
+                await response.text();
             }
             return response.ok;
         } catch (error) {
-            console.error("Error removing item from cart API:", error);
             return false;
         }
     }, [token, fetchCartAPI]);
@@ -120,7 +114,6 @@ export const CartProvider = ({ children }) => {
             });
             return response.ok;
         } catch (error) {
-            console.error("Error updating item quantity API:", error);
             return false;
         }
     }, [token]);
@@ -137,7 +130,6 @@ export const CartProvider = ({ children }) => {
             });
             return response.ok;
         } catch (error) {
-            console.error("Error clearing cart API:", error);
             return false;
         }
     }, [token]);
@@ -156,7 +148,6 @@ export const CartProvider = ({ children }) => {
             });
             return response.ok;
         } catch (error) {
-            console.error("Error incrementing item API:", error);
             return false;
         }
     }, [token]);
@@ -174,7 +165,6 @@ export const CartProvider = ({ children }) => {
             });
             return response.ok;
         } catch (error) {
-            console.error("Error decrementing item API:", error);
             return false;
         }
     }, [token]);
@@ -190,26 +180,22 @@ export const CartProvider = ({ children }) => {
             if (isAuthenticated && token) {
                 try {
                     const serverCart = await fetchCartAPI();
-                    console.log("Fusion des paniers - Local:", localCart, "Serveur:", serverCart);
 
                     const mergedCart = mergeCarts(localCart, serverCart);
                     setCartItems(mergedCart);
 
                     // Synchroniser les items locaux avec le serveur
                     if (localCart.length > 0) {
-                        console.log("Synchronisation des items locaux avec le serveur...");
                         for (const item of localCart) {
-                            // Si l'item local a une structure différente (ex: id vs product_id), adaptez ici
+
                             const productId = item.id || item.product_id;
                             if (productId) {
                                 await addItemToCartAPI(productId, item.quantity);
                             }
                         }
-                        localStorage.removeItem('cart'); // Nettoyer le panier local après la fusion
-                        console.log("Panier local synchronisé et nettoyé");
+                        localStorage.removeItem('cart');
                     }
                 } catch (error) {
-                    console.error("Erreur lors du chargement du panier:", error);
                     setCartItems(localCart);
                 }
             } else {
@@ -240,8 +226,6 @@ export const CartProvider = ({ children }) => {
                 const finalQuantity = existingItem ? existingItem.quantity : quantity;
                 const success = await addItemToCartAPI(product.id, finalQuantity);
                 if (!success) {
-                    console.error("Échec de la synchronisation avec le serveur");
-                    // Recharger le panier pour récupérer l'état actuel du serveur
                     const serverCart = await fetchCartAPI();
                     setCartItems(serverCart);
                 }
@@ -252,7 +236,7 @@ export const CartProvider = ({ children }) => {
             success(`${product.name} a été ajouté au panier !`);
 
         } catch (error) {
-            console.error("Erreur lors de l'ajout au panier:", error);
+            // Error handled nicely
         }
     };
 
@@ -264,7 +248,6 @@ export const CartProvider = ({ children }) => {
             if (isAuthenticated && token) {
                 const success = await removeItemFromCartAPI(productId);
                 if (!success) {
-                    console.error("Échec de la suppression sur le serveur");
                     const serverCart = await fetchCartAPI();
                     setCartItems(serverCart);
                 }
@@ -272,7 +255,7 @@ export const CartProvider = ({ children }) => {
                 localStorage.setItem('cart', JSON.stringify(newItems));
             }
         } catch (error) {
-            console.error("Erreur lors de la suppression du panier:", error);
+            // Error handled
         }
     };
 
@@ -291,7 +274,6 @@ export const CartProvider = ({ children }) => {
             if (isAuthenticated && token) {
                 const success = await updateItemQuantityAPI(productId, quantity);
                 if (!success) {
-                    console.error("Échec de la mise à jour sur le serveur");
                     const serverCart = await fetchCartAPI();
                     setCartItems(serverCart);
                 }
@@ -299,7 +281,7 @@ export const CartProvider = ({ children }) => {
                 localStorage.setItem('cart', JSON.stringify(newItems));
             }
         } catch (error) {
-            console.error("Erreur lors de la mise à jour de la quantité:", error);
+            // Error handled
         }
     };
 
@@ -310,7 +292,6 @@ export const CartProvider = ({ children }) => {
             if (isAuthenticated && token) {
                 const success = await clearCartAPI();
                 if (!success) {
-                    console.error("Échec du vidage sur le serveur");
                     const serverCart = await fetchCartAPI();
                     setCartItems(serverCart);
                 }
@@ -320,13 +301,13 @@ export const CartProvider = ({ children }) => {
 
             success('Panier vidé avec succès');
         } catch (error) {
-            console.error("Erreur lors du vidage du panier:", error);
+            // Error handled
         }
     };
 
     const incrementItem = async (productId) => {
         try {
-            // Optimistic update
+
             const newItems = cartItems.map(item =>
                 (item.id === productId || item.product_id === productId)
                     ? { ...item, quantity: (item.quantity || 0) + 1 }
@@ -337,7 +318,6 @@ export const CartProvider = ({ children }) => {
             if (isAuthenticated && token) {
                 const success = await incrementItemAPI(productId);
                 if (!success) {
-                    console.error("Failed to increment on server");
                     const serverCart = await fetchCartAPI();
                     setCartItems(serverCart);
                 }
@@ -345,18 +325,18 @@ export const CartProvider = ({ children }) => {
                 localStorage.setItem('cart', JSON.stringify(newItems));
             }
         } catch (error) {
-            console.error("Error incrementing item:", error);
+            // Error handled
         }
     };
 
     const decrementItem = async (productId) => {
         try {
-            // Optimistic update
+
             const currentItem = cartItems.find(item => item.id === productId || item.product_id === productId);
             if (!currentItem) return;
 
             if (currentItem.quantity <= 1) {
-                // If quantity is 1, decrement means remove
+
                 await removeFromCart(productId);
                 return;
             }
@@ -371,7 +351,6 @@ export const CartProvider = ({ children }) => {
             if (isAuthenticated && token) {
                 const success = await decrementItemAPI(productId);
                 if (!success) {
-                    console.error("Failed to decrement on server");
                     const serverCart = await fetchCartAPI();
                     setCartItems(serverCart);
                 }
@@ -379,7 +358,7 @@ export const CartProvider = ({ children }) => {
                 localStorage.setItem('cart', JSON.stringify(newItems));
             }
         } catch (error) {
-            console.error("Error decrementing item:", error);
+            // Error handled
         }
     };
 
@@ -417,6 +396,5 @@ const mergeCarts = (localCart, serverCart) => {
         }
     });
 
-    console.log("Panier fusionné:", merged);
     return merged;
 };

@@ -28,19 +28,19 @@ const LivreurDashboard = () => {
   const [fetching, setFetching] = useState(true);
 
   const fetchOrders = async () => {
-    console.log("🚀 Tentative de récupération des commandes pour le livreur...");
+
     try {
       const res = await axios.get(`${API_URL}/api/livreur/orders/my-current`, {
         headers: { Authorization: `Bearer ${user?.token}` }
       });
-      console.log("✅ Commandes récupérées:", res.data);
+
       if (Array.isArray(res.data)) {
         setOrders(res.data);
       } else {
         setOrders([]);
       }
     } catch (err) {
-      console.error("❌ Erreur lors du chargement des commandes:", err);
+
       setError("Impossible de charger les commandes.");
     } finally {
       setFetching(false);

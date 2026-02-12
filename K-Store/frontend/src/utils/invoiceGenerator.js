@@ -36,7 +36,7 @@ export const generateInvoice = async (order, user) => {
         window.URL.revokeObjectURL(url);
 
     } catch (error) {
-        console.error("Erreur lors du téléchargement de la facture:", error);
+
         alert("Impossible de télécharger la facture. Veuillez réessayer plus tard.");
     }
 };
@@ -78,7 +78,7 @@ export const generateDonationInvoice = async (donation, user) => {
         window.URL.revokeObjectURL(url);
 
     } catch (error) {
-        console.error("Erreur lors du téléchargement du reçu de don:", error);
+
         alert("Impossible de télécharger le reçu. Veuillez réessayer plus tard.");
     }
 };

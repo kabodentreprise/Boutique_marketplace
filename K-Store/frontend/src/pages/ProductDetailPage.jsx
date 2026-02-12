@@ -78,14 +78,12 @@ const ProductDetailPage = () => {
         setLoading(true);
         setError(null);
 
-        console.log("🔄 Chargement du produit ID:", id);
+
 
         // Vérifier d'abord si le serveur est accessible
         try {
-          const healthCheck = await fetch(`${API_CART_URL}/health`);
-          console.log("Serveur cart accessible:", healthCheck.ok);
+          await fetch(`${API_CART_URL}/health`);
         } catch (healthError) {
-          console.error("Serveur cart inaccessible:", healthError);
           throw new Error(`Serveur indisponible: ${API_CART_URL}`);
         }
 
@@ -100,17 +98,17 @@ const ProductDetailPage = () => {
         }
 
         const productData = await productResponse.json();
-        console.log("Produit chargé:", productData);
+
         setProduct(productData);
 
         // Charger les avis
         try {
-          console.log("Chargement des avis depuis:", `${API_REVIEW_URL}/api/user/reviews/product/${id}`);
+
           const reviewsResponse = await fetch(`${API_REVIEW_URL}/api/user/reviews/product/${id}`);
 
           if (reviewsResponse.ok) {
             const reviewsData = await reviewsResponse.json();
-            console.log("Avis chargés:", reviewsData);
+
 
             // Gérer les différents formats de réponse
             if (reviewsData.reviews && Array.isArray(reviewsData.reviews)) {
@@ -121,16 +119,13 @@ const ProductDetailPage = () => {
               setReviews([]);
             }
           } else {
-            console.warn("Avis non disponibles, statut:", reviewsResponse.status);
             setReviews([]);
           }
         } catch (reviewsError) {
-          console.warn("Erreur chargement avis:", reviewsError.message);
           setReviews([]);
         }
 
       } catch (err) {
-        console.error("Erreur chargement produit:", err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -172,7 +167,6 @@ const ProductDetailPage = () => {
         );
       }
     } catch (err) {
-      console.error("Erreur favoris:", err);
       showSnackbar('Erreur lors de la modification des favoris', 'error');
     }
   };
@@ -193,7 +187,6 @@ const ProductDetailPage = () => {
     setSubmittingReview(true);
 
     try {
-      console.log("Envoi de l'avis à:", `${API_REVIEW_URL}/api/user/reviews/add`);
 
       const response = await fetch(`${API_REVIEW_URL}/api/user/reviews/add`, {
         method: 'POST',
@@ -227,7 +220,6 @@ const ProductDetailPage = () => {
       showSnackbar('Votre avis a été publié avec succès !', 'success');
 
     } catch (err) {
-      console.error("Erreur envoi avis:", err);
 
       let errorMessage = err.message;
       if (err.message.includes('Failed to fetch')) {

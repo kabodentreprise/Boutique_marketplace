@@ -27,19 +27,19 @@ const LivreurHistorique = () => {
 
   useEffect(() => {
     const fetchHistory = async () => {
-      console.log("🚀 Tentative de récupération de l'historique...");
+
       try {
         const res = await axios.get(`${API_URL}/api/livreur/orders/history`, {
           headers: { Authorization: `Bearer ${user?.token}` }
         });
-        console.log("✅ Historique récupéré:", res.data);
+
         if (Array.isArray(res.data)) {
           setOrders(res.data);
         } else {
           setOrders([]);
         }
       } catch (err) {
-        console.error("❌ Erreur lors du chargement de l'historique:", err);
+
         setError("Impossible de charger l'historique des commandes.");
       } finally {
         setFetching(false);

@@ -14,9 +14,12 @@ export default defineConfig({
             overlay: true
         }
     },
+    esbuild: {
+        drop: ['console', 'debugger'],
+    },
     build: {
         outDir: 'dist',
-        sourcemap: true
+        sourcemap: false,
     },
     resolve: {
         alias: {

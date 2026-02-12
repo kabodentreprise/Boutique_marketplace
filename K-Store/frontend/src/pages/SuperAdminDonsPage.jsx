@@ -313,7 +313,7 @@ const SuperAdminDonsPage = () => {
             setError("");
         } catch (err) {
             setError(err.message);
-            console.error("Fetch error:", err);
+
         } finally {
             setLoading(false);
             setRefreshing(false);
@@ -349,8 +349,7 @@ const SuperAdminDonsPage = () => {
     };
 
     const handleExportAll = () => {
-        // Logique d'export de tous les dons
-        alert("Export de tous les dons...");
+        // TODO: Implémenter la logique d'export réelle si nécessaire
     };
 
     if (loading) {

@@ -97,7 +97,7 @@ const ProfilePage = () => {
             });
 
             const data = await response.json();
-            console.log(data);
+
 
             if (!response.ok) {
                 throw new Error(data.detail || 'Une erreur est survenue lors de la mise à jour.');

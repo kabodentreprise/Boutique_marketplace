@@ -51,7 +51,7 @@ const ClientLayout = () => {
                     setFooterData(data);
                 }
             } catch (error) {
-                console.error("Error fetching footer data:", error);
+                // Silent error in production
             }
         };
         fetchFooterData();

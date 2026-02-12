@@ -66,7 +66,7 @@ const RegisterPage = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        
+
         if (!validateForm()) {
             return;
         }
@@ -84,10 +84,9 @@ const RegisterPage = () => {
                 delivery_address: form.delivery_address || null,
             };
 
-            console.log('🔄 Envoi données inscription:', userData);
-            console.log('🔗 URL:', `${API_GATEWAY_URL}/api/users/register`);
 
-            // ✅ CORRECTION: Utiliser fetch API qui est plus fiable
+
+            // CORRECTION: Utiliser fetch API qui est plus fiable
             const response = await fetch(`${API_GATEWAY_URL}/api/users/register`, {
                 method: 'POST',
                 headers: {
@@ -97,12 +96,11 @@ const RegisterPage = () => {
                 body: JSON.stringify(userData)
             });
 
-            console.log('📊 Statut réponse:', response.status);
-            console.log('📊 OK?:', response.ok);
+
 
             if (response.ok) {
                 const data = await response.json();
-                console.log('✅ Compte créé avec succès:', data);
+
 
                 navigate('/login', {
                     state: {
@@ -119,8 +117,8 @@ const RegisterPage = () => {
                     errorData = { detail: `Erreur ${response.status}: ${response.statusText}` };
                 }
 
-                console.error('❌ Erreur serveur:', errorData);
-                
+
+
                 if (response.status === 400) {
                     setError(errorData.detail || "Données invalides. Vérifiez les informations saisies.");
                 } else if (response.status === 409) {
@@ -132,10 +130,10 @@ const RegisterPage = () => {
                 }
             }
 
+            // Network or other error
         } catch (err) {
-            console.error('❌ Erreur réseau:', err);
-            
-            // ✅ CORRECTION: Message d'erreur plus précis
+
+            // CORRECTION: Message d'erreur plus précis
             if (err.name === 'TypeError' && err.message.includes('Failed to fetch')) {
                 setError("Impossible de contacter le serveur. Vérifiez que le serveur backend est démarré et accessible.");
             } else {
@@ -146,19 +144,7 @@ const RegisterPage = () => {
         }
     };
 
-    // ✅ FONCTION DE TEST DE CONNEXION (optionnelle - pour debug)
-    const testConnection = async () => {
-        try {
-            console.log('🧪 Test de connexion à:', API_GATEWAY_URL);
-            const response = await fetch(API_GATEWAY_URL);
-            console.log('✅ Test connexion réussi, statut:', response.status);
-        } catch (error) {
-            console.error('❌ Test connexion échoué:', error);
-        }
-    };
 
-    // Décommentez la ligne suivante pour tester la connexion au chargement de la page
-    // React.useEffect(() => { testConnection(); }, []);
 
     return (
         <Box
@@ -217,7 +203,7 @@ const RegisterPage = () => {
                             sx={{ mb: 2 }}
                             helperText="Minimum 3 caractères"
                         />
-                        
+
                         <TextField
                             label="Prénoms"
                             name="prenoms"
@@ -227,7 +213,7 @@ const RegisterPage = () => {
                             disabled={loading}
                             sx={{ mb: 2 }}
                         />
-                        
+
                         <TextField
                             label="Nom"
                             name="nom"
@@ -237,7 +223,7 @@ const RegisterPage = () => {
                             disabled={loading}
                             sx={{ mb: 2 }}
                         />
-                        
+
                         <TextField
                             label="Adresse e-mail *"
                             name="email"
@@ -249,7 +235,7 @@ const RegisterPage = () => {
                             disabled={loading}
                             sx={{ mb: 2 }}
                         />
-                        
+
                         <TextField
                             label="Téléphone"
                             name="telephone"
@@ -260,7 +246,7 @@ const RegisterPage = () => {
                             sx={{ mb: 2 }}
                             helperText="Format: +229XXXXXXXX"
                         />
-                        
+
                         <TextField
                             label="Adresse de livraison"
                             name="delivery_address"
@@ -271,7 +257,7 @@ const RegisterPage = () => {
                             sx={{ mb: 2 }}
                             helperText="Optionnel - peut être ajouté plus tard"
                         />
-                        
+
                         <TextField
                             label="Mot de passe *"
                             name="password"

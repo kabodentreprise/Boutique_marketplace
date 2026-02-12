@@ -37,14 +37,14 @@ const MyOrdershistoryPage = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        console.log("Fetching orders for history...");
+
         const res = await axios.get(`${API_ORDER_URL}/api/users/orders`, {
           headers: { Authorization: `Bearer ${user?.token}` }
         });
-        console.log("Orders fetched:", res.data);
+
         setOrders(res.data);
       } catch (err) {
-        console.error("Error fetching history:", err);
+
         setError("Impossible de charger l'historique des commandes.");
       } finally {
         setFetching(false);

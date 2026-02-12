@@ -338,7 +338,7 @@ const AdminCategoryPage = () => {
         }
 
       } catch (err) {
-        console.error("Erreur chargement catégories:", err);
+
         if (err.code === 'NETWORK_ERROR') {
           setError("Impossible de se connecter au serveur. Vérifiez que le service est démarré.");
         } else {
@@ -389,7 +389,7 @@ const AdminCategoryPage = () => {
       }
 
     } catch (err) {
-      console.error("Erreur ajout catégorie:", err);
+
       setError("Erreur de connexion au serveur.");
     } finally {
       setProcessing(false);
@@ -429,7 +429,7 @@ const AdminCategoryPage = () => {
       }
 
     } catch (err) {
-      console.error("❌ Erreur suppression catégorie:", err);
+
       setError("Erreur de connexion au serveur.");
     } finally {
       setProcessing(false);
@@ -476,7 +476,7 @@ const AdminCategoryPage = () => {
       }
 
     } catch (err) {
-      console.error("❌ Erreur modification catégorie:", err);
+
       setError("Erreur de connexion au serveur.");
     } finally {
       setProcessing(false);
