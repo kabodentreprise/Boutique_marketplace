@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from database import get_db
 from utils import get_order, update_order_status_to_delivered, create_order, get_orders_by_user, generate_order_pdf
-from security import get_current_active_user, get_current_admin, get_current_user
+from security import get_current_user
 from models import Products, Utilisateur
 from schemas import OrderOut, OrderStatus, OrderCreate
 from models import Utilisateur, TvaSettings
