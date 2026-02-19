@@ -214,14 +214,14 @@ const PolitiqueConfidentialitePage = () => {
     // ✅ Vérification des données nécessaires pour l'acceptation
     if (!isReadonly && !hasRequiredData) {
         return (
-            <Container maxWidth="md" sx={{ mt: 8 }}>
+            <Container maxWidth="md" sx={{ mt: { xs: 2, md: 8 }, px: { xs: 1.5, md: 3 } }}>
                 <Alert severity="warning" sx={{ mb: 2 }}>
                     Données de session incomplètes. Impossible de traiter l'acceptation.
                 </Alert>
                 <Button
                     variant="contained"
                     onClick={handleBackToLogin}
-                    sx={{ bgcolor: KHC_BLUE }}
+                    sx={{ bgcolor: KHC_BLUE, minHeight: 44 }}
                 >
                     Retour à la connexion
                 </Button>
@@ -243,7 +243,7 @@ const PolitiqueConfidentialitePage = () => {
 
     if (error || !politique) {
         return (
-            <Container maxWidth="md" sx={{ mt: 8 }}>
+            <Container maxWidth="md" sx={{ mt: { xs: 2, md: 8 }, px: { xs: 1.5, md: 3 } }}>
                 <Alert
                     severity={error ? "error" : "info"}
                     action={
@@ -260,9 +260,9 @@ const PolitiqueConfidentialitePage = () => {
 
     // --- Affichage principal ---
     return (
-        <Container maxWidth="md" sx={{ mt: 4, mb: 6 }}>
+        <Container maxWidth="md" sx={{ mt: { xs: 2, md: 4 }, mb: { xs: 4, md: 6 }, px: { xs: 1.5, md: 3 } }}>
             <Paper elevation={8} sx={{
-                p: { xs: 3, md: 6 },
+                p: { xs: 2, md: 6 },
                 borderRadius: '20px',
                 bgcolor: '#FFFFFF',
                 border: `2px solid ${KHC_BLUE}`,
@@ -271,7 +271,7 @@ const PolitiqueConfidentialitePage = () => {
                 {/* Header */}
                 <Box display="flex" alignItems="center" justifyContent="center" mb={2}>
                     <PolicyIcon sx={{ fontSize: 48, color: KHC_BLUE, mr: 2 }} />
-                    <Typography variant="h4" component="h1" fontWeight="bold" color={KHC_BLUE}>
+                    <Typography variant="h4" component="h1" fontWeight="bold" color={KHC_BLUE} sx={{ fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
                         Politique de Confidentialité
                     </Typography>
                 </Box>
@@ -295,7 +295,7 @@ const PolitiqueConfidentialitePage = () => {
 
                 {/* Bloc de texte de la politique */}
                 <Box sx={{
-                    p: 3,
+                    p: { xs: 2, md: 3 },
                     border: `1px solid ${KHC_BLUE}40`,
                     borderRadius: '12px',
                     backgroundColor: KHC_BLUE_LIGHT,
@@ -332,6 +332,8 @@ const PolitiqueConfidentialitePage = () => {
                             sx={{
                                 px: 5,
                                 py: 1.5,
+                                minHeight: 44,
+                                width: { xs: '100%', sm: 'auto' },
                                 borderRadius: '25px',
                                 fontWeight: 'bold',
                                 fontSize: '1.1rem',
@@ -362,6 +364,8 @@ const PolitiqueConfidentialitePage = () => {
                             sx={{
                                 px: 5,
                                 py: 1.5,
+                                minHeight: 44,
+                                width: { xs: '100%', sm: 'auto' },
                                 borderRadius: '25px',
                                 fontWeight: 'bold',
                                 fontSize: '1.1rem',
@@ -392,6 +396,8 @@ const PolitiqueConfidentialitePage = () => {
                             sx={{
                                 px: 5,
                                 py: 1.5,
+                                minHeight: 44,
+                                width: { xs: '100%', sm: 'auto' },
                                 borderRadius: '25px',
                                 borderColor: KHC_BLUE,
                                 color: KHC_BLUE

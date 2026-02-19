@@ -32,7 +32,6 @@ import {
   InputAdornment,
   Divider,
   Badge,
-  useTheme,
   Grid // IMPORT MANQUANT AJOUTÉ ICI
 } from "@mui/material";
 import {
@@ -137,6 +136,12 @@ const CategoryCard = ({ category, onEdit, onDelete, processing, index }) => {
             '& .category-actions': {
               opacity: 1,
               transform: 'translateY(0)',
+            }
+          },
+          '@media (hover: none)': {
+            '& .category-actions': {
+              opacity: 1,
+              transform: 'translateY(0)'
             }
           }
         }}
@@ -290,8 +295,6 @@ const AdminCategoryPage = () => {
     active: 0,
     productsPerCategory: 0
   });
-  const theme = useTheme();
-
   // Configuration axios
   const axiosConfig = {
     headers: {
@@ -568,7 +571,7 @@ const AdminCategoryPage = () => {
 
   return (
     <Box sx={{
-      p: { xs: 2, sm: 3, md: 4 },
+      p: { xs: 1.25, sm: 2.5, md: 4 },
       maxWidth: 1400,
       mx: 'auto',
       animation: `${fadeInUp} 0.8s ease-out`
@@ -576,8 +579,8 @@ const AdminCategoryPage = () => {
       {/* Header Section */}
       <Slide direction="down" in={true} timeout={500}>
         <Paper elevation={0} sx={{
-          p: 4,
-          mb: 5,
+          p: { xs: 2, sm: 3, md: 4 },
+          mb: { xs: 3, md: 5 },
           borderRadius: 3,
           background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
           position: 'relative',
@@ -623,7 +626,7 @@ const AdminCategoryPage = () => {
                 </Typography>
               </Box>
 
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
                 <Chip
                   label={`${stats.total} Catégories`}
                   sx={{
@@ -753,8 +756,8 @@ const AdminCategoryPage = () => {
       {/* Add Category Form */}
       <Slide direction="right" in={true} timeout={800}>
         <Paper sx={{
-          p: 4,
-          mb: 5,
+          p: { xs: 2, sm: 3, md: 4 },
+          mb: { xs: 3, md: 5 },
           borderRadius: 3,
           boxShadow: '0 10px 40px rgba(0,0,0,0.05)',
           border: '1px solid rgba(0,0,0,0.05)',
@@ -824,6 +827,7 @@ const AdminCategoryPage = () => {
                 fontWeight: 'bold',
                 px: 4,
                 py: 1.8,
+                minHeight: 44,
                 borderRadius: 2,
                 minWidth: { xs: '100%', sm: 'auto' },
                 transition: 'all 0.3s ease',
@@ -848,7 +852,7 @@ const AdminCategoryPage = () => {
       {/* Controls Bar */}
       <Fade in={true} timeout={1000}>
         <Paper sx={{
-          p: 3,
+          p: { xs: 2, sm: 3 },
           mb: 4,
           borderRadius: 3,
           bgcolor: alpha('#1a237e', 0.05),
@@ -869,7 +873,7 @@ const AdminCategoryPage = () => {
                   ),
                 }}
                 sx={{
-                  minWidth: 250,
+                  minWidth: { xs: '100%', sm: 250 },
                   '& .MuiOutlinedInput-root': { borderRadius: 2 }
                 }}
               />
@@ -1108,7 +1112,7 @@ const AdminCategoryPage = () => {
           <Edit sx={{ mr: 1, verticalAlign: 'middle' }} />
           Modifier la Catégorie
         </DialogTitle>
-        <DialogContent sx={{ p: 4 }}>
+        <DialogContent sx={{ p: { xs: 2, sm: 4 } }}>
           <TextField
             autoFocus
             fullWidth
@@ -1138,7 +1142,7 @@ const AdminCategoryPage = () => {
             }}
           />
         </DialogContent>
-        <DialogActions sx={{ p: 3 }}>
+        <DialogActions sx={{ p: { xs: 2, sm: 3 }, flexDirection: { xs: 'column', sm: 'row' } }}>
           <Button
             onClick={() => setDialogOpen(false)}
             disabled={processing}
@@ -1146,6 +1150,7 @@ const AdminCategoryPage = () => {
               color: 'text.secondary',
               fontWeight: 600,
               borderRadius: 2,
+              width: { xs: '100%', sm: 'auto' },
               px: 4,
               py: 1
             }}
@@ -1161,6 +1166,7 @@ const AdminCategoryPage = () => {
               background: 'linear-gradient(135deg, #2196f3 0%, #1976d2 100%)',
               color: 'white',
               fontWeight: 'bold',
+              width: { xs: '100%', sm: 'auto' },
               px: 4,
               py: 1,
               borderRadius: 2,

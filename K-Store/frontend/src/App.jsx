@@ -48,12 +48,15 @@ function App() {
   const { user } = useContext(UserContext);
 
   return (
-    <Box sx={{
+    <Box
+      className="app-mobile-shell"
+      sx={{
       display: 'flex',
       flexDirection: 'column',
       minHeight: '100vh',
       backgroundColor: '#FFFFFF'
-    }}>
+    }}
+    >
       <Routes>
         {/* Layout utilisateur */}
         <Route element={<ClientLayout />}>

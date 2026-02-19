@@ -45,8 +45,9 @@ import {
   Avatar,
   Badge,
   Rating,
+  Snackbar, // IMPORT MANQUANT AJOUTÉ ICI
   useTheme,
-  Snackbar // IMPORT MANQUANT AJOUTÉ ICI
+  useMediaQuery
 } from "@mui/material";
 import {
   Edit,
@@ -125,7 +126,6 @@ const API_PRODUCT_URL = import.meta.env.VITE_API_PRODUCT_URL;
 // Product Card Component
 const ProductCard = ({ product, categories, onEdit, onDelete, index }) => {
   const [hovered, setHovered] = useState(false);
-  const theme = useTheme();
 
   const getCategoryName = (categoryId) => {
     const category = categories.find(cat => cat.id === categoryId);
@@ -168,6 +168,13 @@ const ProductCard = ({ product, categories, onEdit, onDelete, index }) => {
             '& .product-actions': {
               opacity: 1,
               transform: 'translateY(0)',
+            }
+          },
+          '@media (hover: none)': {
+            '& .product-actions': {
+              opacity: 1,
+              transform: 'translateY(0)',
+              background: 'linear-gradient(to top, rgba(0,0,0,0.52), transparent)'
             }
           }
         }}
@@ -429,8 +436,8 @@ const AdminProductPage = () => {
     outOfStock: 0,
     totalValue: 0
   });
-
   const theme = useTheme();
+  const isMobile = useMediaQuery("(max-width:768px)");
 
   // Configuration axios
   const axiosConfig = {
@@ -752,7 +759,7 @@ const AdminProductPage = () => {
 
   return (
     <Box sx={{
-      p: { xs: 2, sm: 3, md: 4 },
+      p: { xs: 1.25, sm: 2.5, md: 4 },
       maxWidth: 1600,
       mx: 'auto',
       animation: `${fadeInUp} 0.8s ease-out`
@@ -760,8 +767,8 @@ const AdminProductPage = () => {
       {/* Header Section */}
       <Slide direction="down" in={true} timeout={500}>
         <Paper elevation={0} sx={{
-          p: 4,
-          mb: 5,
+          p: { xs: 2, sm: 3, md: 4 },
+          mb: { xs: 3, md: 5 },
           borderRadius: 3,
           background: 'linear-gradient(135deg, #ff9800 0%, #ff5722 100%)',
           position: 'relative',
@@ -807,7 +814,7 @@ const AdminProductPage = () => {
                 </Typography>
               </Box>
 
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
                 <Chip
                   label={`${stats.total} Produits`}
                   sx={{
@@ -942,8 +949,8 @@ const AdminProductPage = () => {
       {/* Add Product Form */}
       <Slide direction="right" in={true} timeout={800}>
         <Paper sx={{
-          p: 4,
-          mb: 5,
+          p: { xs: 2, sm: 3, md: 4 },
+          mb: { xs: 3, md: 5 },
           borderRadius: 3,
           boxShadow: '0 10px 40px rgba(0,0,0,0.05)',
           border: '1px solid rgba(0,0,0,0.05)',
@@ -1207,7 +1214,7 @@ const AdminProductPage = () => {
       {/* Controls Bar */}
       <Fade in={true} timeout={1000}>
         <Paper sx={{
-          p: 3,
+          p: { xs: 2, sm: 3 },
           mb: 4,
           borderRadius: 3,
           bgcolor: alpha('#1a237e', 0.05),
@@ -1236,7 +1243,7 @@ const AdminProductPage = () => {
 
             <Grid item xs={12} md={6}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', justifyContent: { xs: 'flex-start', md: 'flex-end' } }}>
-                <FormControl size="small" sx={{ minWidth: 150 }}>
+                <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 150 } }}>
                   <InputLabel>Catégorie</InputLabel>
                   <Select
                     value={selectedCategory}
@@ -1251,7 +1258,7 @@ const AdminProductPage = () => {
                   </Select>
                 </FormControl>
 
-                <FormControl size="small" sx={{ minWidth: 150 }}>
+                <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 150 } }}>
                   <InputLabel>Trier par</InputLabel>
                   <Select
                     value={sortBy}
@@ -1380,8 +1387,8 @@ const AdminProductPage = () => {
               overflow: 'hidden',
               boxShadow: '0 4px 20px rgba(0,0,0,0.05)'
             }}>
-              <TableContainer>
-                <Table>
+              <TableContainer sx={{ overflowX: 'auto' }}>
+                <Table sx={{ minWidth: 760 }}>
                   <TableHead sx={{ bgcolor: alpha('#1a237e', 0.05) }}>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 700, color: '#1a237e' }}>Produit</TableCell>
@@ -1503,11 +1510,13 @@ const AdminProductPage = () => {
       <Dialog
         open={dialogOpen}
         onClose={() => !processing && setDialogOpen(false)}
+        fullScreen={isMobile}
         maxWidth="md"
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: 3,
+            borderRadius: { xs: 0, sm: 3 },
+            height: { xs: '100dvh', sm: 'auto' },
             overflow: 'hidden'
           }
         }}
@@ -1523,8 +1532,8 @@ const AdminProductPage = () => {
           <Edit />
           Modifier le Produit
         </DialogTitle>
-        <form onSubmit={handleUpdateProduct}>
-          <DialogContent sx={{ p: 4 }}>
+        <form onSubmit={handleUpdateProduct} style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
+          <DialogContent sx={{ p: { xs: 2, sm: 4 }, overflowY: 'auto' }}>
             <Grid container spacing={3}>
               <Grid item xs={12} md={6}>
                 <TextField
@@ -1644,7 +1653,17 @@ const AdminProductPage = () => {
               </Grid>
             </Grid>
           </DialogContent>
-          <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(0,0,0,0.1)' }}>
+          <DialogActions
+            sx={{
+              p: { xs: 2, sm: 3 },
+              borderTop: '1px solid rgba(0,0,0,0.1)',
+              flexDirection: { xs: 'column', sm: 'row' },
+              position: 'sticky',
+              bottom: 0,
+              bgcolor: '#fff',
+              zIndex: 2
+            }}
+          >
             <Button
               onClick={() => setDialogOpen(false)}
               disabled={processing}
@@ -1652,8 +1671,10 @@ const AdminProductPage = () => {
                 color: 'text.secondary',
                 fontWeight: 600,
                 borderRadius: 2,
+                width: { xs: '100%', sm: 'auto' },
                 px: 4,
-                py: 1
+                py: 1,
+                minHeight: 44
               }}
             >
               Annuler
@@ -1667,8 +1688,10 @@ const AdminProductPage = () => {
                 background: 'linear-gradient(135deg, #2196f3 0%, #1976d2 100%)',
                 color: 'white',
                 fontWeight: 'bold',
+                width: { xs: '100%', sm: 'auto' },
                 px: 4,
                 py: 1,
+                minHeight: 44,
                 borderRadius: 2,
                 '&:hover': {
                   background: 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)',

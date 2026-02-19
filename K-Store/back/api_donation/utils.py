@@ -21,16 +21,30 @@ def create_donation(db: Session, payload: DonationCreate) -> Donation:
     """
     Crée un don dans la base de données.
     """
-    print("DONNÉES REÇUES POUR LE DON :", payload.dict())  # Correction : utiliser .dict() pour Pydantic v1 ou .model_dump() pour v2
+    data = payload.model_dump() if hasattr(payload, "model_dump") else payload.dict()
+    print("DONNÉES REÇUES POUR LE DON :", data)
     now = datetime.utcnow()
-    data = payload.dict()  # Correction ici aussi
+
+    if not data.get("id_utilisateur"):
+        raise HTTPException(status_code=400, detail="Utilisateur requis pour enregistrer le don.")
+    if data.get("montant") is None:
+        raise HTTPException(status_code=400, detail="Le montant du don est obligatoire.")
+
+    cleaned_nom = (data.get("nom") or "").strip()
+    if not cleaned_nom:
+        raise HTTPException(status_code=400, detail="Le nom du donateur est obligatoire.")
+
+    cleaned_message = (data.get("message") or "").strip()
+    if not cleaned_message:
+        raise HTTPException(status_code=400, detail="Le message du don est obligatoire.")
+
     db_donation = Donation(
         id_utilisateur=data.get("id_utilisateur"),
         montant=data.get("montant"),
+        nom=cleaned_nom,
+        message=cleaned_message,
         date_creation=now,
-        date_modif=now,
-        nom=data.get("nom"),
-        message=data.get("message")
+        date_modif=now
     )
     db.add(db_donation)
     db.commit()

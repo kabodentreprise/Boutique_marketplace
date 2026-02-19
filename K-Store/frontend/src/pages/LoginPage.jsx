@@ -9,9 +9,7 @@ import {
   Button,
   Alert,
   CircularProgress,
-  Fade,
-  FormControlLabel,
-  Checkbox
+  Fade
 } from '@mui/material';
 import { UserContext } from '../Context/UserContext';
 import { motion } from 'framer-motion';
@@ -21,6 +19,27 @@ const API_FOOTER_URL = import.meta.env.VITE_API_FOOTER_URL || 'http://localhost:
 const KHC_BLUE = '#264A67';
 const KHC_DARK_BLUE = '#1C3B53';
 const KHC_LIGHT_BLUE = '#E8F0F6';
+const FIELD_SX = {
+  mb: 1.9,
+  '& .MuiOutlinedInput-root': {
+    borderRadius: 2.2,
+    minHeight: 52,
+    backgroundColor: '#fff',
+    '& fieldset': {
+      borderColor: 'rgba(38,74,103,0.18)'
+    },
+    '&:hover fieldset': {
+      borderColor: 'rgba(38,74,103,0.35)'
+    },
+    '&.Mui-focused fieldset': {
+      borderColor: KHC_BLUE,
+      borderWidth: 2
+    }
+  },
+  '& .MuiInputLabel-root.Mui-focused': {
+    color: KHC_BLUE
+  }
+};
 
 const LoginPage = () => {
   const [identifier, setIdentifier] = useState('');
@@ -196,12 +215,12 @@ const LoginPage = () => {
   return (
     <Box
       sx={{
-        minHeight: '100vh',
+        minHeight: { xs: 'calc(100vh - 155px)', md: 'calc(100vh - 125px)' },
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: `linear-gradient(135deg, ${KHC_LIGHT_BLUE} 0%, #FFFFFF 100%)`,
-        p: 2
+        background: `linear-gradient(135deg, ${KHC_LIGHT_BLUE} 0%, #f8fbff 42%, #ffffff 100%)`,
+        p: { xs: 1.2, md: 2.2 }
       }}
     >
       <motion.div
@@ -212,29 +231,31 @@ const LoginPage = () => {
         <Paper
           elevation={6}
           sx={{
-            p: 5,
-            borderRadius: 4,
-            maxWidth: 420,
+            p: { xs: 2.3, sm: 3.4, md: 4 },
+            borderRadius: 3,
+            maxWidth: 470,
             width: '100%',
             textAlign: 'center',
-            backgroundColor: 'rgba(255,255,255,0.95)',
-            boxShadow: '0 6px 18px rgba(0,0,0,0.1)'
+            backgroundColor: 'rgba(255,255,255,0.98)',
+            border: '1px solid rgba(38,74,103,0.11)',
+            boxShadow: '0 12px 28px rgba(28,59,83,0.14)'
           }}
         >
           <Typography
             variant="h4"
             sx={{
-              mb: 3,
+              mb: 1.6,
               fontWeight: 'bold',
               color: KHC_BLUE,
               textTransform: 'uppercase',
-              letterSpacing: 1
+              letterSpacing: 1,
+              fontSize: { xs: '1.95rem', md: '2.2rem' }
             }}
           >
             Connexion
           </Typography>
 
-          <Typography variant="body2" sx={{ mb: 3, color: '#555' }}>
+          <Typography variant="body2" sx={{ mb: 2.1, color: '#55606d', fontSize: { xs: '0.95rem', md: '1rem' } }}>
             Connectez-vous à votre compte K-Store
           </Typography>
 
@@ -254,7 +275,7 @@ const LoginPage = () => {
             </Fade>
           )}
 
-          <Box component="form" onSubmit={handleSubmit}>
+          <Box component="form" onSubmit={handleSubmit} autoComplete="off" noValidate>
             <TextField
               label="Email ou nom d'utilisateur *"
               value={identifier}
@@ -262,7 +283,13 @@ const LoginPage = () => {
               required
               fullWidth
               disabled={loading}
-              sx={{ mb: 2 }}
+              autoComplete="off"
+              sx={FIELD_SX}
+              inputProps={{
+                autoComplete: 'off',
+                autoCapitalize: 'none',
+                spellCheck: 'false'
+              }}
               helperText="Utilisez votre email ou votre nom d'utilisateur"
             />
 
@@ -274,8 +301,24 @@ const LoginPage = () => {
               required
               fullWidth
               disabled={loading}
-              sx={{ mb: 3 }}
+              autoComplete="current-password"
+              inputProps={{
+                autoComplete: 'current-password'
+              }}
+              sx={{ ...FIELD_SX, mb: 1.8 }}
             />
+
+            <Typography
+              variant="caption"
+              sx={{
+                display: 'block',
+                textAlign: 'left',
+                mb: 2.1,
+                color: '#6c7a88'
+              }}
+            >
+              Vérifiez votre identifiant et votre mot de passe avant validation.
+            </Typography>
 
             <Button
               type="submit"
@@ -284,12 +327,13 @@ const LoginPage = () => {
               disabled={loading}
               sx={{
                 py: 1.2,
+                minHeight: 48,
                 fontWeight: 'bold',
                 fontSize: '1.05rem',
                 backgroundColor: KHC_BLUE,
                 color: 'white',
                 borderRadius: 2,
-                boxShadow: '0 3px 10px rgba(38,74,103,0.2)',
+                boxShadow: '0 6px 16px rgba(38,74,103,0.25)',
                 '&:hover': { backgroundColor: KHC_DARK_BLUE },
                 '&:disabled': { backgroundColor: '#ccc' }
               }}
@@ -302,8 +346,8 @@ const LoginPage = () => {
             </Button>
           </Box>
 
-          <Box sx={{ mt: 3 }}>
-            <Typography sx={{ color: '#555', fontSize: '0.95rem' }}>
+          <Box sx={{ mt: 2.6 }}>
+            <Typography sx={{ color: '#555', fontSize: { xs: '0.9rem', md: '0.95rem' } }}>
               Nouveau sur K-Store ?{' '}
               <Link
                 to="/register"
@@ -317,7 +361,7 @@ const LoginPage = () => {
               </Link>
             </Typography>
 
-            <Typography sx={{ mt: 1, color: '#777', fontSize: '0.85rem' }}>
+            <Typography sx={{ mt: 1, color: '#777', fontSize: { xs: '0.82rem', md: '0.85rem' } }}>
               <Link
                 to="/forgot-password"
                 style={{

@@ -525,7 +525,7 @@ const AdminOrderPage = () => {
 
   return (
     <Box sx={{
-      p: { xs: 2, sm: 3, md: 4 },
+      p: { xs: 1.25, sm: 2.5, md: 4 },
       maxWidth: 1400,
       mx: 'auto',
       minHeight: '100vh',
@@ -533,8 +533,8 @@ const AdminOrderPage = () => {
     }}>
       {/* Header Section */}
       <GlassCard sx={{
-        p: 4,
-        mb: 5,
+        p: { xs: 2, sm: 3, md: 4 },
+        mb: { xs: 3, md: 5 },
         background: 'linear-gradient(135deg, #264A67 0%, #3A6D8C 100%)',
         color: 'white',
         position: 'relative',
@@ -578,7 +578,7 @@ const AdminOrderPage = () => {
               </Typography>
             </Box>
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction="row" spacing={1.25} flexWrap="wrap">
               <Tooltip title="Actualiser les données">
                 <IconButton
                   onClick={() => window.location.reload()}
@@ -731,11 +731,13 @@ const AdminOrderPage = () => {
         animation: `${fadeInUp} 0.6s ease-out forwards`
       }}>
         <Box sx={{
-          p: 3,
+          p: { xs: 2, sm: 3 },
           borderBottom: `1px solid ${alpha('#000', 0.05)}`,
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          justifyContent: 'space-between',
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: 1
         }}>
           <Typography variant="h6" sx={{
             fontWeight: 700,
@@ -802,18 +804,20 @@ const AdminOrderPage = () => {
                   }
                 }}>
                   <GlassCard className="order-card" sx={{
-                    m: 3,
+                    m: { xs: 1.25, sm: 2, md: 3 },
                     mt: index === 0 ? 3 : 0,
-                    mb: 2,
+                    mb: { xs: 1.25, md: 2 },
                     transition: 'all 0.3s ease'
                   }}>
                     {/* Order Header */}
                     <Box sx={{
-                      p: 3,
+                      p: { xs: 2, sm: 3 },
                       borderBottom: `1px solid ${alpha('#000', 0.05)}`,
                       display: 'flex',
-                      alignItems: 'center',
+                      alignItems: { xs: 'flex-start', sm: 'center' },
                       justifyContent: 'space-between',
+                      flexDirection: { xs: 'column', sm: 'row' },
+                      gap: 1.25,
                       background: `linear-gradient(90deg, ${alpha(getStatusColor(order.status), 0.05)} 0%, transparent 100%)`
                     }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -873,7 +877,7 @@ const AdminOrderPage = () => {
                     </Box>
 
                     {/* Order Content */}
-                    <Box sx={{ p: 3 }}>
+                    <Box sx={{ p: { xs: 2, sm: 3 } }}>
                       <Grid container spacing={3}>
                         {/* Client Information */}
                         <Grid item xs={12} md={4}>
@@ -958,8 +962,8 @@ const AdminOrderPage = () => {
                               Articles ({order.items?.length || 0})
                             </Typography>
 
-                            <TableContainer>
-                              <Table size="small">
+                            <TableContainer sx={{ overflowX: 'auto' }}>
+                              <Table size="small" sx={{ minWidth: 460 }}>
                                 <TableHead>
                                   <TableRow>
                                     <TableCell sx={{ fontWeight: 600 }}>Produit</TableCell>
@@ -1077,6 +1081,8 @@ const AdminOrderPage = () => {
                                   color: 'white',
                                   fontWeight: 'bold',
                                   py: 1.5,
+                                  minHeight: 44,
+                                  width: '100%',
                                   borderRadius: 2,
                                   transition: 'all 0.3s ease',
                                   '&:hover': {
@@ -1168,13 +1174,13 @@ const AdminOrderPage = () => {
               <VisibilityIcon />
               Détails Commande #{selectedOrder.id}
             </DialogTitle>
-            <DialogContent sx={{ p: 4 }}>
+            <DialogContent sx={{ p: { xs: 2, sm: 4 } }}>
               {/* Détails de la commande... */}
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 Fonctionnalité de visualisation détaillée à implémenter
               </Typography>
             </DialogContent>
-            <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(0,0,0,0.1)' }}>
+            <DialogActions sx={{ p: { xs: 2, sm: 3 }, borderTop: '1px solid rgba(0,0,0,0.1)' }}>
               <Button
                 onClick={() => setOrderDetailsOpen(false)}
                 sx={{

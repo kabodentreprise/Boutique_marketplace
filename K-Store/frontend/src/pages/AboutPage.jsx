@@ -73,8 +73,8 @@ const AboutPage = () => {
     if (loading) {
         return (
             <Container maxWidth="md" sx={{
-                mt: 6,
-                mb: 8,
+                mt: { xs: 2, md: 6 },
+                mb: { xs: 4, md: 8 },
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -102,11 +102,11 @@ const AboutPage = () => {
 
     return (
         <Container maxWidth="md" sx={{
-            mt: 6,
-            mb: 8,
+            mt: { xs: 2, md: 6 },
+            mb: { xs: 4, md: 8 },
             backgroundColor: KHC_LIGHT_BLUE,
             borderRadius: 3,
-            p: { xs: 2, md: 5 },
+            p: { xs: 1.5, md: 5 },
             boxShadow: '0px 15px 30px rgba(0, 0, 0, 0.1)',
             border: `2px solid ${KHC_BLUE}`
         }}>
@@ -125,7 +125,7 @@ const AboutPage = () => {
                 align="center"
                 sx={{
                     color: KHC_BLUE,
-                    mb: 6,
+                    mb: { xs: 3, md: 6 },
                     textTransform: 'uppercase',
                     letterSpacing: 2,
                     pb: 2,

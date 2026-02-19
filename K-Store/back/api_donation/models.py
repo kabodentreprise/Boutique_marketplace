@@ -954,6 +954,8 @@ class Donation(Base):
     date_creation: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
     date_modif: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
     montant: Mapped[Optional[Numeric]] = mapped_column(Numeric(10, 2))
+    nom: Mapped[str] = mapped_column(String(100))
+    message: Mapped[str] = mapped_column(Text)
 
     # Relations
     utilisateur: Mapped['Utilisateur'] = relationship('Utilisateur', back_populates='donations')

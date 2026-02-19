@@ -490,7 +490,7 @@ const AdminPrixLivraisonPage = () => {
 
   return (
     <Box sx={{
-      p: { xs: 2, sm: 3, md: 4 },
+      p: { xs: 1.25, sm: 2.5, md: 4 },
       maxWidth: 1400,
       mx: 'auto',
       minHeight: '100vh',
@@ -498,8 +498,8 @@ const AdminPrixLivraisonPage = () => {
     }}>
       {/* Header Section */}
       <GlassCard sx={{
-        p: 4,
-        mb: 5,
+        p: { xs: 2, sm: 3, md: 4 },
+        mb: { xs: 3, md: 5 },
         background: 'linear-gradient(135deg, #264A67 0%, #3A6D8C 100%)',
         color: 'white',
         position: 'relative',
@@ -543,7 +543,7 @@ const AdminPrixLivraisonPage = () => {
               </Typography>
             </Box>
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction="row" spacing={1.25} flexWrap="wrap">
               <Tooltip title="Actualiser les données">
                 <IconButton
                   onClick={fetchPrixLivraison}
@@ -655,11 +655,13 @@ const AdminPrixLivraisonPage = () => {
           animation: `${fadeInUp} 0.6s ease-out forwards`
         }}>
           <Box sx={{
-            p: 3,
+            p: { xs: 2, sm: 3 },
             borderBottom: `1px solid ${alpha('#000', 0.05)}`,
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
+            alignItems: { xs: 'flex-start', sm: 'center' },
+            justifyContent: 'space-between',
+            flexDirection: { xs: 'column', sm: 'row' },
+            gap: 1
           }}>
             <Typography variant="h6" sx={{
               fontWeight: 700,
@@ -687,7 +689,7 @@ const AdminPrixLivraisonPage = () => {
             )}
           </Box>
 
-          <Box component="form" onSubmit={handleSubmit} sx={{ p: 4 }}>
+          <Box component="form" onSubmit={handleSubmit} sx={{ p: { xs: 2, sm: 4 } }}>
             <Grid container spacing={3}>
               <Grid item xs={12} md={6}>
                 <Select
@@ -775,7 +777,7 @@ const AdminPrixLivraisonPage = () => {
               </Grid>
 
               <Grid item xs={12}>
-                <Stack direction="row" spacing={2} justifyContent="flex-end">
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="flex-end">
                   <Button
                     type="button"
                     onClick={resetForm}
@@ -784,6 +786,7 @@ const AdminPrixLivraisonPage = () => {
                       borderColor: '#f44336',
                       color: '#f44336',
                       borderRadius: 2,
+                      width: { xs: '100%', sm: 'auto' },
                       px: 4,
                       py: 1.5,
                       fontWeight: 600,
@@ -806,6 +809,7 @@ const AdminPrixLivraisonPage = () => {
                         : 'linear-gradient(135deg, #4caf50 0%, #2e7d32 100%)',
                       color: 'white',
                       fontWeight: 'bold',
+                      width: { xs: '100%', sm: 'auto' },
                       px: 4,
                       py: 1.5,
                       borderRadius: 2,
@@ -868,8 +872,8 @@ const AdminPrixLivraisonPage = () => {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap justifyContent="flex-end">
-                <FormControl size="small" sx={{ minWidth: 180 }}>
+              <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap justifyContent={{ xs: 'flex-start', md: 'flex-end' }}>
+                <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 180 } }}>
                   <InputLabel>Filtrer par région</InputLabel>
                   <Select
                     value={selectedRegion}
@@ -893,6 +897,7 @@ const AdminPrixLivraisonPage = () => {
                     borderRadius: 2,
                     px: 3,
                     py: 1,
+                    minHeight: 44,
                     fontWeight: 'bold',
                     '&:hover': {
                       background: 'linear-gradient(135deg, #3A6D8C 0%, #264A67 100%)',
@@ -1027,8 +1032,75 @@ const AdminPrixLivraisonPage = () => {
             )}
           </Box>
         ) : (
-          <TableContainer>
-            <Table>
+          <>
+            <Box sx={{ display: { xs: 'grid', sm: 'none' }, gap: 1.25, p: 1.25 }}>
+              {filteredVilles.map(([v, p], index) => {
+                const region = Object.entries(REGIONS_BENIN).find(([reg, villes]) =>
+                  villes.includes(v)
+                )?.[0] || "Non spécifiée";
+                const pourcentageVsMoyen = stats.prixMoyen > 0
+                  ? Math.round(((p - stats.prixMoyen) / stats.prixMoyen) * 100)
+                  : 0;
+                return (
+                  <Paper
+                    key={v}
+                    elevation={0}
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 2,
+                      border: `1px solid ${alpha('#264A67', 0.12)}`,
+                      animation: `${fadeInUp} 0.55s ease-out ${index * 0.04}s both`
+                    }}
+                  >
+                    <Stack spacing={1}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                        <Typography sx={{ fontWeight: 700, color: '#264A67' }}>{v}</Typography>
+                        <Chip label={region} size="small" sx={{ bgcolor: alpha('#9c27b0', 0.1), color: '#9c27b0', fontWeight: 600 }} />
+                      </Box>
+                      <Typography sx={{ fontWeight: 800, color: '#4caf50' }}>
+                        {p.toLocaleString()} FCFA
+                      </Typography>
+                      <Chip
+                        label={`${pourcentageVsMoyen > 0 ? '+' : ''}${pourcentageVsMoyen}% vs moyenne`}
+                        size="small"
+                        icon={pourcentageVsMoyen > 0 ? <TrendingUpIcon sx={{ fontSize: 14 }} /> : <TrendingDownIcon sx={{ fontSize: 14 }} />}
+                        sx={{
+                          width: 'fit-content',
+                          bgcolor: pourcentageVsMoyen > 0 ? alpha('#f44336', 0.1) : alpha('#4caf50', 0.1),
+                          color: pourcentageVsMoyen > 0 ? '#f44336' : '#4caf50',
+                          fontWeight: 'bold'
+                        }}
+                      />
+                      <Stack direction="row" spacing={1}>
+                        <Button
+                          fullWidth
+                          variant="outlined"
+                          startIcon={<EditIcon />}
+                          onClick={() => handleEdit(v)}
+                          sx={{ minHeight: 40, borderColor: '#ff9800', color: '#ff9800' }}
+                        >
+                          Modifier
+                        </Button>
+                        <Button
+                          fullWidth
+                          variant="outlined"
+                          color="error"
+                          startIcon={<DeleteIcon />}
+                          onClick={() => handleDeleteClick(v)}
+                          disabled={deleting === v}
+                          sx={{ minHeight: 40 }}
+                        >
+                          Supprimer
+                        </Button>
+                      </Stack>
+                    </Stack>
+                  </Paper>
+                );
+              })}
+            </Box>
+
+            <TableContainer sx={{ display: { xs: 'none', sm: 'block' }, overflowX: 'auto' }}>
+            <Table sx={{ minWidth: 760 }}>
               <TableHead sx={{
                 bgcolor: alpha('#264A67', 0.05),
                 '& th': {
@@ -1179,6 +1251,7 @@ const AdminPrixLivraisonPage = () => {
               </TableBody>
             </Table>
           </TableContainer>
+          </>
         )}
       </GlassCard>
 
@@ -1227,7 +1300,7 @@ const AdminPrixLivraisonPage = () => {
           <ErrorIcon />
           Confirmer la suppression
         </DialogTitle>
-        <DialogContent sx={{ p: 4 }}>
+        <DialogContent sx={{ p: { xs: 2, sm: 4 } }}>
           <Typography variant="body1" sx={{ mb: 2 }}>
             Êtes-vous sûr de vouloir supprimer le prix de livraison pour :
           </Typography>
@@ -1249,13 +1322,14 @@ const AdminPrixLivraisonPage = () => {
             Cette action est irréversible. Les commandes futures vers cette ville devront être reconfigurées.
           </Alert>
         </DialogContent>
-        <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(0,0,0,0.1)' }}>
+        <DialogActions sx={{ p: { xs: 2, sm: 3 }, borderTop: '1px solid rgba(0,0,0,0.1)', flexDirection: { xs: 'column', sm: 'row' } }}>
           <Button
             onClick={handleCancelDelete}
             sx={{
               color: 'text.secondary',
               fontWeight: 600,
               borderRadius: 2,
+              width: { xs: '100%', sm: 'auto' },
               px: 4,
               py: 1
             }}
@@ -1270,6 +1344,7 @@ const AdminPrixLivraisonPage = () => {
               background: 'linear-gradient(135deg, #f44336 0%, #d32f2f 100%)',
               color: 'white',
               fontWeight: 'bold',
+              width: { xs: '100%', sm: 'auto' },
               px: 4,
               py: 1,
               borderRadius: 2,

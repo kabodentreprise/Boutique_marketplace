@@ -19,7 +19,8 @@ import {
   Avatar,
   ListItemButton,
   Tooltip,
-  useScrollTrigger
+  useScrollTrigger,
+  useMediaQuery
 } from "@mui/material";
 
 // Icons
@@ -48,6 +49,7 @@ const navLinks = [
 ];
 
 const AdminLayout = () => {
+  const isMobile = useMediaQuery("(max-width:768px)");
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout, isAdmin, isSuperAdmin, isAuthenticated } = useContext(UserContext);
@@ -117,6 +119,8 @@ const AdminLayout = () => {
     </Box>
   );
 
+  const effectiveDrawerWidth = isMobile ? "88vw" : `${drawerWidth}px`;
+
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#F8FAFC' }}>
       <CssBaseline />
@@ -134,7 +138,7 @@ const AdminLayout = () => {
           borderBottom: trigger ? '1px solid rgba(0,0,0,0.05)' : 'none'
         }}
       >
-        <Toolbar sx={{ justifyContent: 'space-between', px: { xs: 2, md: 4 } }}>
+        <Toolbar sx={{ justifyContent: 'space-between', px: { xs: 1.25, sm: 2, md: 4 }, minHeight: { xs: 62, sm: 70 } }}>
           <IconButton color="inherit" edge="start" onClick={handleDrawerToggle} sx={{ mr: 2, display: { sm: 'none' }, color: '#264A67' }}>
             <MenuIcon />
           </IconButton>
@@ -146,9 +150,9 @@ const AdminLayout = () => {
           <Box sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: 2,
+            gap: { xs: 1, sm: 2 },
             bgcolor: '#fff',
-            p: '6px 16px',
+            p: { xs: '4px 10px', sm: '6px 16px' },
             borderRadius: '50px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.03)'
           }}>
@@ -163,7 +167,7 @@ const AdminLayout = () => {
                 </Typography>
                 <Typography variant="caption" sx={{ color: '#ff6600', fontWeight: 700 }}>Administrateur</Typography>
               </Box>
-              <Avatar sx={{ width: 38, height: 38, bgcolor: '#264A67', boxShadow: '0 4px 8px rgba(38, 74, 103, 0.2)' }}>
+              <Avatar sx={{ width: { xs: 34, sm: 38 }, height: { xs: 34, sm: 38 }, bgcolor: '#264A67', boxShadow: '0 4px 8px rgba(38, 74, 103, 0.2)' }}>
                 {user?.prenoms ? user.prenoms[0].toUpperCase() : 'A'}
               </Avatar>
             </Box>
@@ -180,7 +184,7 @@ const AdminLayout = () => {
           ModalProps={{ keepMounted: true }}
           sx={{
             display: { xs: 'block', sm: 'none' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth, border: 'none' },
+            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: effectiveDrawerWidth, border: 'none' },
           }}
         >
           {drawerContent}
@@ -198,7 +202,35 @@ const AdminLayout = () => {
       </Box>
 
       {/* --- MAIN CONTENT --- */}
-      <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, width: { sm: `calc(100% - ${drawerWidth}px)` }, mt: 8 }}>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: { xs: 1.25, sm: 2, md: 4 },
+          width: { sm: `calc(100% - ${drawerWidth}px)` },
+          mt: { xs: 7.5, sm: 8 },
+          overflowX: "hidden",
+          '& .MuiButton-root': {
+            minHeight: { xs: 44, sm: 36 }
+          },
+          '& .MuiIconButton-root': {
+            minWidth: { xs: 40, sm: 36 },
+            minHeight: { xs: 40, sm: 36 }
+          },
+          '& .MuiTableContainer-root': {
+            width: '100%',
+            overflowX: 'auto',
+            WebkitOverflowScrolling: 'touch'
+          },
+          '& .MuiTable-root': {
+            minWidth: { xs: 620, md: 'auto' }
+          },
+          '& .MuiDialog-paper': {
+            m: { xs: 1, sm: 2 },
+            width: { xs: 'calc(100% - 16px)', sm: 'auto' }
+          }
+        }}
+      >
         <Container maxWidth="xl" disableGutters>
           <AnimatePresence mode="wait">
             <motion.div
@@ -212,7 +244,7 @@ const AdminLayout = () => {
             </motion.div>
           </AnimatePresence>
 
-          <Box sx={{ mt: 8, pt: 3, borderTop: '1px solid rgba(0,0,0,0.05)', textAlign: 'center' }}>
+          <Box sx={{ mt: { xs: 4, sm: 8 }, pt: { xs: 2, sm: 3 }, borderTop: '1px solid rgba(0,0,0,0.05)', textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500, opacity: 0.6 }}>
               © {new Date().getFullYear()} K-STORE MANAGEMENT PLATFORM • Version Premium v1.2.4
             </Typography>

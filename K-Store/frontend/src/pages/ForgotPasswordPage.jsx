@@ -95,7 +95,7 @@ const ForgotPassword = () => {
         alignItems: 'center',
         justifyContent: 'center',
         background: `linear-gradient(135deg, ${KHC_LIGHT_BLUE} 0%, #FFFFFF 100%)`,
-        p: 2
+        p: { xs: 1.5, md: 2 }
       }}
     >
       <Container maxWidth="xs">
@@ -103,7 +103,7 @@ const ForgotPassword = () => {
           component={Paper}
           elevation={6}
           sx={{
-            p: 4,
+            p: { xs: 2.5, sm: 4 },
             borderRadius: 4,
             bgcolor: "#fff",
             textAlign: 'center'
@@ -168,6 +168,7 @@ const ForgotPassword = () => {
               sx={{
                 mt: 3,
                 py: 1.2,
+                minHeight: 44,
                 borderRadius: 2,
                 fontWeight: "bold",
                 bgcolor: KHC_BLUE,
@@ -186,7 +187,7 @@ const ForgotPassword = () => {
         open={snackbar.open}
         autoHideDuration={5000}
         onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
         <Alert
           onClose={handleCloseSnackbar}

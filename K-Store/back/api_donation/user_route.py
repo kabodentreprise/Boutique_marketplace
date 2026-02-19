@@ -29,8 +29,9 @@ def create_donation_route(
     """
     Crée un don pour l'utilisateur connecté.
     """
-    print("DONNÉES REÇUES DU FRONTEND POUR LE DON :", don.dict())
     don.id_utilisateur = current_user.id
+    payload = don.model_dump() if hasattr(don, "model_dump") else don.dict()
+    print("DONNÉES REÇUES DU FRONTEND POUR LE DON :", payload)
     db_don = create_donation(db, don)
     return db_don
 

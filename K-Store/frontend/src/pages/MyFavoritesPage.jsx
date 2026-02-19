@@ -16,7 +16,8 @@ import {
   CardMedia,
   Button,
   Snackbar,
-  Container
+  Container,
+  useMediaQuery
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -39,6 +40,8 @@ const MyFavoritesPage = () => {
   const [error, setError] = useState("");
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
   const [removingIds, setRemovingIds] = useState(new Set());
+  const isMobile = useMediaQuery('(max-width:768px)');
+  const isSmallMobile = useMediaQuery('(max-width:520px)');
 
   const navigate = useNavigate();
 
@@ -247,21 +250,22 @@ const MyFavoritesPage = () => {
   }
 
   return (
-    <Container maxWidth="xl" sx={{ mt: 4, mb: 8, p: 3 }}>
+    <Container maxWidth="xl" sx={{ mt: { xs: 1.5, md: 4 }, mb: { xs: 4, md: 8 }, px: { xs: 1.25, md: 3 } }}>
       {/* En-tête */}
-      <Box sx={{ mb: 6, textAlign: 'center' }}>
+      <Box sx={{ mb: { xs: 2.5, md: 6 }, textAlign: 'center' }}>
         <FavoriteIcon
           sx={{
-            fontSize: 48,
+            fontSize: { xs: 36, md: 48 },
             color: '#ff4444',
-            mb: 2
+            mb: { xs: 1.2, md: 2 }
           }}
         />
         <Typography
           variant="h4"
           sx={{
-            mb: 2,
+            mb: { xs: 1, md: 2 },
             fontWeight: "bold",
+            fontSize: { xs: '1.45rem', md: '2rem' },
             background: 'linear-gradient(45deg, #264A67, #ff4444)',
             backgroundClip: 'text',
             WebkitBackgroundClip: 'text',
@@ -271,11 +275,12 @@ const MyFavoritesPage = () => {
           Mes Produits Favoris
         </Typography>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, mb: 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1, mb: { xs: 1, md: 2 }, flexDirection: { xs: 'column', sm: 'row' } }}>
           <Typography
             variant="h6"
             sx={{
               color: 'text.secondary',
+              fontSize: { xs: '0.95rem', md: '1.1rem' }
             }}
           >
             {favoritesDetails.length} produit(s) dans vos favoris
@@ -286,6 +291,7 @@ const MyFavoritesPage = () => {
             size="small"
             onClick={handleRefresh}
             startIcon={<FavoriteIcon />}
+            sx={{ minHeight: 40 }}
           >
             Actualiser
           </Button>
@@ -311,7 +317,7 @@ const MyFavoritesPage = () => {
       {favoritesDetails.length === 0 ? (
         <Paper
           sx={{
-            p: 6,
+            p: { xs: 3, md: 6 },
             textAlign: 'center',
             backgroundColor: 'background.default',
             maxWidth: 600,
@@ -320,23 +326,24 @@ const MyFavoritesPage = () => {
         >
           <FavoriteIcon
             sx={{
-              fontSize: 64,
+              fontSize: { xs: 48, md: 64 },
               color: 'text.disabled',
               mb: 2
             }}
           />
-          <Typography variant="h5" sx={{ mb: 2, color: 'text.secondary' }}>
+          <Typography variant="h5" sx={{ mb: 2, color: 'text.secondary', fontSize: { xs: '1.2rem', md: '1.5rem' } }}>
             Aucun produit favori
           </Typography>
-          <Typography variant="body1" sx={{ mb: 3, color: 'text.secondary' }}>
+          <Typography variant="body1" sx={{ mb: 3, color: 'text.secondary', fontSize: { xs: '0.92rem', md: '1rem' } }}>
             Explorez notre catalogue et ajoutez vos produits préférés ici !
           </Typography>
-          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
+          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexDirection: { xs: 'column', sm: 'row' } }}>
             <Button
               variant="contained"
               onClick={handleExploreProducts}
               sx={{
                 backgroundColor: '#264A67',
+                minHeight: 44,
                 '&:hover': { backgroundColor: '#1a3550' }
               }}
             >
@@ -345,26 +352,55 @@ const MyFavoritesPage = () => {
             <Button
               variant="outlined"
               onClick={handleRefresh}
+              sx={{ minHeight: 44 }}
             >
               Actualiser
             </Button>
           </Box>
         </Paper>
       ) : (
-        <Grid container spacing={3}>
+        <Grid container spacing={{ xs: 1.25, sm: 2, md: 3 }}>
           {favoritesDetails.map((product) => (
-            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={product.id}>
+            <Grid size={{ xs: isSmallMobile ? 12 : 6, sm: 6, md: 4, lg: 3 }} key={product.id}>
               <Card
+                className="favorite-card"
                 sx={{
                   height: '100%',
                   display: 'flex',
-                  flexDirection: 'column',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: 6
+                  flexDirection: isSmallMobile ? 'row' : 'column',
+                  transition: 'transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
+                  borderRadius: { xs: 2, md: 2.5 },
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  overflow: 'hidden',
+                  boxShadow: '0 2px 8px rgba(24, 55, 88, 0.08)',
+                  '&::after': {
+                    content: '""',
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: { xs: 2, md: 2.5 },
+                    pointerEvents: 'none',
+                    opacity: 0,
+                    transition: 'opacity 0.25s ease',
+                    boxShadow: 'inset 0 0 0 1px rgba(38, 74, 103, 0.14)'
                   },
-                  position: 'relative'
+                  position: 'relative',
+                  '@media (hover: hover) and (pointer: fine)': {
+                    '&:hover': {
+                      transform: 'translateY(-5px)',
+                      boxShadow: '0 14px 30px rgba(24, 55, 88, 0.22)',
+                      borderColor: 'rgba(38, 74, 103, 0.35)'
+                    },
+                    '&:hover::after': {
+                      opacity: 1
+                    },
+                    '&:hover .favorite-card-media': {
+                      transform: 'scale(1.045)'
+                    },
+                    '&:hover .favorite-card-title': {
+                      color: '#264A67'
+                    }
+                  }
                 }}
               >
                 {/* Bouton de suppression */}
@@ -374,8 +410,10 @@ const MyFavoritesPage = () => {
                   disabled={removingIds.has(product.id)}
                   sx={{
                     position: "absolute",
-                    top: 8,
-                    right: 8,
+                    top: { xs: 6, md: 8 },
+                    right: { xs: 6, md: 8 },
+                    width: { xs: 34, md: 40 },
+                    height: { xs: 34, md: 40 },
                     backgroundColor: 'rgba(255,255,255,0.9)',
                     '&:hover': {
                       backgroundColor: 'rgba(255,255,255,1)'
@@ -392,13 +430,17 @@ const MyFavoritesPage = () => {
 
                 {/* Image du produit */}
                 <CardMedia
+                  className="favorite-card-media"
                   component="img"
-                  height="200"
+                  height={isSmallMobile ? 182 : (isMobile ? 116 : 180)}
                   image={product.image_url}
                   alt={product.name}
                   sx={{
                     objectFit: "cover",
-                    cursor: 'pointer'
+                    width: isSmallMobile ? 132 : '100%',
+                    minWidth: isSmallMobile ? 132 : 'auto',
+                    cursor: 'pointer',
+                    transition: 'transform 0.28s ease'
                   }}
                   onClick={() => handleViewProduct(product.id)}
                   onError={(e) => {
@@ -406,17 +448,22 @@ const MyFavoritesPage = () => {
                   }}
                 />
 
-                <CardContent sx={{ flexGrow: 1, p: 2 }}>
+                <CardContent sx={{ flexGrow: 1, p: { xs: 1.2, md: 2 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   {/* Nom du produit */}
                   <Typography
+                    className="favorite-card-title"
                     variant="h6"
                     sx={{
-                      mb: 1,
+                      mb: { xs: 0.4, md: 1 },
                       fontWeight: 600,
                       cursor: 'pointer',
-                      '&:hover': { color: '#264A67' },
-                      height: '2.6em',
-                      overflow: 'hidden'
+                      fontSize: { xs: '1rem', md: '1.15rem' },
+                      transition: 'color 0.22s ease',
+                      minHeight: { xs: isSmallMobile ? '1.4em' : '2.5em', md: '2.6em' },
+                      overflow: 'hidden',
+                      display: '-webkit-box',
+                      WebkitLineClamp: isSmallMobile ? 1 : 2,
+                      WebkitBoxOrient: 'vertical'
                     }}
                     onClick={() => handleViewProduct(product.id)}
                   >
@@ -424,14 +471,16 @@ const MyFavoritesPage = () => {
                   </Typography>
 
                   {/* Description */}
-                  {product.description && (
+                  {product.description && !isSmallMobile && (
                     <Typography
                       variant="body2"
                       color="text.secondary"
                       sx={{
-                        mb: 2,
+                        mb: { xs: 0.8, md: 2 },
+                        fontSize: { xs: '0.78rem', md: '0.875rem' },
+                        minHeight: { xs: '1.2em', md: '2.4em' },
                         display: '-webkit-box',
-                        WebkitLineClamp: 2,
+                        WebkitLineClamp: isMobile ? 1 : 2,
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden'
                       }}
@@ -441,12 +490,13 @@ const MyFavoritesPage = () => {
                   )}
 
                   {/* Prix et stock */}
-                  <Box sx={{ mb: 2 }}>
+                  <Box sx={{ mb: isSmallMobile ? 1.1 : 2 }}>
                     <Typography
                       variant="h6"
                       sx={{
                         color: '#264A67',
-                        fontWeight: 'bold'
+                        fontWeight: 'bold',
+                        fontSize: { xs: '1.02rem', md: '1.2rem' }
                       }}
                     >
                       {Number(product.price || 0).toLocaleString('fr-FR')} FCFA
@@ -454,6 +504,7 @@ const MyFavoritesPage = () => {
                     <Typography
                       variant="body2"
                       color={product.quantity > 0 ? 'success.main' : 'error.main'}
+                      sx={{ fontSize: { xs: '0.82rem', md: '0.875rem' } }}
                     >
                       {product.quantity > 0
                         ? `${product.quantity} en stock`
@@ -463,22 +514,26 @@ const MyFavoritesPage = () => {
                   </Box>
 
                   {/* Actions */}
-                  <Box sx={{ display: 'flex', gap: 1, mt: 'auto' }}>
+                  <Box sx={{ display: 'flex', gap: 0.8, mt: 'auto', flexDirection: 'row' }}>
                     <Button
                       variant="outlined"
                       fullWidth
-                      startIcon={<VisibilityIcon />}
+                      startIcon={!isMobile ? <VisibilityIcon /> : undefined}
                       onClick={() => handleViewProduct(product.id)}
+                      sx={{ minHeight: 40, fontSize: { xs: '0.78rem', md: '0.875rem' }, px: { xs: 1, md: 1.5 } }}
                     >
                       Voir
                     </Button>
                     <Button
                       variant="contained"
                       fullWidth
-                      startIcon={<ShoppingCartIcon />}
+                      startIcon={!isMobile ? <ShoppingCartIcon /> : undefined}
                       onClick={() => handleAddToCart(product.id)}
                       disabled={product.quantity === 0}
                       sx={{
+                        minHeight: 40,
+                        fontSize: { xs: '0.78rem', md: '0.875rem' },
+                        px: { xs: 1, md: 1.5 },
                         backgroundColor: '#264A67',
                         '&:hover': { backgroundColor: '#1a3550' },
                         '&:disabled': { backgroundColor: 'grey.300' }

@@ -111,13 +111,17 @@ class PasswordReset(BaseModel):
 class DonationCreate(BaseModel):
     montant: Decimal = Field(..., gt=0, description="Montant du don")
     id_utilisateur: Optional[str] = Field(None, description="ID de l'utilisateur")
-    nom: Optional[str] = Field(None, description="Nom du donateur")
-    message: Optional[str] = Field(None, description="Message du donateur")
+    nom: str = Field(..., min_length=2, max_length=100, description="Nom du donateur (obligatoire)")
+    message: str = Field(..., min_length=1, max_length=1000, description="Message du donateur (obligatoire)")
 
-class DonationRead(DonationCreate):
+class DonationRead(BaseModel):
     id: str
-    date_creation: Optional[datetime]
-    date_modif: Optional[datetime]
+    montant: Decimal
+    id_utilisateur: str
+    nom: str
+    message: str
+    date_creation: Optional[datetime] = None
+    date_modif: Optional[datetime] = None
     model_config = ConfigDict(from_attributes=True)
 
 # ----------------------------------------

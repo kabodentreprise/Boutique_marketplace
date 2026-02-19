@@ -11,9 +11,9 @@ import {
     Alert,
     Chip,
     Stack,
-    Grid,
     MenuItem
 } from '@mui/material';
+import Grid from '@mui/material/GridLegacy';
 import PersonIcon from '@mui/icons-material/Person';
 import EmailIcon from '@mui/icons-material/Email';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -174,20 +174,21 @@ const ProfilePage = () => {
     return (
         <Box sx={{
             minHeight: '80vh',
-            py: 4,
+            py: { xs: 2, md: 4 },
+            px: { xs: 1.5, md: 0 },
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             background: '#f5f7fa'
         }}>
             <Card sx={{ maxWidth: 850, width: '100%', boxShadow: 3, borderRadius: 3 }}>
-                <CardContent sx={{ p: 4 }}>
+                <CardContent sx={{ p: { xs: 2, md: 4 } }}>
                     <Typography variant="h5" sx={{ mb: 3, fontWeight: 'bold', textAlign: 'center', color: '#264A67' }}>
                         <PersonIcon sx={{ mr: 1, fontSize: 30, verticalAlign: 'middle' }} />
                         Mon Profil
                     </Typography>
 
-                    <Stack direction="row" justifyContent="center" sx={{ mb: 4, flexWrap: 'wrap' }}>
+                    <Stack direction="row" justifyContent="center" sx={{ mb: { xs: 3, md: 4 }, flexWrap: 'wrap', rowGap: 1 }}>
                         {statusChips}
                     </Stack>
 
@@ -377,7 +378,7 @@ const ProfilePage = () => {
                             color="primary"
                             fullWidth
                             size="large"
-                            sx={{ mt: 4, py: 1.5, fontWeight: 'bold', backgroundColor: '#264A67', '&:hover': { backgroundColor: '#1a334a' } }}
+                            sx={{ mt: 4, py: 1.5, minHeight: 44, fontWeight: 'bold', backgroundColor: '#264A67', '&:hover': { backgroundColor: '#1a334a' } }}
                         >
                             Enregistrer les modifications
                         </Button>

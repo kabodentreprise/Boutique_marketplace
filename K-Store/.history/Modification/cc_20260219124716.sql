@@ -1,0 +1,21 @@
+CREATE TABLE public.entreprise (
+	id varchar(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex'),
+	nom varchar(100) NOT NULL,
+	description text,
+	telephone varchar(20),
+	statut_juridique varchar(50),
+	adresse varchar(255),
+	numero_ifu varchar(13),
+	numero_rccm varchar(50),
+	date_creation_entreprise date,
+	nom_responsable_entreprise varchar(50),
+	prenoms_responsable_entreprise varchar(255),
+	telephone_responsable_entreprise varchar(20),
+	logo varchar(255),
+	id_utilisateur varchar(12) UNIQUE REFERENCES public.utilisateur (id) MATCH FULL ON DELETE SET NULL ON UPDATE CASCADE,
+	updated_at timestamp,
+	site_web varchar(255),
+	id_localite varchar(12) REFERENCES public.localite (id) MATCH FULL ON DELETE SET NULL ON UPDATE CASCADE,
+	CONSTRAINT entreprise_pk PRIMARY KEY (id),
+	CONSTRAINT entreprise_constr_numero_ifu UNIQUE (numero_ifu)
+);
