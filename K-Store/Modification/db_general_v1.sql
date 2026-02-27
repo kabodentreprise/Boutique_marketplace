@@ -39,6 +39,7 @@ CREATE TABLE public.utilisateur (
     is_utilisateur_verifie boolean NOT NULL DEFAULT TRUE,
     is_livreur BOOLEAN DEFAULT FALSE,
     is_user BOOLEAN DEFAULT TRUE,
+    is_entreprise BOOLEAN DEFAULT FALSE,
     is_admin BOOLEAN DEFAULT FALSE,
     is_super_admin BOOLEAN DEFAULT FALSE,
     badge VARCHAR(50) DEFAULT 'Aucun' CHECK (badge IN ('Aucun', 'Bronze', 'Argent', 'Or', 'Platine', 'Diamant')),
@@ -156,7 +157,26 @@ CREATE TABLE public.charte (
 -- ===========================
 -- TABLES DU SCHÉMA boutique
 -- ===========================
-
+CREATE TABLE boutique.entreprise (
+	id varchar(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex'),
+	nom varchar(100) NOT NULL,
+	description text,
+	telephone varchar(20),
+	statut_juridique varchar(50),
+	adresse varchar(255),
+	numero_ifu varchar(13),
+	numero_rccm varchar(50),
+	date_creation_entreprise date,
+	nom_responsable_entreprise varchar(50),
+	prenoms_responsable_entreprise varchar(255),
+	telephone_responsable_entreprise varchar(20),
+	logo varchar(255),
+	id_utilisateur VARCHAR(12) REFERENCES public.utilisateur(id) ON DELETE SET NULL,
+	updated_at timestamp,
+	site_web varchar(255),
+	CONSTRAINT entreprise_pk PRIMARY KEY (id),
+	CONSTRAINT entreprise_constr_numero_ifu UNIQUE (numero_ifu)
+);
 
 -- Créer la table des catégories
 CREATE TABLE boutique.categories (
@@ -175,7 +195,7 @@ CREATE TABLE boutique.products (
     description TEXT,
     price NUMERIC(10, 2) NOT NULL,
     quantity INTEGER NOT NULL,
-    id_utilisateur VARCHAR(12) REFERENCES public.utilisateur(id) ON DELETE RESTRICT,
+    id_entreprise VARCHAR(12) REFERENCES boutique.entreprise(id) ON DELETE RESTRICT,
     id_categorie VARCHAR(12) REFERENCES boutique.categories(id) ON DELETE SET NULL,
     image_url VARCHAR(255),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -204,42 +224,109 @@ CREATE TABLE boutique.orders (
     updated_by VARCHAR(255),
     delivery_address VARCHAR(255)
 );
+
+-- Créer la table des entreprises associées à une commande
+CREATE TABLE boutique.orders_entreprise (
+    id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
+    order_id VARCHAR(12) NOT NULL REFERENCES boutique.orders(id) ON DELETE CASCADE,
+    id_entreprise VARCHAR(12) NOT NULL REFERENCES boutique.entreprise(id) ON DELETE RESTRICT,
+    subtotal_products NUMERIC(10,2) NOT NULL CHECK (subtotal_products >= 0),
+    status character varying(50) NOT NULL,
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (order_id, id_entreprise)
+
+);
+
+
 -- Table historique des commandes
-CREATE TABLE boutique.order_history (
+oCREATE TABLE boutique.order_history (
     id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
     order_id VARCHAR(12) NOT NULL REFERENCES boutique.orders(id) ON DELETE CASCADE,
     ancien_statut TEXT NOT NULL,
     nouveau_statut TEXT NOT NULL,
     modifie_par VARCHAR(255) NOT NULL,
     role VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE boutique.order_items (
+    id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
+    order_id VARCHAR(12) NOT NULL REFERENCES boutique.orders(id) ON DELETE CASCADE,
+    id_entreprise VARCHAR(12) NOT NULL REFERENCES boutique.entreprise(id) ON DELETE RESTRICT,
+    id_product VARCHAR(12) REFERENCES boutique.products(id) ON DELETE SET NULL,
+    product_name_snapshot VARCHAR(255) NOT NULL,
+    unit_price_snapshot NUMERIC(10,2) NOT NULL CHECK (unit_price_snapshot >= 0),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    line_total NUMERIC(10,2) NOT NULL CHECK (line_total >= 0),
+    CONSTRAINT order_items_line_total_consistency CHECK (line_total = ROUND(unit_price_snapshot * quantity, 2)),
+    FOREIGN KEY (order_id, id_entreprise) REFERENCES boutique.order_entreprises(order_id, id_entreprise),
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Wallet entreprise (1 ligne par entreprise)
+CREATE TABLE boutique.entreprise_wallets (
+    id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
+    id_entreprise VARCHAR(12) PRIMARY KEY REFERENCES boutique.entreprise(id) ON DELETE RESTRICT,
+    pending_balance NUMERIC(12,2) NOT NULL DEFAULT 0,   
+    available_balance NUMERIC(12,2) NOT NULL DEFAULT 0, 
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Demandes de retrait
+CREATE TABLE boutique.entreprise_withdrawals (
+    id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
+    id_entreprise VARCHAR(12) NOT NULL REFERENCES boutique.entreprise(id) ON DELETE RESTRICT,
+    requested_gross_amount NUMERIC(12,2) NOT NULL CHECK (requested_gross_amount > 0),
+    fee_rate_snapshot NUMERIC(5,2) NOT NULL DEFAULT 15.00,
+    fee_amount NUMERIC(12,2) NOT NULL,
+    net_paid_amount NUMERIC(12,2) NOT NULL,
+    status VARCHAR(30) NOT NULL, 
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Journal comptable immuable
+CREATE TABLE boutique.entreprise_wallet_ledger (
+    id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
+    id_entreprise VARCHAR(12) NOT NULL REFERENCES boutique.entreprise(id) ON DELETE RESTRICT,
+    id_order_entreprise VARCHAR(12) REFERENCES boutique.order_entreprises(id) ON DELETE SET NULL,
+    id_withdrawal VARCHAR(12) REFERENCES boutique.entreprise_withdrawals(id) ON DELETE SET NULL,
+    movement_type VARCHAR(40) NOT NULL, 
+    amount NUMERIC(12,2) NOT NULL CHECK (amount >= 0),
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 
--- Créer la table des avis
+-- Créer la table des avis des clients sur les produits des entreprises 
 CREATE TABLE boutique.reviews (
     id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
     rating INTEGER,
     comment TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    id_utilisateur VARCHAR(12) REFERENCES public.utilisateur(id) ON DELETE CASCADE,
-    id_product VARCHAR(12) REFERENCES boutique.products(id) ON DELETE CASCADE
+    id_entreprise VARCHAR(12) REFERENCES boutique.entreprise(id) ON DELETE SET NULL,
+    id_utilisateur VARCHAR(12) REFERENCES public.utilisateur(id) ON DELETE SET NULL,
+    id_product VARCHAR(12) REFERENCES boutique.products(id) ON DELETE SET NULL
 );
 
 -- Créer la table des favoris
 CREATE TABLE boutique.favorites (
     id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
-    id_utilisateur VARCHAR(12) REFERENCES public.utilisateur(id) ON DELETE CASCADE,
-    id_product VARCHAR(12) REFERENCES boutique.products(id) ON DELETE CASCADE,
+    id_utilisateur VARCHAR(12) REFERENCES public.utilisateur(id) ON DELETE SET NULL,
+    id_entreprise VARCHAR(12) REFERENCES boutique.entreprise(id) ON DELETE SET NULL,
+    id_product VARCHAR(12) REFERENCES boutique.products(id) ON DELETE SET NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (id_utilisateur, id_product)
 );
 -- Créer la table du panier
 CREATE TABLE boutique.cart_items (
     id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
-    order_id VARCHAR(12) NOT NULL REFERENCES boutique.orders(id) ON DELETE CASCADE,
-    id_utilisateur VARCHAR(12) NOT NULL REFERENCES public.utilisateur(id) ON DELETE CASCADE,
-    id_product VARCHAR(12) NOT NULL REFERENCES boutique.products(id) ON DELETE CASCADE,
+    id_entreprise VARCHAR(12) NOT NULL REFERENCES boutique.entreprise(id) ON DELETE SET NULL,
+    id_utilisateur VARCHAR(12) NOT NULL REFERENCES public.utilisateur(id) ON DELETE SET NULL,
+    id_product VARCHAR(12) NOT NULL REFERENCES boutique.products(id) ON DELETE SET NULL,
     quantity INTEGER NOT NULL
 );
 -- Table donation
@@ -254,7 +341,7 @@ CREATE TABLE boutique.donation (
 -- Table payments
 CREATE TABLE boutique.payments (
     id VARCHAR(12) NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex') PRIMARY KEY,
-    order_id VARCHAR(12) NOT NULL REFERENCES boutique.orders(id) ON DELETE CASCADE,
+    order_id VARCHAR(12) NOT NULL REFERENCES boutique.orders(id) ON DELETE SET NULL,
     status character varying NOT NULL,
     transaction_id character varying(50) NOT NULL,
     amount numeric(10,2) NOT NULL,
@@ -280,7 +367,7 @@ CREATE TABLE boutique.facture (
 CREATE TABLE boutique.password_reset_tokens (
     id VARCHAR(12) DEFAULT encode(gen_random_bytes(6), 'hex') NOT NULL,
     token  VARCHAR(255) NOT NULL,
-    id_utilisateur VARCHAR(12) NOT NULL REFERENCES public.utilisateur(id) ON DELETE CASCADE,
+    id_utilisateur VARCHAR(12) NOT NULL REFERENCES public.utilisateur(id) ON DELETE SET NULL,
     expires_at timestamp without time zone NOT NULL
 );
 
@@ -754,17 +841,13 @@ CREATE TABLE notification.notification (
     date_lecture TIMESTAMP
 );
 
-
-
-
-
-
 -- INDEXES conservés tels quels
-
-
 -- Index pour améliorer les recherches
 CREATE INDEX idx_order_history_order_id ON boutique.order_history(order_id);
 CREATE INDEX idx_order_history_timestamp ON boutique.order_history(timestamp);
+CREATE INDEX idx_order_items_order_id ON boutique.order_items(order_id);
+CREATE INDEX idx_order_items_entreprise_id ON boutique.order_items(id_entreprise);
+CREATE INDEX idx_order_items_product_id ON boutique.order_items(id_product);
 CREATE INDEX idx_utilisateur_email ON public.utilisateur(email);
 CREATE INDEX idx_utilisateur_username ON public.utilisateur(username);
 CREATE INDEX idx_publication_utilisateur ON public.publication(id_utilisateur);
@@ -774,8 +857,6 @@ CREATE INDEX idx_reaction_publication ON public.reaction(id_publication);
 CREATE INDEX idx_reaction_utilisateur ON public.reaction(id_utilisateur);
 CREATE INDEX idx_evenement_utilisateur ON public.evenement(id_utilisateur);
 CREATE INDEX idx_participation_evenement ON public.participation_evenement(id_evenement);
-CREATE INDEX idx_product_utilisateur ON boutique.products(id_utilisateur);
-
 CREATE INDEX idx_donation_utilisateur ON boutique.donation(id_utilisateur);
 CREATE INDEX idx_facture_utilisateur ON boutique.facture(id_utilisateur);
 

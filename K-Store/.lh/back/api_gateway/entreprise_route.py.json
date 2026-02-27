@@ -1,0 +1,30 @@
+{
+    "sourceFile": "back/api_gateway/entreprise_route.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 3,
+            "patches": [
+                {
+                    "date": 1772207418913,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772208797442,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,9 +1,9 @@\n from fastapi import APIRouter, Depends, HTTPException, status\n from sqlalchemy.orm import Session\n from database import get_db\n from schemas import UtilisateurOut\n-from back.api_cart.schemas_boutique import (EntrepriseRead, EntrepriseUpdate)\n+from back.api_cart.schemas_boutique import (\n from utils import (get_user_entreprise,update_entreprise)\n from security import (get_current_active_entreprise)\n \n router = APIRouter(\n"
+                },
+                {
+                    "date": 1772208804573,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n from fastapi import APIRouter, Depends, HTTPException, status\n from sqlalchemy.orm import Session\n from database import get_db\n-from schemas import UtilisateurOut\n+from schemas import UtilisateurOut, EntrepriseUpdate, EntrepriseRead\n from back.api_cart.schemas_boutique import (\n from utils import (get_user_entreprise,update_entreprise)\n from security import (get_current_active_entreprise)\n \n"
+                },
+                {
+                    "date": 1772208810017,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,9 +1,9 @@\n from fastapi import APIRouter, Depends, HTTPException, status\n from sqlalchemy.orm import Session\n from database import get_db\n from schemas import UtilisateurOut, EntrepriseUpdate, EntrepriseRead\n-from back.api_cart.schemas_boutique import (\n+\n from utils import (get_user_entreprise,update_entreprise)\n from security import (get_current_active_entreprise)\n \n router = APIRouter(\n"
+                }
+            ],
+            "date": 1772207418913,
+            "name": "Commit-0",
+            "content": "from fastapi import APIRouter, Depends, HTTPException, status\nfrom sqlalchemy.orm import Session\nfrom database import get_db\nfrom schemas import UtilisateurOut\nfrom back.api_cart.schemas_boutique import (EntrepriseRead, EntrepriseUpdate)\nfrom utils import (get_user_entreprise,update_entreprise)\nfrom security import (get_current_active_entreprise)\n\nrouter = APIRouter(\n    prefix=\"/entreprise\",\n    tags=[\"entreprise\"]\n)\n\n# ========== ENDPOINTS POUR GÉRANTS D'ENTREPRISE UNIQUEMENT ==========\n\n@router.get(\"/my-entreprise\", response_model=EntrepriseRead)\nasync def get_current_user_entreprise(\n    db: Session = Depends(get_db),\n    current_user: UtilisateurOut = Depends(get_current_active_entreprise)\n):\n    \"\"\"\n    Récupère les informations de l'entreprise de l'utilisateur.\n    L'utilisateur doit avoir le statut de gérant d'entreprise (is_entreprise=True).\n    \"\"\"\n    entreprise = get_user_entreprise(db, current_user.id)\n    \n    if not entreprise:\n        raise HTTPException(\n            status_code=status.HTTP_404_NOT_FOUND,\n            detail=\"Entreprise non trouvée\"\n        )\n    \n    return entreprise\n\n\n@router.put(\"/my-entreprise\", response_model=EntrepriseRead)\nasync def update_current_user_entreprise(\n    entreprise_update: EntrepriseUpdate,\n    db: Session = Depends(get_db),\n    current_user: UtilisateurOut = Depends(get_current_active_entreprise)\n):\n    \"\"\"\n    Met à jour les informations de l'entreprise de l'utilisateur.\n    L'utilisateur doit avoir le statut de gérant d'entreprise (is_entreprise=True).\n    \"\"\"\n    updated_entreprise = update_entreprise(\n        db,\n        current_user.id,\n        entreprise_update.model_dump(exclude_unset=True)\n    )\n    \n    if not updated_entreprise:\n        raise HTTPException(\n            status_code=status.HTTP_404_NOT_FOUND,\n            detail=\"Entreprise non trouvée\"\n        )\n    \n    return updated_entreprise\n"
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "sourceFile": "back/api_product_and_categorie/crud/__init__.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772192397255,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772192397255,
+            "name": "Commit-0",
+            "content": ""
+        }
+    ]
+}

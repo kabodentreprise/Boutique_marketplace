@@ -749,6 +749,18 @@ class FooterSettings(Base):
     achievements_content: Mapped[str] = mapped_column(Text)
     copyright: Mapped[str] = mapped_column(String(255))
 
+class TvaSettings(Base):
+    __tablename__ = 'tva_settings'
+    __table_args__ = (
+        PrimaryKeyConstraint('id', name='tva_settings_pkey'),
+        {'schema': 'boutique'}
+    )
+    id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
+    tva_rate: Mapped[float] = mapped_column(Numeric(5, 2), default=18.0)
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default=text('false'))
+    updated_at: Mapped[datetime.datetime] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
+    updated_by: Mapped[Optional[str]] = mapped_column(String(255))
+
 class Categories(Base):
     __tablename__ = 'categories'
     __table_args__ = (
@@ -761,7 +773,6 @@ class Categories(Base):
     name: Mapped[str] = mapped_column(String(100))
     id_utilisateur: Mapped[Optional[str]] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='SET NULL'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True), server_default=text('CURRENT_TIMESTAMP'))
-    #description: Mapped[Optional[str]] = mapped_column(Text)
 
     # Relations
     utilisateur: Mapped[Optional['Utilisateur']] = relationship('Utilisateur', back_populates='categories')
@@ -797,6 +808,8 @@ class Orders(Base):
     id_utilisateur: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='CASCADE'))
     assigned_livreur_id: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='SET NULL'))
     status: Mapped[str] = mapped_column(String(50))
+    tva_amount: Mapped[float] = mapped_column(Numeric(10,2), default=0.0)
+    shipping_cost: Mapped[float] = mapped_column(Numeric(10,2), default=0.0)
     total: Mapped[float] = mapped_column(Numeric(10,2))
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime)
     updated_at: Mapped[datetime.datetime] = mapped_column(DateTime)
@@ -1183,6 +1196,7 @@ class RestaurantPasswordResetToken(Base):
     id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
     token: Mapped[str] = mapped_column(String(255), unique=True)
     id_utilisateur: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='CASCADE'))
+    
     expires_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
 
     # Relations

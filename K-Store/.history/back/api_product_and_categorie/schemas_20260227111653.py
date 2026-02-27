@@ -1,0 +1,165 @@
+from pydantic import BaseModel, EmailStr, model_validator, Field, ConfigDict, field_validator
+from typing import List, Optional
+
+from datetime import datetime
+from decimal import Decimal
+from typing import List, Optional, Any
+from datetime import datetime
+import re
+
+PHONE_NUMBER_CLEANED_REGEX = r"^\+?\d{7,20}$"
+NAME_REGEX = r"^[a-zA-ZÀ-ÿ\s'-]+$"
+USERNAME_REGEX = r"^[a-zA-Z0-9_.-]+$"
+
+
+# ----------------------------------------
+# 🔐 UTILISATEURS
+# ----------------------------------------
+
+class UtilisateurBase(BaseModel):
+    email: EmailStr
+    username: str = Field(..., min_length=3, max_length=30, pattern=USERNAME_REGEX)
+    nom: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)
+    prenoms: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)
+    telephone: Optional[str] = None  # Correction ici
+    delivery_address: Optional[str] = Field(None, min_length=5, max_length=200)
+
+    @model_validator(mode='before')
+    @classmethod
+    def clean_telephone(cls, data: Any) -> Any:  # Correction ici
+        if isinstance(data, dict) and 'telephone' in data and data['telephone']:
+            phone = str(data['telephone'])
+            if phone.startswith('+'):
+                data['telephone'] = '+' + re.sub(r'\D', '', phone[1:])
+            else:
+                data['telephone'] = re.sub(r'\D', '', phone)
+        return data
+
+    @field_validator('telephone')  # Correction ici
+    @classmethod
+    def validate_telephone(cls, v: Optional[str]) -> Optional[str]:  # Correction ici
+        if v and not re.fullmatch(PHONE_NUMBER_CLEANED_REGEX, v):
+            raise ValueError("Numéro de téléphone invalide (7 à 20 chiffres, avec ou sans '+').")
+        return v
+
+class UtilisateurCreate(UtilisateurBase):
+    username: str = Field(..., min_length=3, max_length=30, pattern=USERNAME_REGEX)
+    password: str = Field(..., min_length=8)
+    is_active: Optional[bool] = True
+    is_user: Optional[bool] = True
+    is_admin: Optional[bool] = False
+    is_livreur: Optional[bool] = False
+    is_entreprise: Optional[bool] = False
+
+class UtilisateurUpdate(UtilisateurBase):
+    email: Optional[EmailStr] = None
+    username: Optional[str] = Field(None, min_length=3, max_length=30, pattern=USERNAME_REGEX)
+    prenoms: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)
+    nom: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)
+    telephone: Optional[str] = None  # Correction ici
+    delivery_address: Optional[str] = Field(None, min_length=5, max_length=200)
+    password: Optional[str] = Field(None, min_length=8)
+    is_active: Optional[bool] = None
+    is_user: Optional[str] = None
+    is_admin: Optional[bool] = None
+    is_super_admin: Optional[bool] = None
+    is_livreur: Optional[bool] = None
+
+class UtilisateurOut(UtilisateurBase):
+    id: str
+    is_active: bool
+    is_user: bool
+    is_admin: bool
+    is_super_admin: bool
+    is_livreur: bool
+    model_config = ConfigDict(from_attributes=True)
+
+# ----------------------------------------
+# 🔐 AUTHENTIFICATION
+# ----------------------------------------
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UtilisateurOut
+    model_config = ConfigDict(from_attributes=True)
+
+class TokenData(BaseModel):
+    user_id: Optional[str] = None
+
+# ----------------------------------------
+# 🔐 PASSWORD RESET
+# ----------------------------------------
+
+class PasswordResetTokenBase(BaseModel):
+    token: str = Field(..., min_length=32, max_length=64)
+    expires_at: datetime
+
+class PasswordResetTokenCreate(PasswordResetTokenBase):
+    user_id: str
+
+class PasswordResetToken(PasswordResetTokenBase):
+    id: str
+    user_id: str
+    model_config = ConfigDict(from_attributes=True)
+
+class PasswordReset(BaseModel):
+    new_password: str = Field(..., min_length=8, description="Le nouveau mot de passe pour l'utilisateur (au moins 8 caractères)")
+
+
+# ----------------------------------------
+# 📂 CATÉGORIES
+# ----------------------------------------
+
+class CategoryBase(BaseModel):
+    name: str = Field(..., min_length=1, max_length=50, pattern=NAME_REGEX)
+
+class CategoryCreate(CategoryBase):
+    pass
+
+class CategoryOut(CategoryBase):
+    id: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ----------------------------------------
+# 🧾 Produits
+# ----------------------------------------
+
+class ProductBase(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    price: Decimal = Field(..., gt=0, decimal_places=2)
+    description: Optional[str] = Field(None, max_length=500)
+    quantity: Optional[int] = Field(0, ge=0)
+    image_url: Optional[str] = None
+    id_categorie: str
+
+class ProductCreate(ProductBase):
+    pass
+
+class ProductUpdate(BaseModel):
+    name: Optional[str]
+    price: Optional[Decimal]
+    description: Optional[str]
+    image_url: Optional[str]
+    quantity: Optional[int] = Field(None, ge=0)
+    id_categorie: Optional[str]
+    model_config = ConfigDict(from_attributes=True)
+
+class ProductOut(ProductBase):
+    id: str
+    categories: Optional[CategoryOut] = None
+    model_config = ConfigDict(from_attributes=True)
+
+class MonthlyStat(BaseModel):
+    name: str  # Month name or date string
+    value: int # Count
+
+class ProductStats(BaseModel):
+    total_products: int
+    total_categories: int
+    evolution: List[MonthlyStat]
+    evolution_categories: List[MonthlyStat]
+
+class StockUpdate(BaseModel):
+    quantity: int = Field(..., ge=0, description="Nouvelle quantité en stock")

@@ -3,27 +3,12 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from database import get_db
 from models import Utilisateur
-from schemas import (
-    UtilisateurCreate, 
-    UtilisateurOut, 
-    Token, 
-    UtilisateurUpdate
-)
-from utils import (
-    authenticate_user, 
-    create_user, 
-    get_user_by_email, 
-    update_user_details
-)
-from security import (
-    create_access_token, 
-    get_current_active_user, 
-    logout_user, 
-    oauth2_scheme,
-    verify_password,
-    get_password_hash
-)
-from typing import List
+from schemas import (UtilisateurCreate, UtilisateurOut, Token, UtilisateurUpdate, EntrepriseCreate, EntrepriseRead)
+from utils import (authenticate_user, create_user, get_user_by_email, update_user_details,
+    create_entreprise)
+from security import (create_access_token, get_current_active_user, logout_user, oauth2_scheme,
+    verify_password, get_password_hash)
+from typing import List, Optional
 
 router = APIRouter(
     prefix="/users",
@@ -115,3 +100,33 @@ def register_user(user_in: UtilisateurCreate, db: Session = Depends(get_db)):
             detail="Erreur lors de la création de l'utilisateur"
         )
     return new_user
+
+# ========== ENDPOINT DE CRÉATION D'ENTREPRISE (ACCESSIBLE À TOUS LES USERS) ==========
+
+@router.post("/entreprise/create", response_model=EntrepriseRead)
+async def create_user_entreprise(
+    entreprise_data: EntrepriseCreate,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_user)
+):
+    """
+    Crée une nouvelle entreprise pour l'utilisateur actif.
+    L'utilisateur doit être authentifié et actif.
+    """
+    try:
+        new_entreprise = create_entreprise(
+            db,
+            current_user.id,
+            entreprise_data.model_dump()
+        )
+        return new_entreprise
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Erreur lors de la création de l'entreprise : {str(e)}"
+        )

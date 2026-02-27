@@ -1,9 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from admin_route import router as admin_router
+from admin_route import admin_router
 from user_route import router as user_router
-import os
+from entreprise_route import entreprise_router
+from reviews_route import reviews_router
+from favorites_route import favorites_router
+
 
 app = FastAPI(
     title="API Produits et Catégories",
@@ -26,14 +29,13 @@ app.mount("/static_images_products", StaticFiles(directory="static_images_produc
 # Inclure les routes
 app.include_router(user_router, prefix="/api", tags=["Utilisateurs"])
 app.include_router(admin_router, prefix="/api/admin", tags=["Administration"])
+app.include_router(entreprise_router, prefix="/api", tags=["Entreprise"])
+app.include_router(reviews_router, prefix="/api", tags=["Avis"])
+app.include_router(favorites_router, prefix="/api", tags=["Favoris"])
 
 @app.get("/")
 def root():
     return {"message": "API Produits et Catégories - Microservice actif"}
-
-@app.get("/health")
-def health_check():
-    return {"status": "healthy", "service": "produits-categories"}
 
 if __name__ == "__main__":
     import uvicorn

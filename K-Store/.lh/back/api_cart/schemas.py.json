@@ -1,0 +1,78 @@
+{
+    "sourceFile": "back/api_cart/schemas.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 15,
+            "patches": [
+                {
+                    "date": 1772122347183,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772122361459,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -101,10 +101,10 @@\n     user_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n \r\n-# ----------- Synchronisation Panier -----------\r\n \r\n+\r\n class CartItemSync(BaseModel):\r\n     id: str\r\n     quantity: int\r\n \r\n"
+                },
+                {
+                    "date": 1772122367092,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -101,10 +101,8 @@\n     user_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n \r\n-\r\n-\r\n class CartItemSync(BaseModel):\r\n     id: str\r\n     quantity: int\r\n \r\n"
+                },
+                {
+                    "date": 1772122388665,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -116,8 +116,9 @@\n     description: Optional[str] = Field(None, max_length=500)\r\n     quantite_stock: Optional[int] = Field(0, ge=0)\r\n     image_url: Optional[str] = None\r\n     category_id: str\r\n+    \r\n \r\n \r\n class TvaSettingsBase(BaseModel):\r\n     tva_rate: float = Field(..., ge=0, le=100, description=\"Taux de TVA en pourcentage\")\r\n"
+                },
+                {
+                    "date": 1772122402866,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -116,9 +116,9 @@\n     description: Optional[str] = Field(None, max_length=500)\r\n     quantite_stock: Optional[int] = Field(0, ge=0)\r\n     image_url: Optional[str] = None\r\n     category_id: str\r\n-    \r\n+    id_entreprise: str\r\n \r\n \r\n class TvaSettingsBase(BaseModel):\r\n     tva_rate: float = Field(..., ge=0, le=100, description=\"Taux de TVA en pourcentage\")\r\n"
+                },
+                {
+                    "date": 1772122434214,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -74,8 +74,9 @@\n # ----------- Cart (Panier) -----------\r\n \r\n class CartItemBase(BaseModel):\r\n     product_id: str\r\n+    \r\n     quantity: int\r\n \r\n class CartItemCreate(CartItemBase):\r\n     pass\r\n"
+                },
+                {
+                    "date": 1772122469753,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -74,17 +74,17 @@\n # ----------- Cart (Panier) -----------\r\n \r\n class CartItemBase(BaseModel):\r\n     product_id: str\r\n-    \r\n+    id_entreprise: str\r\n     quantity: int\r\n \r\n class CartItemCreate(CartItemBase):\r\n     pass\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n-    user_id: str\r\n+    : str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n"
+                },
+                {
+                    "date": 1772122476597,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -82,9 +82,9 @@\n     pass\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n-    : str\r\n+    id_u: str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n"
+                },
+                {
+                    "date": 1772122481954,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -82,9 +82,9 @@\n     pass\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n-    id_u: str\r\n+    id_utilisateur: str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n"
+                },
+                {
+                    "date": 1772122490084,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -98,9 +98,9 @@\n     pass\r\n \r\n class Favorite(FavoriteBase):\r\n     id: str\r\n-    user_id: str\r\n+    id_utilisateur: str\r\n     added_at: Optional[datetime] = None\r\n \r\n \r\n class CartItemSync(BaseModel):\r\n"
+                },
+                {
+                    "date": 1772122612573,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -74,9 +74,8 @@\n # ----------- Cart (Panier) -----------\r\n \r\n class CartItemBase(BaseModel):\r\n     product_id: str\r\n-    id_entreprise: str\r\n     quantity: int\r\n \r\n class CartItemCreate(CartItemBase):\r\n     pass\r\n"
+                },
+                {
+                    "date": 1772122619885,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -82,8 +82,9 @@\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n     id_utilisateur: str\r\n+    \r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n"
+                },
+                {
+                    "date": 1772122630409,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -77,14 +77,14 @@\n     product_id: str\r\n     quantity: int\r\n \r\n class CartItemCreate(CartItemBase):\r\n-    pass\r\n+    id_entreprise: str\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n     id_utilisateur: str\r\n-    \r\n+    id_entreprise: str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n"
+                },
+                {
+                    "date": 1772122674391,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -82,9 +82,8 @@\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n     id_utilisateur: str\r\n-    id_entreprise: str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n"
+                },
+                {
+                    "date": 1772122709308,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -77,13 +77,14 @@\n     product_id: str\r\n     quantity: int\r\n \r\n class CartItemCreate(CartItemBase):\r\n-    id_entreprise: str\r\n+    pass\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n     id_utilisateur: str\r\n+    \r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n"
+                },
+                {
+                    "date": 1772122715260,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -81,10 +81,9 @@\n     pass\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n-    id_utilisateur: str\r\n-    \r\n+    user_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n@@ -98,9 +97,9 @@\n     pass\r\n \r\n class Favorite(FavoriteBase):\r\n     id: str\r\n-    id_utilisateur: str\r\n+    user_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n \r\n class CartItemSync(BaseModel):\r\n@@ -117,9 +116,9 @@\n     description: Optional[str] = Field(None, max_length=500)\r\n     quantite_stock: Optional[int] = Field(0, ge=0)\r\n     image_url: Optional[str] = None\r\n     category_id: str\r\n-    id_entreprise: str\r\n+    i\r\n \r\n \r\n class TvaSettingsBase(BaseModel):\r\n     tva_rate: float = Field(..., ge=0, le=100, description=\"Taux de TVA en pourcentage\")\r\n"
+                }
+            ],
+            "date": 1772122347183,
+            "name": "Commit-0",
+            "content": "\r\nfrom datetime import datetime\r\nfrom decimal import Decimal\r\nfrom pydantic import BaseModel, EmailStr, model_validator, Field, ConfigDict, field_validator\r\nfrom typing import List, Optional, Any\r\nfrom datetime import datetime\r\nimport re\r\n\r\nPHONE_NUMBER_CLEANED_REGEX = r\"^\\+?\\d{7,20}$\"\r\nNAME_REGEX = r\"^[a-zA-ZÀ-ÿ\\s'-]+$\"\r\nUSERNAME_REGEX = r\"^[a-zA-Z0-9_.-]+$\"\r\n# ----------------------------------------\r\n# UTILISATEURS\r\n# ----------------------------------------\r\n\r\nclass UtilisateurBase(BaseModel):\r\n    email: EmailStr\r\n    username: str = Field(..., min_length=3, max_length=30, pattern=USERNAME_REGEX)\r\n    nom: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)\r\n    prenoms: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)\r\n    telephone: Optional[str] = None  # Correction ici\r\n    delivery_address: Optional[str] = Field(None, min_length=5, max_length=200)\r\n\r\n    @model_validator(mode='before')\r\n    @classmethod\r\n    def clean_telephone(cls, data: Any) -> Any:  # Correction ici\r\n        if isinstance(data, dict) and 'telephone' in data and data['telephone']:\r\n            phone = str(data['telephone'])\r\n            if phone.startswith('+'):\r\n                data['telephone'] = '+' + re.sub(r'\\D', '', phone[1:])\r\n            else:\r\n                data['telephone'] = re.sub(r'\\D', '', phone)\r\n        return data\r\n\r\n    @field_validator('telephone')  # Correction ici\r\n    @classmethod\r\n    def validate_telephone(cls, v: Optional[str]) -> Optional[str]:  # Correction ici\r\n        if v and not re.fullmatch(PHONE_NUMBER_CLEANED_REGEX, v):\r\n            raise ValueError(\"Numéro de téléphone invalide (7 à 20 chiffres, avec ou sans '+').\")\r\n        return v\r\n\r\nclass UtilisateurCreate(UtilisateurBase):\r\n    username: str = Field(..., min_length=3, max_length=30, pattern=USERNAME_REGEX)\r\n    password: str = Field(..., min_length=8)\r\n    is_active: Optional[bool] = True\r\n    is_user: Optional[bool] = True\r\n    is_admin: Optional[bool] = False\r\n    is_super_admin: Optional[bool] = False\r\n    is_livreur: Optional[bool] = False\r\n\r\nclass UtilisateurUpdate(UtilisateurBase):\r\n    email: Optional[EmailStr] = None\r\n    username: Optional[str] = Field(None, min_length=3, max_length=30, pattern=USERNAME_REGEX)\r\n    prenoms: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)\r\n    nom: Optional[str] = Field(None, min_length=2, max_length=50, pattern=NAME_REGEX)\r\n    telephone: Optional[str] = None  # Correction ici\r\n    delivery_address: Optional[str] = Field(None, min_length=5, max_length=200)\r\n    password: Optional[str] = Field(None, min_length=8)\r\n    is_active: Optional[bool] = None\r\n    is_user: Optional[str] = None\r\n    is_admin: Optional[bool] = None\r\n    is_super_admin: Optional[bool] = None\r\n    is_livreur: Optional[bool] = None\r\n\r\nclass UtilisateurOut(UtilisateurBase):\r\n    id: str\r\n    is_active: bool\r\n    is_user: bool\r\n    is_admin: bool\r\n    is_super_admin: bool\r\n    is_livreur: bool\r\n    model_config = ConfigDict(from_attributes=True)\r\n\r\n# ----------- Cart (Panier) -----------\r\n\r\nclass CartItemBase(BaseModel):\r\n    product_id: str\r\n    quantity: int\r\n\r\nclass CartItemCreate(CartItemBase):\r\n    pass\r\n\r\nclass CartItem(CartItemBase):\r\n    id: str\r\n    user_id: str\r\n    added_at: Optional[datetime] = None\r\n\r\nclass Cart(BaseModel):\r\n    items: List[CartItem] = Field(default_factory=list)\r\n\r\n# ----------- Favorites (Favoris) -----------\r\n\r\nclass FavoriteBase(BaseModel):\r\n    product_id: str\r\n\r\nclass FavoriteCreate(FavoriteBase):\r\n    pass\r\n\r\nclass Favorite(FavoriteBase):\r\n    id: str\r\n    user_id: str\r\n    added_at: Optional[datetime] = None\r\n\r\n\r\n# ----------- Synchronisation Panier -----------\r\n\r\nclass CartItemSync(BaseModel):\r\n    id: str\r\n    quantity: int\r\n\r\nclass CartSync(BaseModel):\r\n    items: List[CartItemSync] = Field(default_factory=list)\r\n\r\n\r\nclass ProductBase(BaseModel):\r\n    name: str = Field(..., min_length=1, max_length=100)\r\n    price: Decimal = Field(..., gt=0, decimal_places=2)\r\n    description: Optional[str] = Field(None, max_length=500)\r\n    quantite_stock: Optional[int] = Field(0, ge=0)\r\n    image_url: Optional[str] = None\r\n    category_id: str\r\n\r\n\r\nclass TvaSettingsBase(BaseModel):\r\n    tva_rate: float = Field(..., ge=0, le=100, description=\"Taux de TVA en pourcentage\")\r\n    is_active: bool = False\r\n\r\nclass TvaSettingsCreate(TvaSettingsBase):\r\n    pass\r\n\r\nclass TvaSettingsOut(TvaSettingsBase):\r\n    id: str\r\n    updated_at: datetime\r\n    updated_by: Optional[str]\r\n    model_config = ConfigDict(from_attributes=True)"
+        }
+    ]
+}

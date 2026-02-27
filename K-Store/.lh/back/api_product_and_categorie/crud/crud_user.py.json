@@ -1,0 +1,154 @@
+{
+    "sourceFile": "back/api_product_and_categorie/crud/crud_user.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 34,
+            "patches": [
+                {
+                    "date": 1772192589215,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772192659315,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -4,8 +4,11 @@\n from schemas import UtilisateurOut\n from typing import List, Optional\n import secrets\n \n+\n+\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772192667274,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -5,10 +5,26 @@\n from typing import List, Optional\n import secrets\n \n \n+def _build_absolute_image_url(request: Request, image_url: Optional[str]) -> Optional[str]:\n+    \"\"\"\n+    Construit une URL absolue pour une image\n+    \"\"\"\n+    if image_url and not image_url.startswith(('http://', 'https://')):\n+        base_url = str(request.base_url).rstrip('/')\n+        \n+        # Si l'URL contient déjà le chemin static_images_products, on l'utilise directement\n+        if 'static_images_products' in image_url:\n+            # Extraire juste le nom du fichier\n+            filename = image_url.split('static_images_products/')[-1]\n+            return f\"{base_url}/static_images_products/{filename}\"\n+        else:\n+            # Sinon, on suppose que c'est juste un nom de fichier\n+            return f\"{base_url}/static_images_products/{image_url}\"\n+    \n+    return image_url\n \n-\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772192703046,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,12 +1,11 @@\n-from fastapi import HTTPException\n+from fastapi import HTTPException,\n from sqlalchemy.orm import Session\n from models import Reviews, Products, Favorites\n from schemas import UtilisateurOut\n from typing import List, Optional\n import secrets\n \n-\n def _build_absolute_image_url(request: Request, image_url: Optional[str]) -> Optional[str]:\n     \"\"\"\n     Construit une URL absolue pour une image\n     \"\"\"\n"
+                },
+                {
+                    "date": 1772194155544,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,5 +1,5 @@\n-from fastapi import HTTPException,\n+from fastapi import HTTPException, Request\n from sqlalchemy.orm import Session\n from models import Reviews, Products, Favorites\n from schemas import UtilisateurOut\n from typing import List, Optional\n@@ -22,8 +22,10 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n+\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194173001,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,10 +22,10 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n+#\n \n-\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194198380,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,9 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n-#\n+###\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194204316,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,9 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n-###\n+### Ca\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194216748,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,9 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n-### Ca\n+### \n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194225517,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,9 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n-### \n+### Function pour les cca\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194232485,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,9 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n-### Function pour les cca\n+### Function pour les cate\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194238946,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,9 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n-### Function pour les cate\n+### Function pour les cateegories \n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194244599,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,9 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n-### Function pour les cateegories \n+### Function pour les cateegories ###\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194251768,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,8 +22,10 @@\n             return f\"{base_url}/static_images_products/{image_url}\"\n     \n     return image_url\n \n+\n+#########################################\n ### Function pour les cateegories ###\n \n # === Avis / Reviews ===\n \n"
+                },
+                {
+                    "date": 1772194262778,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -23,11 +23,11 @@\n     \n     return image_url\n \n \n-#########################################\n+#####################################\n ### Function pour les cateegories ###\n-\n+####################################\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194268396,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -25,9 +25,12 @@\n \n \n #####################################\n ### Function pour les cateegories ###\n-####################################\n+#####################################\n+\n+\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194276212,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -27,8 +27,9 @@\n #####################################\n ### Function pour les cateegories ###\n #####################################\n \n+def \n \n \n # === Avis / Reviews ===\n \n"
+                },
+                {
+                    "date": 1772194286324,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -27,9 +27,9 @@\n #####################################\n ### Function pour les cateegories ###\n #####################################\n \n-def \n+def get_\n \n \n # === Avis / Reviews ===\n \n"
+                },
+                {
+                    "date": 1772194298250,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -27,9 +27,11 @@\n #####################################\n ### Function pour les cateegories ###\n #####################################\n \n-def get_\n+def get_all_categories(db: Session) -> List[dict]:\n+    \"\"\"Récupère toutes les catégories.\"\"\"\n+    return db.query(Categories).all()\n \n \n # === Avis / Reviews ===\n \n"
+                },
+                {
+                    "date": 1772194320170,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,7 +1,7 @@\n from fastapi import HTTPException, Request\n from sqlalchemy.orm import Session\n-from models import Reviews, Products, Favorites\n+from models import Reviews, Products, Favorites,\n from schemas import UtilisateurOut\n from typing import List, Optional\n import secrets\n \n"
+                },
+                {
+                    "date": 1772194343551,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,7 +1,7 @@\n from fastapi import HTTPException, Request\n from sqlalchemy.orm import Session\n-from models import Reviews, Products, Favorites,\n+from models import Reviews, Products, Favorites, Categories\n from schemas import UtilisateurOut\n from typing import List, Optional\n import secrets\n \n@@ -30,10 +30,12 @@\n \n def get_all_categories(db: Session) -> List[dict]:\n     \"\"\"Récupère toutes les catégories.\"\"\"\n     return db.query(Categories).all()\n+#####################################\n+### Function pour les cateegories ###\n+#####################################\n \n-\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194349397,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -31,9 +31,9 @@\n def get_all_categories(db: Session) -> List[dict]:\n     \"\"\"Récupère toutes les catégories.\"\"\"\n     return db.query(Categories).all()\n #####################################\n-### Function pour les cateegories ###\n+### Function pour les  ###\n #####################################\n \n # === Avis / Reviews ===\n \n"
+                },
+                {
+                    "date": 1772194356234,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -31,9 +31,9 @@\n def get_all_categories(db: Session) -> List[dict]:\n     \"\"\"Récupère toutes les catégories.\"\"\"\n     return db.query(Categories).all()\n #####################################\n-### Function pour les  ###\n+### Function pour les produits ###\n #####################################\n \n # === Avis / Reviews ===\n \n"
+                },
+                {
+                    "date": 1772194365432,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -31,9 +31,9 @@\n def get_all_categories(db: Session) -> List[dict]:\n     \"\"\"Récupère toutes les catégories.\"\"\"\n     return db.query(Categories).all()\n #####################################\n-### Function pour les produits ###\n+### Function pour les produits    ###\n #####################################\n \n # === Avis / Reviews ===\n \n"
+                },
+                {
+                    "date": 1772194381583,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,8 +34,10 @@\n #####################################\n ### Function pour les produits    ###\n #####################################\n \n+de\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194391929,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,9 +34,9 @@\n #####################################\n ### Function pour les produits    ###\n #####################################\n \n-de\n+def get_\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194425367,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,9 +34,11 @@\n #####################################\n ### Function pour les produits    ###\n #####################################\n \n-def get_\n+def get_product_by_id(db: Session, product_id: str) -> Optional[dict]:\n+    \"\"\"Récupère un produit par son ID, avec sa catégorie.\"\"\"\n+    return db.query(Products).options(joinedload(Products.categories)).filter(Products.id == product_id).first()\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194444650,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,11 +34,8 @@\n #####################################\n ### Function pour les produits    ###\n #####################################\n \n-def get_product_by_id(db: Session, product_id: str) -> Optional[dict]:\n-    \"\"\"Récupère un produit par son ID, avec sa catégorie.\"\"\"\n-    return db.query(Products).options(joinedload(Products.categories)).filter(Products.id == product_id).first()\n \n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n"
+                },
+                {
+                    "date": 1772194457083,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,9 +34,9 @@\n #####################################\n ### Function pour les produits    ###\n #####################################\n \n-\n+def get_all\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194481729,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,9 +34,11 @@\n #####################################\n ### Function pour les produits    ###\n #####################################\n \n-def get_all\n+def get_all_products(db: Session) -> List[dict]:\n+    \"\"\"Récupère tous les produits avec leurs catégories.\"\"\"\n+    return db.query(Products).all()\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194493700,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -37,8 +37,10 @@\n \n def get_all_products(db: Session) -> List[dict]:\n     \"\"\"Récupère tous les produits avec leurs catégories.\"\"\"\n     return db.query(Products).all()\n+\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194598164,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -39,8 +39,13 @@\n     \"\"\"Récupère tous les produits avec leurs catégories.\"\"\"\n     return db.query(Products).all()\n \n \n+def get_products_by_category(db: Session, category_id: str) -> List[dict]:\n+    \"\"\"Récupère tous les produits appartenant à une catégorie donnée.\"\"\"\n+    return db.query(Products).filter(Products.id_categorie == category_id).all()\n+\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194608889,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -37,10 +37,8 @@\n \n def get_all_products(db: Session) -> List[dict]:\n     \"\"\"Récupère tous les produits avec leurs catégories.\"\"\"\n     return db.query(Products).all()\n-\n-\n def get_products_by_category(db: Session, category_id: str) -> List[dict]:\n     \"\"\"Récupère tous les produits appartenant à une catégorie donnée.\"\"\"\n     return db.query(Products).filter(Products.id_categorie == category_id).all()\n \n"
+                },
+                {
+                    "date": 1772194751811,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -30,20 +30,34 @@\n \n def get_all_categories(db: Session) -> List[dict]:\n     \"\"\"Récupère toutes les catégories.\"\"\"\n     return db.query(Categories).all()\n+\n+\n+def get_category_by_name(db: Session, name: str) -> Optional[dict]:\n+    \"\"\"Recherche une catégorie par son nom exact.\"\"\"\n+    return db.query(Categories).filter(Categories.name == name).first()\n #####################################\n ### Function pour les produits    ###\n #####################################\n \n def get_all_products(db: Session) -> List[dict]:\n     \"\"\"Récupère tous les produits avec leurs catégories.\"\"\"\n     return db.query(Products).all()\n+\n def get_products_by_category(db: Session, category_id: str) -> List[dict]:\n     \"\"\"Récupère tous les produits appartenant à une catégorie donnée.\"\"\"\n     return db.query(Products).filter(Products.id_categorie == category_id).all()\n \n \n+def search_products(db: Session, query: str, limit: int = 10) -> List[dict]:\n+    \"\"\"Recherche des produits par nom (ou description) partiel.\"\"\"\n+    return db.query(Products).filter(\n+        (Products.name.ilike(f\"%{query}%\")) |\n+        (Products.description.ilike(f\"%{query}%\"))\n+    ).limit(limit).all()\n+\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                },
+                {
+                    "date": 1772194845184,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -56,8 +56,13 @@\n         (Products.description.ilike(f\"%{query}%\"))\n     ).limit(limit).all()\n \n \n+def get_product(db: Session, product_id: str) -> Optional[dict]:\n+    \"\"\"Récupère un produit unique par son ID.\"\"\"\n+    return db.query(Products).filter(Products.id == product_id).first()\n+\n+\n # === Avis / Reviews ===\n \n def generate_unique_id_product(db: Session) -> str:\n     # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n"
+                }
+            ],
+            "date": 1772192589215,
+            "name": "Commit-0",
+            "content": "from fastapi import HTTPException\nfrom sqlalchemy.orm import Session\nfrom models import Reviews, Products, Favorites\nfrom schemas import UtilisateurOut\nfrom typing import List, Optional\nimport secrets\n\n# === Avis / Reviews ===\n\ndef generate_unique_id_product(db: Session) -> str:\n    # réutiliser le générateur de produits car les avis partagent le même schéma d'ID\n    while True:\n        new_id = secrets.token_hex(6)\n        exists = db.query(Reviews).filter(Reviews.id == new_id).first()\n        if not exists:\n            return new_id\n\n\ndef create_review(db: Session, review_data: dict, current_user: UtilisateurOut) -> Optional[dict]:\n    \"\"\"\n    Crée un nouvel avis.\n    ✅ UTILISATEURS: Peuvent laisser un avis sur n'importe quel produit\n    \"\"\"\n    try:\n        new_id = generate_unique_id_product(db)  # Réutiliser le générateur d'ID\n        \n        # Récupérer le produit pour obtenir id_entreprise\n        product = db.query(Products).filter(Products.id == review_data[\"id_product\"]).first()\n        if not product:\n            raise HTTPException(status_code=404, detail=\"Produit non trouvé\")\n        \n        db_review = Reviews(\n            id=new_id,\n            id_product=review_data[\"id_product\"],\n            id_utilisateur=current_user.id,\n            id_entreprise=product.id_entreprise,\n            rating=review_data.get(\"rating\"),\n            comment=review_data.get(\"comment\")\n        )\n        db.add(db_review)\n        db.commit()\n        db.refresh(db_review)\n        return db_review\n    except HTTPException:\n        raise\n    except Exception as e:\n        db.rollback()\n        raise HTTPException(status_code=500, detail=f\"Erreur lors de la création : {str(e)}\")\n\n\ndef update_review(db: Session, review_id: str, review_data: dict, current_user: UtilisateurOut) -> Optional[dict]:\n    \"\"\"\n    Met à jour un avis.\n    ✅ UTILISATEUR: Peut modifier son propre avis\n    ✅ ADMIN: Peut modifier tous les avis\n    \"\"\"\n    db_review = db.query(Reviews).filter(Reviews.id == review_id).first()\n    if not db_review:\n        raise HTTPException(status_code=404, detail=\"Avis non trouvé\")\n    \n    # Vérification des droits\n    is_owner = db_review.id_utilisateur == current_user.id\n    if not current_user.is_admin and not is_owner:\n        raise HTTPException(status_code=403, detail=\"Vous n'avez pas le droit de modifier cet avis\")\n    \n    try:\n        if \"rating\" in review_data:\n            db_review.rating = review_data[\"rating\"]\n        if \"comment\" in review_data:\n            db_review.comment = review_data[\"comment\"]\n        \n        db.commit()\n        db.refresh(db_review)\n        return db_review\n    except Exception as e:\n        db.rollback()\n        raise HTTPException(status_code=500, detail=f\"Erreur lors de la mise à jour : {str(e)}\")\n\n\ndef delete_review(db: Session, review_id: str, current_user: UtilisateurOut) -> bool:\n    \"\"\"\n    Supprime un avis.\n    ✅ UTILISATEUR: Peut supprimer son propre avis\n    ✅ ADMIN: Peut supprimer tous les avis\n    \"\"\"\n    db_review = db.query(Reviews).filter(Reviews.id == review_id).first()\n    if not db_review:\n        raise HTTPException(status_code=404, detail=\"Avis non trouvé\")\n    \n    # Vérification des droits\n    is_owner = db_review.id_utilisateur == current_user.id\n    if not current_user.is_admin and not is_owner:\n        raise HTTPException(status_code=403, detail=\"Vous n'avez pas le droit de supprimer cet avis\")\n    \n    db.delete(db_review)\n    db.commit()\n    return True\n\n\ndef get_product_reviews(db: Session, product_id: str) -> List[dict]:\n    \"\"\"Récupère tous les avis pour un produit.\"\"\"\n    return db.query(Reviews).filter(Reviews.id_product == product_id).all()\n\n\n# === Favoris / Favorites ===\n\ndef add_to_favorites(db: Session, product_id: str, current_user: UtilisateurOut) -> Optional[dict]:\n    \"\"\"\n    Ajoute un produit aux favoris de l'utilisateur.\n    ✅ UTILISATEURS: Peuvent ajouter des produits à leurs favoris\n    \"\"\"\n    try:\n        # Vérifier que le produit existe\n        product = db.query(Products).filter(Products.id == product_id).first()\n        if not product:\n            raise HTTPException(status_code=404, detail=\"Produit non trouvé\")\n        \n        # Vérifier si le produit est déjà en favoris\n        existing = db.query(Favorites).filter(\n            Favorites.id_product == product_id,\n            Favorites.id_utilisateur == current_user.id\n        ).first()\n        \n        if existing:\n            raise HTTPException(status_code=400, detail=\"Ce produit est déjà dans vos favoris\")\n        \n        new_id = generate_unique_id_product(db)\n        db_favorite = Favorites(\n            id=new_id,\n            id_product=product_id,\n            id_utilisateur=current_user.id\n        )\n        db.add(db_favorite)\n        db.commit()\n        db.refresh(db_favorite)\n        return db_favorite\n    except HTTPException:\n        raise\n    except Exception as e:\n        db.rollback()\n        raise HTTPException(status_code=500, detail=f\"Erreur lors de l'ajout : {str(e)}\")\n\n\ndef remove_from_favorites(db: Session, product_id: str, current_user: UtilisateurOut) -> bool:\n    \"\"\"\n    Supprime un produit des favoris de l'utilisateur.\n    ✅ UTILISATEURS: Peuvent retirer leurs propres favoris\n    \"\"\"\n    db_favorite = db.query(Favorites).filter(\n        Favorites.id_product == product_id,\n        Favorites.id_utilisateur == current_user.id\n    ).first()\n    \n    if not db_favorite:\n        raise HTTPException(status_code=404, detail=\"Favori non trouvé\")\n    \n    db.delete(db_favorite)\n    db.commit()\n    return True\n\n\ndef get_user_favorites(db: Session, current_user: UtilisateurOut) -> List[dict]:\n    \"\"\"Récupère tous les favoris de l'utilisateur connecté.\"\"\"\n    return db.query(Favorites).filter(\n        Favorites.id_utilisateur == current_user.id\n    ).all()\n\n\ndef is_favorite(db: Session, product_id: str, current_user: UtilisateurOut) -> bool:\n    \"\"\"Vérifie si un produit est dans les favoris de l'utilisateur.\"\"\"\n    return db.query(Favorites).filter(\n        Favorites.id_product == product_id,\n        Favorites.id_utilisateur == current_user.id\n    ).first() is not None\n"
+        }
+    ]
+}

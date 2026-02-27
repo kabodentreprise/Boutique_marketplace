@@ -2,10 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from user_route import router as user_router
 from admin_routes import router as admin_router
-from super_admin_route import router as super_admin_router
+from entreprise_route import router as entreprise_router
+
 app = FastAPI(
-    title="Microservice Commandes et Paiements",
-    description="API pour la gestion des commandes et des paiements",
+    title="Microservice Api Gateway",
+    description="API pour la gestion des utilisateurs, entreprises et authentification",
     version="1.0.0"
 )
 
@@ -21,11 +22,11 @@ app.add_middleware(
 # Inclusion des routes
 app.include_router(user_router, prefix="/api", tags=["user"])
 app.include_router(admin_router, prefix="/api", tags=["admin"])
-app.include_router(super_admin_router, prefix="/api/super-admin", tags=["super_admin"])
+app.include_router(entreprise_router, prefix="/api", tags=["entreprise"])
 
 @app.get("/")
 def root():
-    return {"message": "Bienvenue sur le microservice Commandes et Paiements"}
+    return {"message": "Bienvenue sur le microservice Api Gateway"}
 
 if __name__ == "__main__":
     import uvicorn

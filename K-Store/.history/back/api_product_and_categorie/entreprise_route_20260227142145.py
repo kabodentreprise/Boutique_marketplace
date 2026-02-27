@@ -1,0 +1,268 @@
+# ========================================
+# 🟩 ROUTES ENTREPRISE - GESTION PROPRES PRODUITS
+# ========================================
+# Routes protégées: is_entreprise=True UNIQUEMENT
+# Les entreprises peuvent créer, modifier et supprimer leurs propres produits
+
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request, Form
+from sqlalchemy.orm import Session
+from database import get_db
+from security import get_current_active_entreprise
+from schemas import (UtilisateurOut, ProductCreate, ProductUpdate, ProductOut, StockUpdate)
+from crud.crud_entreprise import (create_product, update_product, delete_products,
+    get_product, get_products, update_product_fields, get_entreprise_products, 
+    get_entreprise_products_by_category, search_entreprise_products, update_product_image)
+from models import Products
+import os
+import shutil
+from typing import List, Optional
+
+entreprise_router = APIRouter(prefix="/entreprise", tags=["entreprise"])
+
+
+# ========================================
+# 🛍️ ROUTES PRODUITS - PROPRIÉTAIRE UNIQUEMENT
+# ========================================
+
+@entreprise_router.post("/products", response_model=ProductOut)
+async def create_own_product(
+    product_data: ProductCreate,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Crée un produit pour l'entreprise
+    
+    L'ID entreprise est automatiquement défini à partir du profil de l'utilisateur.
+    Le produit appartient à l'entreprise (is_entreprise=True).
+    """
+    # Forcer l'assignation à l'entreprise de l'utilisateur
+    product_data.id_entreprise = current_user.id
+    
+    new_product = create_product(db, product_data, current_user)
+    return new_product
+
+
+@entreprise_router.get("/products", response_model=List[ProductOut])
+async def list_own_products(
+    skip: int = 0,
+    limit: int = 100,
+    search: Optional[str] = None,
+    category_id: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Liste les produits de l'entreprise
+    
+    Retourne uniquement les produits dont id_entreprise = ID de l'utilisateur
+    """
+    # Récupérer les produits avec filtrage par entreprise
+    all_products = get_products(db, skip, limit, search, category_id)
+    
+    # Filtrer pour retourner uniquement les produits de cette entreprise
+    own_products = [p for p in all_products if p.id_entreprise == current_user.id]
+    
+    return own_products
+
+
+@entreprise_router.get("/products/search/{query}")
+async def search_own_products(
+    query: str,
+    limit: int = 10,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Chercher ses propres produits par nom ou description
+    
+    Retourne les produits créés par l'entreprise qui correspondent à la recherche
+    """
+    products = search_entreprise_products(db, current_user.id, query, limit)
+    return {
+        "query": query,
+        "count": len(products),
+        "products": products
+    }
+
+
+@entreprise_router.get("/products/category/{category_id}", response_model=List[ProductOut])
+async def list_products_by_category(
+    category_id: str,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Lister ses produits filtrés par catégorie
+    
+    Retourne uniquement les produits créés par l'entreprise dans cette catégorie
+    """
+    products = get_entreprise_products_by_category(db, current_user.id, category_id)
+    return products
+
+
+@entreprise_router.get("/products/{product_id}", response_model=ProductOut)
+async def get_own_product(
+    product_id: str,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Récupère un produit de l'entreprise
+    """
+    product = get_product(db, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Produit non trouvé")
+    
+    # Vérifier que le produit appartient à l'entreprise
+    if product.id_entreprise != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Vous n'avez pas le droit d'accéder à ce produit"
+        )
+    
+    return product
+
+
+@entreprise_router.put("/products/{product_id}", response_model=ProductOut)
+async def update_own_product(
+    product_id: str,
+    product_data: ProductUpdate,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Met à jour un produit de l'entreprise
+    
+    L'entreprise peut modifier tous les champs sauf id_entreprise
+    (qui reste assigné à son ID)
+    """
+    product = get_product(db, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Produit non trouvé")
+    
+    # Vérifier que le produit appartient à l'entreprise
+    if product.id_entreprise != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Vous n'avez pas le droit de modifier ce produit"
+        )
+    
+    # Créer un ProductBase avec les données mises à jour
+    # Si un champ n'est pas spécifié, on utilise la valeur existante
+    updated_data = ProductCreate(
+        name=product_data.name or product.name,
+        price=product_data.price or product.price,
+        description=product_data.description or product.description,
+        quantity=product_data.quantity if product_data.quantity is not None else product.quantity,
+        image_url=product_data.image_url or product.image_url,
+        id_categorie=product_data.id_categorie or product.id_categorie
+    )
+    
+    updated_product = update_product(db, product_id, updated_data, current_user)
+    return updated_product
+
+
+@entreprise_router.delete("/products/{product_id}")
+async def delete_own_product(
+    product_id: str,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    product = get_product(db, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Produit non trouvé")
+    
+    # Vérifier que le produit appartient à l'entreprise
+    if product.id_entreprise != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Vous n'avez pas le droit de supprimer ce produit"
+        )
+    
+    delete_products(db, product_id, current_user)
+    return {
+        "message": "Produit supprimé avec succès",
+        "product_id": product_id
+    }
+
+
+@entreprise_router.put("/products/{product_id}/stock", response_model=ProductOut)
+async def update_own_product_stock(
+    product_id: str,
+    stock_data: StockUpdate,
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Met à jour uniquement le stock d'un produit
+    """
+    product = get_product(db, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Produit non trouvé")
+    
+    # Vérifier que le produit appartient à l'entreprise
+    if product.id_entreprise != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Vous n'avez pas le droit de modifier ce produit"
+        )
+    
+    updated = update_product_fields(
+        db,
+        product_id,
+        {"quantity": stock_data.quantity},
+        current_user
+    )
+    return updated
+
+
+# ========================================
+# 📊 ROUTES STATISTIQUES ENTREPRISE
+# ========================================
+
+@entreprise_router.get("/stats/overview")
+async def get_entreprise_stats(
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Obtient les statistiques de l'entreprise
+    """
+    from sqlalchemy import func
+    
+    # Compter les produits de cette entreprise
+    total_products = db.query(func.count(Products.id)).filter(
+        Products.id_entreprise == current_user.id
+    ).scalar() or 0
+    
+    return {
+        "total_products": total_products,
+        "entreprise_id": current_user.id
+    }
+
+
+@entreprise_router.get("/stats/products-by-category")
+async def get_products_by_category_stats(
+    db: Session = Depends(get_db),
+    current_user: UtilisateurOut = Depends(get_current_active_entreprise)
+):
+    """
+    🟩 ENTREPRISE ONLY - Obtient le nombre de produits par catégorie
+    """
+    from sqlalchemy import func
+    
+    results = db.query(
+        Products.id_categorie,
+        func.count(Products.id).label("product_count")
+    ).filter(
+        Products.id_entreprise == current_user.id
+    ).group_by(Products.id_categorie).all()
+    
+    return [
+        {
+            "category_id": r[0],
+            "product_count": r[1]
+        }
+        for r in results
+    ]

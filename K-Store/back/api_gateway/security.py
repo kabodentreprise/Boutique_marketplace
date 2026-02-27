@@ -149,31 +149,30 @@ async def get_current_active_livreur(current_user: UtilisateurOut = Depends(get_
         )
     return current_user
 
-async def get_current_super_admin(current_user: UtilisateurOut = Depends(get_current_user)) -> UtilisateurOut:
-    if not current_user.is_super_admin:
+# Dépendance unique pour entreprise
+async def get_current_entreprise(current_user: UtilisateurOut = Depends(get_current_user)) -> UtilisateurOut:
+    if not current_user.is_entreprise:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Opération non autorisée. Nécessite les privilèges de super-administrateur."
+            detail="Opération non autorisée. Nécessite le statut de gérant d'entreprise."
+        )
+    return current_user
+async def get_current_active_entreprise(current_user: UtilisateurOut = Depends(get_current_user)) -> UtilisateurOut:
+    """
+    Vérifie que l'utilisateur est authentifié, actif ET a le statut de gérant d'entreprise.
+    """
+    if not current_user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Utilisateur inactif. Veuillez contacter un administrateur."
+        )
+    if not current_user.is_entreprise:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Opération non autorisée. Nécessite le statut de gérant d'entreprise."
         )
     return current_user
 
-async def get_current_admin_or_super_admin(current_user: UtilisateurOut = Depends(get_current_user)) -> UtilisateurOut:
-    if not (current_user.is_admin or current_user.is_super_admin):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Opération non autorisée. Nécessite les privilèges d'administrateur ou super-administrateur."
-        )
-    return current_user
-
-async def get_current_livreur_or_super_admin(current_user: UtilisateurOut = Depends(get_current_user)) -> UtilisateurOut:
-    if not (current_user.is_livreur or current_user.is_super_admin):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Opération non autorisée. Nécessite les privilèges livreur ou super-administrateur."
-        )
-    return current_user
-
-# Fonction utilitaire pour la déconnexion
 async def logout_user(token: str):
     """Déconnecte un utilisateur en blacklistant son token"""
     add_to_blacklist(token)

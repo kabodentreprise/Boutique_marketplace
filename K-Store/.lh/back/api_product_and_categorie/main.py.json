@@ -1,0 +1,22 @@
+{
+    "sourceFile": "back/api_product_and_categorie/main.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 1,
+            "patches": [
+                {
+                    "date": 1772207514887,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772207537621,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -5,10 +5,10 @@\n from user_route import router as user_router\r\n from entreprise_route import entreprise_router\r\n from reviews_route import reviews_router\r\n from favorites_route import favorites_router\r\n-import os\r\n \r\n+\r\n app = FastAPI(\r\n     title=\"API Produits et Catégories\",\r\n     description=\"Microservice pour la gestion des produits et catégories\",\r\n     version=\"1.0.0\"\r\n@@ -36,9 +36,7 @@\n @app.get(\"/\")\r\n def root():\r\n     return {\"message\": \"API Produits et Catégories - Microservice actif\"}\r\n \r\n-\r\n-\r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n     uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8010, reload=True)\n\\ No newline at end of file\n"
+                }
+            ],
+            "date": 1772207514887,
+            "name": "Commit-0",
+            "content": "from fastapi import FastAPI\r\nfrom fastapi.middleware.cors import CORSMiddleware\r\nfrom fastapi.staticfiles import StaticFiles\r\nfrom admin_route import admin_router\r\nfrom user_route import router as user_router\r\nfrom entreprise_route import entreprise_router\r\nfrom reviews_route import reviews_router\r\nfrom favorites_route import favorites_router\r\nimport os\r\n\r\napp = FastAPI(\r\n    title=\"API Produits et Catégories\",\r\n    description=\"Microservice pour la gestion des produits et catégories\",\r\n    version=\"1.0.0\"\r\n)\r\n\r\n# Configuration CORS\r\napp.add_middleware(\r\n    CORSMiddleware,\r\n    allow_origins=[\"*\"],\r\n    allow_credentials=True,\r\n    allow_methods=[\"*\"],\r\n    allow_headers=[\"*\"],\r\n)\r\n\r\n# ✅ SERVIR LES FICHIERS STATIQUES - CORRECTION IMPORTANTE\r\napp.mount(\"/static_images_products\", StaticFiles(directory=\"static_images_products\"), name=\"static_images_products\")\r\n\r\n# Inclure les routes\r\napp.include_router(user_router, prefix=\"/api\", tags=[\"Utilisateurs\"])\r\napp.include_router(admin_router, prefix=\"/api/admin\", tags=[\"Administration\"])\r\napp.include_router(entreprise_router, prefix=\"/api\", tags=[\"Entreprise\"])\r\napp.include_router(reviews_router, prefix=\"/api\", tags=[\"Avis\"])\r\napp.include_router(favorites_router, prefix=\"/api\", tags=[\"Favoris\"])\r\n\r\n@app.get(\"/\")\r\ndef root():\r\n    return {\"message\": \"API Produits et Catégories - Microservice actif\"}\r\n\r\n\r\n\r\nif __name__ == \"__main__\":\r\n    import uvicorn\r\n    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8010, reload=True)"
+        }
+    ]
+}

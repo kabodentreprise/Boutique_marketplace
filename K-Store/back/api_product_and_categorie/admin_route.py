@@ -1,24 +1,35 @@
 from fastapi import APIRouter, Depends, HTTPException, Body, status, Form, File, UploadFile, Request
 from sqlalchemy.orm import Session
-from utils import (
+from crud.crud_admin import (
     create_category, get_categories, get_category_by_name,
     update_category, delete_category, count_categories,
-    get_products, get_product, create_product, update_product_fields, delete_products, _build_absolute_image_url
+    get_products_by_category, get_products_by_entreprise,
+    get_products_by_category_and_entreprise, delete_product_non_conforming,
+    get_reviews_by_category, get_reviews_by_entreprise,
+    get_reviews_by_category_and_entreprise, get_products_statistics,
+    get_reviews_statistics, get_favorites_statistics,
+    get_products, delete_products, delete_review, get_all_reviews_for_moderation,
+    get_all_favorites, delete_favorite
 )
 from typing import List, Optional
-from schemas import CategoryBase, CategoryOut, ProductOut, ProductBase, UtilisateurOut, ProductStats, MonthlyStat, StockUpdate
+from schemas import CategoryBase, CategoryOut, ProductOut, UtilisateurOut, ProductStats, MonthlyStat
 from database import get_db
 from security import get_current_admin
-import os
-import shutil
 from models import Categories, Products
-from sqlalchemy import func, extract
-from typing import List
+from sqlalchemy import func
 
-router = APIRouter()
+# ========================================
+# 🔴 ROUTES ADMINISTRATEUR - GESTION PRODUITS & CATÉGORIES
+# ========================================
+
+admin_router = APIRouter(prefix="/admin", tags=["admin"])
+router = APIRouter()  # Compatibilité avec les routes existantes
 
 @router.get("/stats", response_model=ProductStats, tags=["📊 Statistiques Admin"])
-def get_dashboard_stats(db: Session = Depends(get_db), current_admin: UtilisateurOut = Depends(get_current_admin)):
+def get_dashboard_stats(
+    db: Session = Depends(get_db), 
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
     """
     🔵 ENDPOINT ADMIN - Récupère les statistiques pour le dashboard
     """
@@ -27,8 +38,6 @@ def get_dashboard_stats(db: Session = Depends(get_db), current_admin: Utilisateu
     total_categories = db.query(Categories).count()
 
     # 2. Évolution des produits (par mois de création)
-    # Note: On utilise extract('month') et extract('year') pour grouper
-    # Pour simplifier, on prend les 12 derniers mois ou tout
     stats_query = (
         db.query(
             func.to_char(Products.created_at, 'YYYY-MM').label('month'),
@@ -67,31 +76,25 @@ def get_dashboard_stats(db: Session = Depends(get_db), current_admin: Utilisateu
         "evolution_categories": evolution_categories
     }
 
-# === ENDPOINTS ADMINISTRATION ===
 
-# -----------------------------
-#  Endpoints Catégories Admin
-# -----------------------------
+# ========================================
+# 📚 CATÉGORIES - ADMINISTRATEUR
+# ========================================
 
-@router.get("/categories/count", response_model=int, tags=["📊 Statistiques Admin"])
+@router.get("/categories/count", response_model=int, tags=["📚 Catégories Admin"])
 def count_categories_api(db: Session = Depends(get_db)):
     """
-    🔵 ENDPOINT ADMIN - Compte le nombre total de catégories
+    🔵 ADMIN - Compte le nombre total de catégories
     """
-    print("🔵 [ADMIN] Requête comptage catégories")
-    count = count_categories(db)
-    print(f"🔵 [ADMIN] {count} catégories comptées")
-    return count
+    return count_categories(db)
+
 
 @router.get("/categories", response_model=List[CategoryOut], tags=["📚 Catégories Admin"])
 def list_categories_api(db: Session = Depends(get_db)):
     """
-    🔵 ENDPOINT ADMIN - Récupère toutes les catégories
+    🔵 ADMIN - Récupère toutes les catégories
     """
-    print("🔵 [ADMIN] Requête liste catégories")
-    categories = get_categories(db)
-    print(f"🔵 [ADMIN] {len(categories)} catégories retournées")
-    return categories
+    return get_categories(db)
 
 @router.post("/categories", response_model=CategoryOut, status_code=status.HTTP_201_CREATED, tags=["📚 Catégories Admin"])
 def create_category_api(
@@ -100,22 +103,18 @@ def create_category_api(
     current_admin: UtilisateurOut = Depends(get_current_admin)
 ):
     """
-    🔵 ENDPOINT ADMIN - Crée une nouvelle catégorie
+    🔵 ADMIN - Crée une nouvelle catégorie
     """
-    print(f"🔵 [ADMIN] Création catégorie: {category_data.name}")
-    
     db_category = get_category_by_name(db, name=category_data.name)
     if db_category:
-        print(f"🔴 [ADMIN] Catégorie existe déjà: {category_data.name}")
         raise HTTPException(status_code=400, detail="Une catégorie avec ce nom existe déjà.")
     
-    new_category = create_category(db=db, category_data=category_data)
+    new_category = create_category(db=db, category_data=category_data, current_user=current_admin)
     if not new_category:
-        print(f"🔴 [ADMIN] Erreur création catégorie: {category_data.name}")
         raise HTTPException(status_code=500, detail="Erreur lors de la création de la catégorie.")
     
-    print(f"🟢 [ADMIN] Catégorie créée: {new_category.name} (ID: {new_category.id})")
     return new_category
+
 
 @router.put("/categories/{category_id}", response_model=CategoryOut, tags=["📚 Catégories Admin"])
 def update_category_api(
@@ -125,17 +124,14 @@ def update_category_api(
     current_admin: UtilisateurOut = Depends(get_current_admin)
 ):
     """
-    🔵 ENDPOINT ADMIN - Met à jour une catégorie
+    🔵 ADMIN - Met à jour une catégorie
     """
-    print(f"🔵 [ADMIN] Mise à jour catégorie: {category_id}")
-    
-    updated_category = update_category(db, category_id, category_data.name)
+    updated_category = update_category(db, category_id, category_data.name, current_admin)
     if not updated_category:
-        print(f"🔴 [ADMIN] Catégorie non trouvée: {category_id}")
         raise HTTPException(status_code=404, detail="Catégorie non trouvée.")
     
-    print(f"🟢 [ADMIN] Catégorie mise à jour: {updated_category.name}")
     return updated_category
+
 
 @router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["📚 Catégories Admin"])
 def delete_category_api(
@@ -144,231 +140,293 @@ def delete_category_api(
     current_admin: UtilisateurOut = Depends(get_current_admin)
 ):
     """
-    🔵 ENDPOINT ADMIN - Supprime une catégorie
+    🔵 ADMIN - Supprime une catégorie
     """
-    print(f"🔵 [ADMIN] Suppression catégorie: {category_id}")
-    
-    deleted = delete_category(db, category_id)
+    deleted = delete_category(db, category_id, current_admin)
     if not deleted:
-        print(f"🔴 [ADMIN] Catégorie non trouvée pour suppression: {category_id}")
         raise HTTPException(status_code=404, detail="Catégorie non trouvée.")
     
-    print(f"🟢 [ADMIN] Catégorie supprimée: {category_id}")
     return
 
-# -----------------------------
-#  Endpoints Produits Admin
-# -----------------------------
+
+# ========================================
+# 🛍️ GESTION PRODUITS - ADMINISTRATEUR
+# ========================================
+# ℹ️ NOTES IMPORTANTES:
+# - Admin ne PEUT PAS créer de produits (réservé aux entreprises)
+# - Admin ne PEUT PAS modifier les informations des produits (réservé aux entreprises)
+# - Admin PEUT supprimer un produit non conforme
+# - La mise à jour du stock est réservée aux ENTREPRISES
+# ========================================
 
 @router.get("/products", response_model=List[ProductOut], tags=["🛍️ Produits Admin"])
 def list_products_api(
     db: Session = Depends(get_db), 
     search: Optional[str] = None,
-    request: Request = None
+    current_admin: UtilisateurOut = Depends(get_current_admin)
 ):
     """
-    🔵 ENDPOINT ADMIN - Récupère tous les produits
+    🔵 ADMIN - Récupère tous les produits (lecture seule)
     """
-    print(f"🔵 [ADMIN] Requête liste produits - Recherche: {search}")
-    
-    products = get_products(db, search=search)
-    
-    # Construire les URLs absolues pour les images
-    products_with_absolute_urls = []
-    for product in products:
-        product_dict = {**product.__dict__}
-        if hasattr(product, 'image_url') and product.image_url:
-            product_dict['image_url'] = _build_absolute_image_url(request, product.image_url)
-        products_with_absolute_urls.append(product_dict)
-    
-    print(f"🔵 [ADMIN] {len(products)} produits retournés")
-    return products_with_absolute_urls
+    return get_products(db, search=search)
 
-@router.post("/products", response_model=ProductOut, status_code=status.HTTP_201_CREATED, tags=["🛍️ Produits Admin"])
-def create_product_api(
-    name: str = Form(...),
-    price: float = Form(...),
-    description: str = Form(...),
-    quantity: int = Form(...),
-    category_id: str = Form(...),
-    image: UploadFile = File(...),
-    db: Session = Depends(get_db),
-    current_admin: UtilisateurOut = Depends(get_current_admin),
-    request: Request = None
-):
-    """
-    🔵 ENDPOINT ADMIN - Crée un nouveau produit
-    """
-    print(f"🔵 [ADMIN] Création produit: {name}")
-    
-    # Valider la catégorie
-    category = db.query(Categories).filter(Categories.id == category_id).first()
-    if not category:
-        print(f"🔴 [ADMIN] Catégorie non trouvée: {category_id}")
-        raise HTTPException(status_code=404, detail="Catégorie non trouvée.")
-    
-    # Gérer le fichier image
-    extension = os.path.splitext(image.filename)[1]
-    unique_filename = f"{os.urandom(16).hex()}{extension}"
-    file_path = os.path.join("static_images_products", unique_filename)
-
-    try:
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(image.file, buffer)
-    except Exception as e:
-        print(f"🔴 [ADMIN] Erreur sauvegarde image: {e}")
-        raise HTTPException(status_code=500, detail=f"Erreur de sauvegarde de l'image : {e}")
-
-    # ✅ Stocker juste le nom du fichier, pas le chemin complet
-    image_url = unique_filename
-
-    product_data = ProductBase(
-        name=name,
-        price=price,
-        quantity=quantity,
-        description=description,
-        id_categorie=category_id,
-        image_url=image_url
-    )
-
-    db_product = create_product(db=db, product_data=product_data)
-    
-    if not db_product:
-        # Nettoyer le fichier en cas d'erreur
-        try:
-            os.remove(file_path)
-        except OSError:
-            pass
-        print(f"🔴 [ADMIN] Erreur création produit en base: {name}")
-        raise HTTPException(status_code=500, detail="Erreur lors de la création du produit en base de données.")
-    
-    # Construire l'URL absolue pour la réponse
-    if hasattr(db_product, 'image_url') and db_product.image_url:
-        db_product.image_url = _build_absolute_image_url(request, db_product.image_url)
-    
-    print(f"🟢 [ADMIN] Produit créé: {db_product.name} (ID: {db_product.id})")
-    return db_product
-
-@router.put("/products/{product_id}", response_model=ProductOut, tags=["🛍️ Produits Admin"])
-def update_product_api(
-    product_id: str,
-    name: Optional[str] = Form(None),
-    price: Optional[float] = Form(None),
-    description: Optional[str] = Form(None),
-    quantity: Optional[int] = Form(None),
-    category_id: Optional[str] = Form(None),
-    image: Optional[UploadFile] = File(None),
-    db: Session = Depends(get_db),
-    current_admin: UtilisateurOut = Depends(get_current_admin),
-    request: Request = None
-):
-    """
-    🔵 ENDPOINT ADMIN - Met à jour un produit existant
-    """
-    print(f"🔵 [ADMIN] Mise à jour produit: {product_id}")
-    
-    db_product = get_product(db, product_id)
-    if not db_product:
-        print(f"🔴 [ADMIN] Produit non trouvé: {product_id}")
-        raise HTTPException(status_code=404, detail="Produit non trouvé.")
-
-    update_data = {
-        k: v for k, v in {
-            "name": name,
-            "price": price,
-            "description": description,
-            "quantity": quantity,
-            "id_categorie": category_id
-        }.items() if v is not None
-    }
-
-    if image:
-        # Supprimer l'ancienne image si elle existe
-        if db_product.image_url and "static_images_products/" in db_product.image_url:
-            old_filename = os.path.basename(db_product.image_url)
-            old_path = os.path.join("static_images_products", old_filename)
-            if os.path.exists(old_path):
-                try:
-                    os.remove(old_path)
-                except OSError:
-                    pass
-
-        # Sauvegarder la nouvelle image
-        ext = os.path.splitext(image.filename)[1]
-        new_filename = f"{os.urandom(16).hex()}{ext}"
-        file_path = os.path.join("static_images_products", new_filename)
-
-        try:
-            with open(file_path, "wb") as buffer:
-                shutil.copyfileobj(image.file, buffer)
-            update_data["image_url"] = f"static_images_products/{new_filename}"
-        except Exception as e:
-            print(f"🔴 [ADMIN] Erreur sauvegarde nouvelle image: {e}")
-            raise HTTPException(status_code=500, detail=f"Erreur de sauvegarde de la nouvelle image : {e}")
-
-    updated_product = update_product_fields(db=db, id_product=product_id, fields=update_data)
-    
-    # Construire l'URL absolue pour la réponse
-    if hasattr(updated_product, 'image_url') and updated_product.image_url:
-        updated_product.image_url = _build_absolute_image_url(request, updated_product.image_url)
-    
-    print(f"🟢 [ADMIN] Produit mis à jour: {updated_product.name}")
-    return updated_product
 
 @router.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["🛍️ Produits Admin"])
-def delete_product_api(
+def delete_product(
     product_id: str,
     db: Session = Depends(get_db),
     current_admin: UtilisateurOut = Depends(get_current_admin)
 ):
     """
-    🔵 ENDPOINT ADMIN - Supprime un produit
-    """
-    print(f"🔵 [ADMIN] Suppression produit: {product_id}")
+    🔵 ADMIN - Supprime un produit
     
-    db_product = get_product(db, product_id)
-    if not db_product:
-        print(f"🔴 [ADMIN] Produit non trouvé pour suppression: {product_id}")
-        raise HTTPException(status_code=404, detail="Produit non trouvé.")
-
-    # Supprimer l'image associée
-    if db_product.image_url and "static_images_products/" in db_product.image_url:
-        image_filename = os.path.basename(db_product.image_url)
-        image_path = os.path.join("static_images_products", image_filename)
-        if os.path.exists(image_path):
-            try:
-                os.remove(image_path)
-            except OSError:
-                pass
-
-    deleted = delete_products(db, product_id)
+    Les administrateurs peuvent supprimer n'importe quel produit.
+    """
+    deleted = delete_products(db, product_id, current_admin)
     if not deleted:
-        print(f"🔴 [ADMIN] Erreur suppression produit: {product_id}")
         raise HTTPException(status_code=500, detail="Erreur lors de la suppression.")
     
-    print(f"🟢 [ADMIN] Produit supprimé: {product_id}")
     return
 
 
-@router.patch("/products/{product_id}/stock", response_model=ProductOut, tags=["🛍️ Produits Admin"])
-def update_product_stock(
+@router.delete("/products/{product_id}/non-conforming", status_code=status.HTTP_204_NO_CONTENT, tags=["🛍️ Produits Admin"])
+def delete_non_conforming_product(
     product_id: str,
-    stock_data: StockUpdate = Body(...),
     db: Session = Depends(get_db),
     current_admin: UtilisateurOut = Depends(get_current_admin)
 ):
     """
-    🔵 ENDPOINT ADMIN - Met à jour uniquement le stock d'un produit
+    🔵 ADMIN - Supprime un produit non conforme aux standards
+    
+    Les administrateurs peuvent supprimer un produit si celui-ci
+    ne respecte pas les standards de la plateforme.
     """
-    print(f"🔵 [ADMIN] Mise à jour stock produit: {product_id} -> {stock_data.quantity}")
+    deleted = delete_product_non_conforming(db, product_id, current_admin)
+    if not deleted:
+        raise HTTPException(status_code=500, detail="Erreur lors de la suppression.")
     
-    # Vérifier l'existence du produit
-    db_product = get_product(db, product_id)
-    if not db_product:
-        raise HTTPException(status_code=404, detail="Produit non trouvé.")
+    return {
+        "message": "Produit supprimé (non conforme)",
+        "product_id": product_id
+    }
 
-    # Mise à jour
-    updated_product = update_product_fields(db=db, id_product=product_id, fields={"quantity": stock_data.quantity})
+
+# ========================================
+# 📊 STATISTIQUES IMPORTANTES - ADMIN
+# ========================================
+
+@router.get("/statistics/products", tags=["📊 Statistiques Admin"])
+def get_products_stats(
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Statistiques importantes sur les produits
     
-    print(f"🟢 [ADMIN] Stock mis à jour: {updated_product.name}")
-    return updated_product
+    Retourne:
+    - Total produits
+    - Produits par entreprise
+    - Stock critique (< 10 unités)
+    - Produits par catégorie
+    """
+    return get_products_statistics(db)
+
+
+@router.get("/statistics/reviews", tags=["📊 Statistiques Admin"])
+def get_reviews_stats(
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Statistiques importantes sur les avis
+    
+    Retourne:
+    - Total avis
+    - Moyenne rating global
+    - Avis et rating par entreprise
+    - Avis et rating par catégorie
+    """
+    return get_reviews_statistics(db)
+
+
+@router.get("/statistics/favorites", tags=["📊 Statistiques Admin"])
+def get_favorites_stats(
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Statistiques importantes sur les favoris
+    
+    Retourne:
+    - Top 10 produits les plus favorisés
+    - Favoris par entreprise
+    - Favoris par catégorie
+    """
+    return get_favorites_statistics(db)
+
+
+# ========================================
+# 🔍 FILTRAGE AVANCÉ - PRODUITS
+# ========================================
+
+@router.get("/products/by-category/{category_id}", response_model=List[ProductOut], tags=["🔍 Filtrage Avancé Admin"])
+def list_products_by_category(
+    category_id: str,
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère tous les produits d'une catégorie
+    """
+    return get_products_by_category(db, category_id, skip, limit)
+
+
+@router.get("/products/by-entreprise/{entreprise_id}", response_model=List[ProductOut], tags=["🔍 Filtrage Avancé Admin"])
+def list_products_by_entreprise(
+    entreprise_id: str,
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère tous les produits d'une entreprise
+    """
+    return get_products_by_entreprise(db, entreprise_id, skip, limit)
+
+
+@router.get("/products/by-category/{category_id}/by-entreprise/{entreprise_id}", response_model=List[ProductOut], tags=["🔍 Filtrage Avancé Admin"])
+def list_products_by_category_and_entreprise(
+    category_id: str,
+    entreprise_id: str,
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère les produits d'une catégorie ET d'une entreprise
+    """
+    return get_products_by_category_and_entreprise(db, category_id, entreprise_id, skip, limit)
+
+
+# ========================================
+# 🔍 FILTRAGE AVANCÉ - AVIS/REVIEWS
+# ========================================
+
+@router.get("/reviews/by-category/{category_id}", tags=["🔍 Filtrage Avancé Admin"])
+def list_reviews_by_category(
+    category_id: str,
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère tous les avis pour une catégorie
+    """
+    return get_reviews_by_category(db, category_id, skip, limit)
+
+
+@router.get("/reviews/by-entreprise/{entreprise_id}", tags=["🔍 Filtrage Avancé Admin"])
+def list_reviews_by_entreprise(
+    entreprise_id: str,
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère tous les avis pour une entreprise
+    """
+    return get_reviews_by_entreprise(db, entreprise_id, skip, limit)
+
+
+@router.get("/reviews/by-category/{category_id}/by-entreprise/{entreprise_id}", tags=["🔍 Filtrage Avancé Admin"])
+def list_reviews_by_category_and_entreprise(
+    category_id: str,
+    entreprise_id: str,
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère les avis pour une catégorie ET une entreprise
+    """
+    return get_reviews_by_category_and_entreprise(db, category_id, entreprise_id, skip, limit)
+
+# ========================================
+# 🔍 MODÉRATION - AVIS & FAVORIS
+# ========================================
+
+@router.get("/reviews/moderation/all", tags=["🔍 Modération Admin"])
+def list_all_reviews_moderation(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère tous les avis pour modération
+    
+    Liste complète de tous les avis avec détails utilisateur,
+    pour permettre la modération et suppression d'avis abusifs.
+    """
+    return get_all_reviews_for_moderation(db, skip, limit)
+
+
+@router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["🔍 Modération Admin"])
+def remove_review(
+    review_id: str,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Supprime un avis abusif/problématique
+    
+    Les administrateurs peuvent supprimer un avis qui ne respecte
+    pas les standards ou qui est abusif.
+    """
+    deleted = delete_review(db, review_id, current_admin)
+    if not deleted:
+        raise HTTPException(status_code=500, detail="Erreur lors de la suppression.")
+    
+    return
+
+
+@router.get("/favorites/all", tags=["🔍 Modération Admin"])
+def list_all_favorites(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Récupère tous les favoris utilisateurs
+    
+    Liste complète de tous les favoris pour suivi et modération.
+    Utile pour identifier les produits/entreprises problématiques.
+    """
+    return get_all_favorites(db, skip, limit)
+
+
+@router.delete("/favorites/{favorite_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["🔍 Modération Admin"])
+def remove_favorite(
+    favorite_id: str,
+    db: Session = Depends(get_db),
+    current_admin: UtilisateurOut = Depends(get_current_admin)
+):
+    """
+    🔵 ADMIN - Supprime un favori problématique
+    
+    Les administrateurs peuvent supprimer un favori si le produit/entreprise
+    est suspendu ou problématique.
+    """
+    deleted = delete_favorite(db, favorite_id, current_admin)
+    if not deleted:
+        raise HTTPException(status_code=500, detail="Erreur lors de la suppression.")
+    
+    return
