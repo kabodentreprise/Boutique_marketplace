@@ -3,7 +3,7 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 15,
+            "activePatchIndex": 17,
             "patches": [
                 {
                     "date": 1772122347183,
@@ -68,6 +68,14 @@
                 {
                     "date": 1772122715260,
                     "content": "Index: \n===================================================================\n--- \n+++ \n@@ -81,10 +81,9 @@\n     pass\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n-    id_utilisateur: str\r\n-    \r\n+    user_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n@@ -98,9 +97,9 @@\n     pass\r\n \r\n class Favorite(FavoriteBase):\r\n     id: str\r\n-    id_utilisateur: str\r\n+    user_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n \r\n class CartItemSync(BaseModel):\r\n@@ -117,9 +116,9 @@\n     description: Optional[str] = Field(None, max_length=500)\r\n     quantite_stock: Optional[int] = Field(0, ge=0)\r\n     image_url: Optional[str] = None\r\n     category_id: str\r\n-    id_entreprise: str\r\n+    i\r\n \r\n \r\n class TvaSettingsBase(BaseModel):\r\n     tva_rate: float = Field(..., ge=0, le=100, description=\"Taux de TVA en pourcentage\")\r\n"
+                },
+                {
+                    "date": 1772438997470,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -74,16 +74,20 @@\n # ----------- Cart (Panier) -----------\r\n \r\n class CartItemBase(BaseModel):\r\n     product_id: str\r\n+    # entreprise obligatoire pour distinguer les paniers multi-entreprises\r\n+    entreprise_id: str\r\n     quantity: int\r\n \r\n class CartItemCreate(CartItemBase):\r\n-    pass\r\n+    # L'appelant doit fournir l'entreprise associée au produit\r\n+    entreprise_id: str\r\n \r\n class CartItem(CartItemBase):\r\n     id: str\r\n     user_id: str\r\n+    entreprise_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n class Cart(BaseModel):\r\n     items: List[CartItem] = Field(default_factory=list)\r\n@@ -100,9 +104,25 @@\n     id: str\r\n     user_id: str\r\n     added_at: Optional[datetime] = None\r\n \r\n+# ----------- Reviews (Avis) -----------\r\n \r\n+class ReviewBase(BaseModel):\r\n+    rating: int = Field(..., ge=1, le=5)\r\n+    comment: Optional[str] = None\r\n+\r\n+class ReviewCreate(ReviewBase):\r\n+    product_id: str\r\n+\r\n+class Review(ReviewBase):\r\n+    id: str\r\n+    user_id: str\r\n+    product_id: str\r\n+    created_at: datetime\r\n+\r\n+# ----------- Synchronisation Panier -----------\r\n+\r\n class CartItemSync(BaseModel):\r\n     id: str\r\n     quantity: int\r\n \r\n@@ -116,9 +136,9 @@\n     description: Optional[str] = Field(None, max_length=500)\r\n     quantite_stock: Optional[int] = Field(0, ge=0)\r\n     image_url: Optional[str] = None\r\n     category_id: str\r\n-    i\r\n+    id_entreprise: str  # FK vers l'entreprise propriétaire du produit\r\n \r\n \r\n class TvaSettingsBase(BaseModel):\r\n     tva_rate: float = Field(..., ge=0, le=100, description=\"Taux de TVA en pourcentage\")\r\n"
+                },
+                {
+                    "date": 1772439319255,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -95,8 +95,9 @@\n # ----------- Favorites (Favoris) -----------\r\n \r\n class FavoriteBase(BaseModel):\r\n     product_id: str\r\n+    entreprise_id: str\r\n \r\n class FavoriteCreate(FavoriteBase):\r\n     pass\r\n \r\n"
                 }
             ],
             "date": 1772122347183,

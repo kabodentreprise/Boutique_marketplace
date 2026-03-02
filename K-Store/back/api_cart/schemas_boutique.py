@@ -147,12 +147,12 @@ class FavoritesBase(BaseModel):
 
 
 class FavoritesCreate(FavoritesBase):
-    id_entreprise: Optional[str] = None
+    id_entreprise: str
 
 
 class FavoritesRead(FavoritesBase):
     id: str
-    id_entreprise: Optional[str] = None
+    id_entreprise: str
     created_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
@@ -166,7 +166,7 @@ class CartItemsBase(BaseModel):
 
 
 class CartItemsCreate(CartItemsBase):
-    id_entreprise: Optional[str] = None
+    id_entreprise: str
 
 
 class CartItemsUpdate(BaseModel):
@@ -175,7 +175,7 @@ class CartItemsUpdate(BaseModel):
 
 class CartItemsRead(CartItemsBase):
     id: str
-    id_entreprise: Optional[str] = None
+    id_entreprise: str
 
     model_config = ConfigDict(from_attributes=True)
 

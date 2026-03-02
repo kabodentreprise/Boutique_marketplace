@@ -864,6 +864,7 @@ class Orders(Base):
     livreur: Mapped[Optional['Utilisateur']] = relationship('Utilisateur', foreign_keys=[assigned_livreur_id])
     payments: Mapped[list['Payments']] = relationship('Payments', back_populates='order')
     cart_items: Mapped[List['CartItems']] = relationship('CartItems', back_populates='order')
+    order_items: Mapped[List['OrderItems']] = relationship('OrderItems', back_populates='order')
     history: Mapped[List['OrderHistory']] = relationship('OrderHistory', back_populates='order')
     factures: Mapped[List['Facture']] = relationship('Facture', back_populates='order')
 
@@ -906,7 +907,7 @@ class OrderItems(Base):
     updated_at: Mapped[datetime.datetime] = mapped_column(DateTime, server_default=text('CURRENT_TIMESTAMP'))
 
     # Relations
-    order: Mapped['Orders'] = relationship('Orders', back_populates='cart_items')
+    order: Mapped['Orders'] = relationship('Orders', back_populates='order_items')
     products: Mapped['Products'] = relationship('Products', back_populates='order_items')   
     entreprises: Mapped['Entreprise'] = relationship('Entreprise', back_populates='order_items')
     
@@ -1034,7 +1035,7 @@ class CartItems(Base):
 
     id: Mapped[str] = mapped_column(String(12), primary_key=True, server_default=text("encode(gen_random_bytes(6), 'hex'::text)"))
     id_utilisateur: Mapped[str] = mapped_column(String(12), ForeignKey('public.utilisateur.id', ondelete='RESTRICT'))
-    id_entreprise: Mapped[Optional[str]] = mapped_column(String(12), ForeignKey('public.entreprise.id', ondelete='RESTRICT'))
+    id_entreprise: Mapped[str] = mapped_column(String(12), ForeignKey('public.entreprise.id', ondelete='RESTRICT'))
     id_product: Mapped[str] = mapped_column(String(12), ForeignKey('boutique.products.id', ondelete='RESTRICT'))
     quantity: Mapped[int] = mapped_column(Integer)
 

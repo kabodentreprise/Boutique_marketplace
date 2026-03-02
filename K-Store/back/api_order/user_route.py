@@ -1,17 +1,19 @@
 from typing import List
 import logging
-from typing import Optional
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
 from sqlalchemy.orm import Session
 from database import get_db
-from database import get_db
-from utils import get_order, update_order_status_to_delivered, create_order, get_orders_by_user, generate_order_pdf
+from crud import (
+    get_orders_by_user,
+    create_order,
+    generate_order_pdf,
+    get_paid_orders_details_for_user,
+)
+from crud.crud_user import get_order_by_id, update_order_status_to_delivered
 from security import get_current_user
-from models import Products, Utilisateur
-from schemas import OrderOut, OrderStatus, OrderCreate
 from models import Utilisateur, TvaSettings
 from schemas import OrderOut, OrderStatus, OrderCreate, TvaSettingsOut
 import os
@@ -52,7 +54,7 @@ async def create_new_order(
     current_user: Utilisateur = Depends(get_current_user)
 ):
     try:
-        # On utilise create_order de utils qui gère la création complète
+        # On utilise create_order du module crud (implémenté par crud_user)
         new_order = await create_order(db, current_user.id, order_data, status=order_data.status or OrderStatus.EN_ATTENTE)
         return new_order
     except ValueError as e:
@@ -70,14 +72,10 @@ async def get_order_invoice(
     current_user: Utilisateur = Depends(get_current_user)
 ):
     """Télécharge la facture PDF d'une commande."""
-    order = get_order(db, order_id)
+    order = get_order_by_id(db, order_id, current_user.id)
     
     if not order:
         raise HTTPException(status_code=404, detail="Commande non trouvée")
-    
-    # Vérifier la propriété
-    if order.id_utilisateur != current_user.id:
-        raise HTTPException(status_code=403, detail="Vous n'êtes pas autorisé à accéder à cette facture")
     
     pdf_buffer = generate_order_pdf(order)
     
@@ -100,19 +98,12 @@ def mark_order_as_delivered(
     """
     print(f"DEBUG BACKEND: [mark_order_as_delivered] Confirmation de livraison pour {order_id} par le client {current_user.id}")
     
-    order = get_order(db, order_id)
+    order = get_order_by_id(db, order_id, current_user.id)
 
     if not order:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Commande non trouvée."
-        )
-
-    # Vérifier que l'utilisateur est bien le propriétaire
-    if order.id_utilisateur != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Vous n'êtes pas autorisé à modifier le statut de cette commande."
         )
 
     # La commande doit être 'en chemin' pour pouvoir être confirmée

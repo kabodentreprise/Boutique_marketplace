@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from models import Utilisateur
 from security import get_current_user
-from utils import (
+from crud.crud_user import (
     get_cart_by_user_id,
+    get_cart_summary,
+    move_cart_to_order,
     add_item_to_cart,
     set_cart_item_quantity,
     remove_item_from_cart,
@@ -12,7 +14,6 @@ from utils import (
     clear_cart_items
 )
 from database import get_db
-from schemas import ReviewCreate
 
 
 router = APIRouter()
@@ -35,6 +36,35 @@ def get_user_cart(
         )
 
 
+@router.get("/cart/summary")
+def get_cart_summary_api(
+    current_user: Utilisateur = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Retourne un dictionnaire des totaux par entreprise pour le panier."""
+    try:
+        summary = get_cart_summary(db, current_user.id)
+        return {"summary": summary}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/cart/checkout/{order_id}")
+def checkout_cart(
+    order_id: str,
+    current_user: Utilisateur = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Transfère les items du panier vers la commande spécifiée.
+    Utile pour le service de commande après création d'un ordre.
+    """
+    try:
+        totals = move_cart_to_order(db, current_user.id, order_id)
+        return {"totals_by_entreprise": totals}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 from schemas import CartItemCreate, CartItemBase
 
 # ----------------------------------------------------------
@@ -47,9 +77,15 @@ def add_to_cart(
     db: Session = Depends(get_db)
 ):
     try:
-        cart_item = add_item_to_cart(db, current_user.id, item.product_id, item.quantity)
+        cart_item = add_item_to_cart(
+            db,
+            current_user.id,
+            item.product_id,
+            item.entreprise_id,
+            item.quantity
+        )
         if not cart_item:
-            raise HTTPException(status_code=400, detail="Impossible d'ajouter le produit (Stock suffisant ?)")
+            raise HTTPException(status_code=400, detail="Impossible d'ajouter le produit (Stock suffisant ?) or entreprise invalide")
         return {"message": "Produit ajouté au panier", "item": cart_item}
     except HTTPException:
         raise
@@ -67,13 +103,19 @@ def update_cart_quantity(
     db: Session = Depends(get_db)
 ):
     try:
-        cart_item = set_cart_item_quantity(db, current_user.id, item.product_id, item.quantity)
+        cart_item = set_cart_item_quantity(
+            db,
+            current_user.id,
+            item.product_id,
+            item.quantity,
+            item.entreprise_id
+        )
         if not cart_item:
            # Si null, soit produit pas trouvé, soit stock insuffisant, soit item supprimé (qte<=0)
            # On renvoie un message générique ou succès si suppression
            if item.quantity <= 0:
                return {"message": "Produit retiré du panier"}
-           raise HTTPException(status_code=400, detail="Impossible de mettre à jour (Stock insuffisant ?)")
+           raise HTTPException(status_code=400, detail="Impossible de mettre à jour (Stock insuffisant ?) ou entreprise incorrecte")
         
         return {"message": "Quantité mise à jour", "item": cart_item}
     except HTTPException:
@@ -113,10 +155,10 @@ def increment_item(
     db: Session = Depends(get_db)
 ):
     try:
-        cart_item = increment_cart_item(db, current_user.id, item.product_id)
+        cart_item = increment_cart_item(db, current_user.id, item.product_id, item.entreprise_id)
         if not cart_item:
-             # Peut-être stock insuffisant
-             raise HTTPException(status_code=400, detail="Impossible d'ajouter (Stock ?)")
+             # Peut-être stock insuffisant ou entreprise manquante
+             raise HTTPException(status_code=400, detail="Impossible d'ajouter (Stock ? ou entreprise incorrecte)")
         return {"message": "Quantité augmentée", "item": cart_item}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -132,7 +174,7 @@ def decrement_item(
     db: Session = Depends(get_db)
 ):
     try:
-        result = decrement_cart_item(db, current_user.id, item.product_id)
+        result = decrement_cart_item(db, current_user.id, item.product_id, item.entreprise_id)
         if not result:
              # Peut arriver si item n'existe pas
              raise HTTPException(status_code=404, detail="Item non trouvé")

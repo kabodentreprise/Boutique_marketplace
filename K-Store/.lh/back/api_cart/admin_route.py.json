@@ -1,0 +1,18 @@
+{
+    "sourceFile": "back/api_cart/admin_route.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772439319252,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772439319252,
+            "name": "Commit-0",
+            "content": "from fastapi import APIRouter, Depends, HTTPException\nfrom sqlalchemy.orm import Session\nfrom database import get_db\nfrom security import get_current_admin\nfrom models import Utilisateur\nfrom crud.crud_admin import (\n    get_user_cart,\n    clear_user_cart,\n    remove_cart_item\n)\n\nadmin_router = APIRouter(prefix=\"/admin/cart\", tags=[\"admin cart\"])\n\n\n@admin_router.get(\"/{user_id}\")\ndef read_user_cart(\n    user_id: str,\n    db: Session = Depends(get_db),\n    current_admin: Utilisateur = Depends(get_current_admin)\n):\n    \"\"\"ADMIN - voir le panier d'un utilisateur\"\"\"\n    try:\n        return get_user_cart(db, user_id, current_admin)\n    except HTTPException:\n        raise\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=str(e))\n\n\n@admin_router.delete(\"/{user_id}/clear\")\ndef admin_clear_cart(\n    user_id: str,\n    db: Session = Depends(get_db),\n    current_admin: Utilisateur = Depends(get_current_admin)\n):\n    \"\"\"ADMIN - vider le panier d'un utilisateur\"\"\"\n    try:\n        clear_user_cart(db, user_id, current_admin)\n        return {\"message\": \"Panier vidé\"}\n    except HTTPException:\n        raise\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=str(e))\n\n\n@admin_router.delete(\"/item/{cart_item_id}\")\ndef admin_remove_item(\n    cart_item_id: str,\n    db: Session = Depends(get_db),\n    current_admin: Utilisateur = Depends(get_current_admin)\n):\n    \"\"\"ADMIN - supprimer un article spécifique\"\"\"\n    try:\n        removed = remove_cart_item(db, cart_item_id, current_admin)\n        if not removed:\n            raise HTTPException(status_code=404, detail=\"Cart item not found\")\n        return {\"message\": \"Article supprimé\"}\n    except HTTPException:\n        raise\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=str(e))\n"
+        }
+    ]
+}

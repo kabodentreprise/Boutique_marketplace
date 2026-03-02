@@ -9,6 +9,25 @@ from database import get_db
 from security import get_current_admin
 from models import Utilisateur, Prixlivraison, Donation, Orders, TvaSettings
 import os
+
+from crud import (
+    get_all_orders,
+    get_order,
+    assign_livreur,
+    update_order_status,
+    avancer_statut_commande,
+    annuler_commande,
+    get_available_orders_for_assignment,
+    get_orders_by_statuses_for_admin,
+    get_total_paid_orders_count,
+    get_total_revenue,
+    get_monthly_revenue,
+    get_pret_orders_count_for_admin,
+    get_enterprise_deposits,
+    get_livreur_assigned_orders,
+    VALID_SALES_STATUSES,
+)
+
 account = APIRouter()
 admin = APIRouter()
 router = APIRouter()
@@ -28,12 +47,6 @@ conf = ConnectionConfig(
 )
 
 from schemas import SalesStats, MonthlyStat, OrderOut, OrderUpdateStatus, OrderAssignLivreur, OrderStatus, TvaSettingsCreate, TvaSettingsOut, TvaSettingsUpdate
-from utils import (
-    get_order,
-    update_order_status,
-    get_all_orders,
-    VALID_SALES_STATUSES
-)
 
 @router.get("/orders", response_model=List[OrderOut])
 def get_orders_admin(db: Session = Depends(get_db), current_admin: Utilisateur = Depends(get_current_admin)):
@@ -92,7 +105,7 @@ def get_sales_stats(db: Session = Depends(get_db), current_admin: Utilisateur = 
         }
 
 @router.put("/order/{order_id}/assign-livreur")
-def assign_livreur_to_order(
+def assign_livreur_to_order_endpoint(
     order_id: str,
     assignment_data: OrderAssignLivreur,
     db: Session = Depends(get_db),
@@ -102,17 +115,10 @@ def assign_livreur_to_order(
     Assigne un livreur spécifié à une commande.
     Le livreur_id est passé dans le corps de la requête.
     """
-    order = db.query(Orders).filter(Orders.id == order_id).first()
+    order = assign_livreur(db, order_id, assignment_data.livreur_id)
     if not order:
-        raise HTTPException(status_code=404, detail="Commande non trouvée")
-    livreur = db.query(Utilisateur).filter(Utilisateur.id == assignment_data.livreur_id, Utilisateur.is_livreur == True).first()
-    if not livreur:
-        raise HTTPException(status_code=404, detail="Livreur non trouvé ou n'est pas un livreur valide.")
-    order.assigned_livreur_id = assignment_data.livreur_id
-    db.add(order)
-    db.commit()
-    db.refresh(order)
-    return {"message": f"Livreur {livreur.prenoms} assigné à la commande {order.id}."}
+        raise HTTPException(status_code=404, detail="Impossible d'assigner le livreur à cette commande")
+    return {"message": f"Livreur assigné à la commande {order.id}."}
 
 @router.put("/order/{order_id}/status")
 def update_order_status_endpoint(
@@ -127,11 +133,11 @@ def update_order_status_endpoint(
     """
     try:
         # Vérification si le nouveau statut est "prêt" et qu'un livreur est assigné
-        if new_status_data.status == OrderStatus.PRET:
-            order = db.query(Orders).filter(Orders.id == order_id).first()
+        if new_status_data.status == OrderStatus.PRET.value:
+            order = get_order(db, order_id)
             if not order:
                 raise HTTPException(status_code=404, detail="Commande non trouvée")
-            if not order.assigned_livreur_id:
+            if not order.id_livreur:
                 raise HTTPException(
                     status_code=400,
                     detail="Impossible de mettre le statut à 'prêt' sans assigner un livreur."
@@ -141,9 +147,8 @@ def update_order_status_endpoint(
             db=db,
             order_id=order_id,
             new_status=new_status_data.status,
-            actor_email=current_admin.email,
-            role="admin",
-            actor_id=None
+            current_user=current_admin,
+            notes=f"Mise à jour par {current_admin.email}"
         )
         if not updated_order:
             raise HTTPException(status_code=404, detail="Commande non trouvée")

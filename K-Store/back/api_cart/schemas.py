@@ -75,14 +75,18 @@ class UtilisateurOut(UtilisateurBase):
 
 class CartItemBase(BaseModel):
     product_id: str
+    # entreprise obligatoire pour distinguer les paniers multi-entreprises
+    entreprise_id: str
     quantity: int
 
 class CartItemCreate(CartItemBase):
-    pass
+    # L'appelant doit fournir l'entreprise associée au produit
+    entreprise_id: str
 
 class CartItem(CartItemBase):
     id: str
     user_id: str
+    entreprise_id: str
     added_at: Optional[datetime] = None
 
 class Cart(BaseModel):
@@ -92,6 +96,7 @@ class Cart(BaseModel):
 
 class FavoriteBase(BaseModel):
     product_id: str
+    entreprise_id: str
 
 class FavoriteCreate(FavoriteBase):
     pass
@@ -133,6 +138,7 @@ class ProductBase(BaseModel):
     quantite_stock: Optional[int] = Field(0, ge=0)
     image_url: Optional[str] = None
     category_id: str
+    id_entreprise: str  # FK vers l'entreprise propriétaire du produit
 
 
 class TvaSettingsBase(BaseModel):

@@ -4,7 +4,6 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict, model_validator, fi
 from enum import Enum
 import re
 from datetime import datetime
-from pydantic import BaseModel, Field, EmailStr
 
 PHONE_NUMBER_CLEANED_REGEX = r"^\+?\d{7,20}$"
 NAME_REGEX = r"^[a-zA-ZÀ-ÿ\s'-]+$"
@@ -132,6 +131,7 @@ class ProductBase(BaseModel):
     quantite_stock: Optional[int] = Field(0, ge=0)
     image_url: Optional[str] = None
     category_id: str = Field(..., validation_alias="id_categorie")
+    id_entreprise: Optional[str] = Field(None)
 
 class ProductCreate(ProductBase):
     pass
@@ -147,6 +147,7 @@ class ProductUpdate(BaseModel):
 
 class ProductOut(ProductBase):
     id: str
+    id_entreprise: Optional[str] = None
     category: Optional[CategoryOut] = None
     model_config = ConfigDict(from_attributes=True)
 
@@ -170,7 +171,6 @@ class OrderItemCreate(BaseModel):
     quantity: int = Field(..., gt=0)
 
 class OrderCreate(BaseModel):
-    items: Optional[List[OrderItemCreate]] = None
     delivery_address: str
     shipping_city: Optional[str] = None
     shipping_cost: Optional[Decimal] = 0
@@ -184,9 +184,13 @@ class OrderAssignLivreur(BaseModel):
 class OrderItemOut(BaseModel):
     id: str
     order_id: str
+    id_entreprise: str
     id_product: str
+    product_name_snapshot: Optional[str] = None
+    unit_price_snapshot: Decimal
     quantity: int
-    produit: Optional[ProductOut] = Field(default=None, validation_alias="products")
+    line_total: Decimal
+    product: Optional[ProductOut] = Field(default=None, validation_alias="products")
     model_config = ConfigDict(from_attributes=True)
 
 class OrderOut(BaseModel):
@@ -225,8 +229,8 @@ class OrderHistoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 class MonthlyStat(BaseModel):
-    name: str  # Month name or date string
-    value: float # Sales amount
+    name: str  
+    value: float 
 
 class SalesStats(BaseModel):
     total_sales: float
