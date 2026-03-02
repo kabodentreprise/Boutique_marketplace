@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
     Box,
     Typography,
@@ -16,9 +16,7 @@ import {
     Fade,
     Slide,
     Grow,
-    Zoom,
     alpha,
-    useTheme,
     useMediaQuery,
     Badge,
     Tooltip,
@@ -39,8 +37,7 @@ import {
     Share as ShareIcon,
     Home as HomeIcon,
     TrendingFlat as TrendingFlatIcon,
-    Verified as VerifiedIcon,
-    Percent as PercentIcon
+    Verified as VerifiedIcon
 } from '@mui/icons-material';
 import { keyframes } from '@emotion/react';
 import { CartContext } from '../Context/CartContext';
@@ -65,17 +62,6 @@ const pulseAnimation = keyframes`
   100% { transform: scale(1); }
 `;
 
-const slideInRight = keyframes`
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-`;
-
 const bounceIn = keyframes`
   0% { transform: scale(0.3); opacity: 0; }
   50% { transform: scale(1.05); opacity: 1; }
@@ -83,15 +69,9 @@ const bounceIn = keyframes`
   100% { transform: scale(1); opacity: 1; }
 `;
 
-const shimmerAnimation = keyframes`
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-`;
-
 // ========== COMPOSANT ITEM PANIER ==========
 const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement }) => {
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const isMobile = useMediaQuery('(max-width:768px)');
     const [isHovered, setIsHovered] = useState(false);
     const [isRemoving, setIsRemoving] = useState(false);
 
@@ -122,6 +102,138 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
         );
     }
 
+    if (isMobile) {
+        return (
+            <Grow in timeout={300 + index * 100}>
+                <Card
+                    sx={{
+                        mb: 1.75,
+                        borderRadius: 3,
+                        width: '100%',
+                        maxWidth: 520,
+                        mx: 'auto',
+                        border: '1px solid',
+                        borderColor: alpha('#1a237e', 0.1),
+                        boxShadow: '0 6px 18px rgba(17, 24, 39, 0.06)',
+                        overflow: 'hidden',
+                        backgroundColor: '#fff'
+                    }}
+                >
+                    <CardContent sx={{ p: 1.5 }}>
+                        <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'stretch' }}>
+                            <Box sx={{ position: 'relative', flexShrink: 0 }}>
+                                <CardMedia
+                                    component="img"
+                                    image={getImageUrl(productImage)}
+                                    alt={productName}
+                                    sx={{
+                                        width: 104,
+                                        height: 104,
+                                        borderRadius: 2,
+                                        objectFit: 'cover',
+                                        border: `1px solid ${alpha('#1a237e', 0.1)}`
+                                    }}
+                                />
+                                <Chip
+                                    label={`x${quantity}`}
+                                    size="small"
+                                    sx={{
+                                        position: 'absolute',
+                                        top: 4,
+                                        left: 4,
+                                        backgroundColor: '#5a67d8',
+                                        color: 'white',
+                                        fontWeight: 700,
+                                        fontSize: '0.66rem',
+                                        height: 20
+                                    }}
+                                />
+                            </Box>
+
+                            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                                <Typography
+                                    sx={{
+                                        fontWeight: 700,
+                                        color: '#1a237e',
+                                        fontSize: '0.96rem',
+                                        lineHeight: 1.28,
+                                        mb: 0.3,
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: 1,
+                                        WebkitBoxOrient: 'vertical'
+                                    }}
+                                >
+                                    {productName}
+                                </Typography>
+
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, fontSize: '0.72rem' }}>
+                                    Réf: {productId.substring(0, 8).toUpperCase()}
+                                </Typography>
+
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2 }}>
+                                    {productPrice.toLocaleString('fr-FR')} FCFA × {quantity}
+                                </Typography>
+                                <Typography sx={{ fontWeight: 800, color: '#1a237e', fontSize: '1.15rem', lineHeight: 1.2, mt: 0.2 }}>
+                                    {itemTotal.toLocaleString('fr-FR')} FCFA
+                                </Typography>
+
+                                <Box sx={{ mt: 0.7, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75 }}>
+                                    <Box sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        border: '1px solid',
+                                        borderColor: alpha('#1a237e', 0.15),
+                                        borderRadius: 2.5,
+                                        backgroundColor: '#f7f9fc',
+                                        px: 0.25
+                                    }}>
+                                        <IconButton
+                                            onClick={() => onDecrement(productId)}
+                                            disabled={quantity <= 1}
+                                            sx={{ width: 32, height: 32, color: quantity <= 1 ? '#c4c4c4' : '#4f5fcf' }}
+                                        >
+                                            <RemoveIcon fontSize="small" />
+                                        </IconButton>
+                                        <Typography sx={{ minWidth: 20, textAlign: 'center', fontWeight: 700, color: '#1a237e', fontSize: '0.9rem' }}>
+                                            {quantity}
+                                        </Typography>
+                                        <IconButton
+                                            onClick={() => onIncrement(productId)}
+                                            sx={{ width: 32, height: 32, color: '#4f5fcf' }}
+                                        >
+                                            <AddIcon fontSize="small" />
+                                        </IconButton>
+                                    </Box>
+
+                                    <Button
+                                        onClick={handleRemove}
+                                        startIcon={<DeleteIcon fontSize="small" />}
+                                        sx={{
+                                            minHeight: 34,
+                                            px: 1.1,
+                                            borderRadius: 999,
+                                            color: '#e53935',
+                                            fontWeight: 600,
+                                            fontSize: '0.74rem',
+                                            backgroundColor: alpha('#e53935', 0.1),
+                                            '&:hover': {
+                                                backgroundColor: alpha('#e53935', 0.17)
+                                            }
+                                        }}
+                                    >
+                                        Retirer
+                                    </Button>
+                                </Box>
+                            </Box>
+                        </Box>
+                    </CardContent>
+                </Card>
+            </Grow>
+        );
+    }
+
     return (
         <Grow in timeout={300 + index * 100}>
             <Card
@@ -134,7 +246,7 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                     borderColor: alpha('#667eea', 0.1),
                     boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
                     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
+                    transform: !isMobile && isHovered ? 'translateY(-4px)' : 'translateY(0)',
                     animation: `${fadeInUp} 0.5s ease-out ${index * 0.1}s both`,
                     overflow: 'hidden',
                     position: 'relative',
@@ -150,10 +262,10 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                     }
                 }}
             >
-                <CardContent sx={{ p: 3 }}>
-                    <Grid container spacing={3} alignItems="center">
+                <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+                    <Grid container spacing={{ xs: 2, md: 3 }} alignItems="center">
                         {/* Image du produit */}
-                        <Grid item xs={12} sm={3} md={2}>
+                        <Grid size={{ xs: 12, sm: 3, md: 2 }}>
                             <Box sx={{
                                 position: 'relative',
                                 borderRadius: 2,
@@ -166,10 +278,10 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                     alt={productName}
                                     sx={{
                                         width: '100%',
-                                        height: 140,
+                                        height: { xs: 180, sm: 140 },
                                         objectFit: 'cover',
                                         transition: 'transform 0.3s ease',
-                                        transform: isHovered ? 'scale(1.05)' : 'scale(1)'
+                                        transform: !isMobile && isHovered ? 'scale(1.05)' : 'scale(1)'
                                     }}
                                 />
                                 <Chip
@@ -189,10 +301,10 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                         </Grid>
 
                         {/* Informations produit */}
-                        <Grid item xs={12} sm={9} md={10}>
+                        <Grid size={{ xs: 12, sm: 9, md: 10 }}>
                             <Grid container spacing={2} alignItems="center">
                                 {/* Nom et description */}
-                                <Grid item xs={12} md={6}>
+                                <Grid size={{ xs: 12, md: 6 }}>
                                     <Typography
                                         variant="h6"
                                         sx={{
@@ -212,7 +324,7 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                     >
                                         Référence: {productId.substring(0, 8).toUpperCase()}
                                     </Typography>
-                                    <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                                    <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap' }}>
                                         <Chip
                                             icon={<VerifiedIcon sx={{ fontSize: 14 }} />}
                                             label="En stock"
@@ -237,7 +349,7 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                 </Grid>
 
                                 {/* Contrôle quantité */}
-                                <Grid item xs={12} md={3}>
+                                <Grid size={{ xs: 12, md: 3 }}>
                                     <Box sx={{
                                         display: 'flex',
                                         alignItems: 'center',
@@ -246,14 +358,16 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                         borderColor: alpha('#667eea', 0.2),
                                         borderRadius: 3,
                                         backgroundColor: '#f8f9ff',
+                                        width: { xs: '100%', md: 'auto' },
                                         py: 0.5,
                                         px: 1
                                     }}>
                                         <IconButton
-                                            size="small"
                                             onClick={() => onDecrement(productId)}
                                             disabled={quantity <= 1}
                                             sx={{
+                                                width: 40,
+                                                height: 40,
                                                 color: quantity <= 1 ? '#bdbdbd' : '#667eea',
                                                 '&:hover': {
                                                     backgroundColor: alpha('#667eea', 0.1)
@@ -267,7 +381,7 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                             variant="h6"
                                             sx={{
                                                 mx: 2,
-                                                minWidth: 24,
+                                                minWidth: 28,
                                                 textAlign: 'center',
                                                 fontWeight: 700,
                                                 color: '#1a237e'
@@ -277,9 +391,10 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                         </Typography>
 
                                         <IconButton
-                                            size="small"
                                             onClick={() => onIncrement(productId)}
                                             sx={{
+                                                width: 40,
+                                                height: 40,
                                                 color: '#667eea',
                                                 '&:hover': {
                                                     backgroundColor: alpha('#667eea', 0.1)
@@ -292,7 +407,7 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                 </Grid>
 
                                 {/* Prix et actions */}
-                                <Grid item xs={12} md={3}>
+                                <Grid size={{ xs: 12, md: 3 }}>
                                     <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
                                         <Typography
                                             variant="h5"
@@ -316,8 +431,9 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                             <Tooltip title="Supprimer">
                                                 <IconButton
                                                     onClick={handleRemove}
-                                                    size="small"
                                                     sx={{
+                                                        width: 40,
+                                                        height: 40,
                                                         color: '#ff4757',
                                                         backgroundColor: alpha('#ff4757', 0.1),
                                                         '&:hover': {
@@ -330,8 +446,9 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                             </Tooltip>
                                             <Tooltip title="Ajouter aux favoris">
                                                 <IconButton
-                                                    size="small"
                                                     sx={{
+                                                        width: 40,
+                                                        height: 40,
                                                         color: '#667eea',
                                                         backgroundColor: alpha('#667eea', 0.1),
                                                         '&:hover': {
@@ -344,8 +461,9 @@ const CartItem = ({ item, index, onUpdate, onRemove, onIncrement, onDecrement })
                                             </Tooltip>
                                             <Tooltip title="Partager">
                                                 <IconButton
-                                                    size="small"
                                                     sx={{
+                                                        width: 40,
+                                                        height: 40,
                                                         color: '#4caf50',
                                                         backgroundColor: alpha('#4caf50', 0.1),
                                                         '&:hover': {
@@ -435,8 +553,10 @@ const EmptyCartState = () => {
                             backgroundColor: '#667eea',
                             color: 'white',
                             fontWeight: 700,
+                            width: { xs: '100%', sm: 'auto' },
                             px: 4,
                             py: 1.5,
+                            minHeight: 44,
                             borderRadius: 2,
                             boxShadow: '0 8px 25px rgba(102, 126, 234, 0.3)',
                             transition: 'all 0.3s ease',
@@ -459,8 +579,10 @@ const EmptyCartState = () => {
                             borderColor: '#667eea',
                             color: '#667eea',
                             fontWeight: 700,
+                            width: { xs: '100%', sm: 'auto' },
                             px: 4,
                             py: 1.5,
+                            minHeight: 44,
                             borderRadius: 2,
                             '&:hover': {
                                 backgroundColor: alpha('#667eea', 0.1),
@@ -478,8 +600,7 @@ const EmptyCartState = () => {
 
 // ========== SECTION RÉSUMÉ COMMANDE ==========
 const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const isMobile = useMediaQuery('(max-width:768px)');
     const { isAuthenticated } = useContext(UserContext);
     const { success, error } = useContext(NotificationContext);
     const navigate = useNavigate();
@@ -499,7 +620,7 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
                 boxShadow: '0 8px 32px rgba(102, 126, 234, 0.1)',
                 backgroundColor: '#ffffff'
             }}>
-                <CardContent sx={{ p: 3 }}>
+                <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                     <Typography
                         variant="h5"
                         sx={{
@@ -543,7 +664,7 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
                             <Typography
                                 variant="h5"
                                 fontWeight={900}
-                                sx={{ color: '#1a237e' }}
+                                sx={{ color: '#1a237e', fontSize: { xs: '1.25rem', md: '1.5rem' } }}
                             >
                                 {grandTotal.toLocaleString('fr-FR')} FCFA
                             </Typography>
@@ -594,6 +715,7 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
                                 color: 'white',
                                 fontWeight: 700,
                                 py: 1.5,
+                                minHeight: 44,
                                 borderRadius: 2,
                                 boxShadow: '0 8px 25px rgba(102, 126, 234, 0.3)',
                                 transition: 'all 0.3s ease',
@@ -627,6 +749,7 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
                                 color: '#ff4757',
                                 fontWeight: 600,
                                 py: 1.5,
+                                minHeight: 44,
                                 borderRadius: 2,
                                 '&:hover': {
                                     backgroundColor: alpha('#ff4757', 0.1),
@@ -651,6 +774,7 @@ const OrderSummary = ({ cartItems, totalAmount, onClearCart, onCheckout }) => {
                                 color: '#667eea',
                                 fontWeight: 600,
                                 py: 1.5,
+                                minHeight: 44,
                                 borderRadius: 2,
                                 '&:hover': {
                                     backgroundColor: alpha('#667eea', 0.1)
@@ -677,7 +801,6 @@ const CartPage = () => {
         incrementItem,
         decrementItem
     } = useContext(CartContext);
-    const theme = useTheme();
     const navigate = useNavigate();
     const { success, error } = useContext(NotificationContext);
     const { isAuthenticated } = useContext(UserContext);
@@ -696,7 +819,7 @@ const CartPage = () => {
         }
     };
 
-    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const isMobile = useMediaQuery('(max-width:768px)');
     const [isClearing, setIsClearing] = useState(false);
 
     const handleRemoveFromCart = async (productId) => {
@@ -758,14 +881,14 @@ const CartPage = () => {
         <Box sx={{
             minHeight: '100vh',
             backgroundColor: '#f8f9ff',
-            pb: 8
+            pb: { xs: 4, md: 8 }
         }}>
             {/* En-tête */}
             <Box sx={{
                 background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                 color: 'white',
-                py: 4,
-                mb: 4
+                py: { xs: 2.5, md: 4 },
+                mb: { xs: 2.5, md: 4 }
             }}>
                 <Container maxWidth="xl">
                     <Box sx={{
@@ -824,6 +947,8 @@ const CartPage = () => {
                                 px: 3,
                                 py: 1,
                                 backdropFilter: 'blur(10px)',
+                                width: { xs: '100%', sm: 'auto' },
+                                minHeight: 44,
                                 '&:hover': {
                                     backgroundColor: 'rgba(255, 255, 255, 0.3)'
                                 }
@@ -837,11 +962,11 @@ const CartPage = () => {
 
             {/* Contenu principal */}
             <Container maxWidth="xl">
-                <Grid container spacing={4}>
+                <Grid container spacing={{ xs: 2.5, md: 4 }}>
                     {/* Liste des articles */}
-                    <Grid item xs={12} lg={8}>
+                    <Grid size={{ xs: 12, lg: 8 }}>
                         <Fade in timeout={500}>
-                            <Box>
+                            <Box sx={{ width: '100%', maxWidth: { xs: 560, lg: '100%' }, mx: { xs: 'auto', lg: 0 } }}>
                                 <Typography
                                     variant="h5"
                                     sx={{
@@ -850,7 +975,9 @@ const CartPage = () => {
                                         color: '#1a237e',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        gap: 1
+                                        gap: 1,
+                                        justifyContent: { xs: 'center', lg: 'flex-start' },
+                                        textAlign: { xs: 'center', lg: 'left' }
                                     }}
                                 >
                                     <ShoppingBagIcon sx={{ color: '#667eea' }} />
@@ -869,43 +996,12 @@ const CartPage = () => {
                                     />
                                 ))}
 
-                                {/* Code promo */}
-                                <Card sx={{
-                                    borderRadius: 3,
-                                    backgroundColor: alpha('#4caf50', 0.05),
-                                    border: `1px solid ${alpha('#4caf50', 0.1)}`,
-                                    mt: 3,
-                                    animation: `${slideInRight} 0.6s ease-out 0.3s both`
-                                }}>
-                                    <CardContent sx={{ p: 3 }}>
-                                        <Box sx={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: 2,
-                                            flexDirection: { xs: 'column', sm: 'row' }
-                                        }}>
-                                            <Box sx={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: 1
-                                            }}>
-                                                <PercentIcon sx={{ color: '#4caf50', fontSize: 28 }} />
-                                                <Typography variant="h6" sx={{ fontWeight: 700, color: '#2e7d32' }}>
-                                                    Code promo disponible
-                                                </Typography>
-                                            </Box>
-                                            <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-                                                Entrez votre code promo à l'étape suivante pour bénéficier d'une réduction
-                                            </Typography>
-                                        </Box>
-                                    </CardContent>
-                                </Card>
                             </Box>
                         </Fade>
                     </Grid>
 
                     {/* Récapitulatif commande */}
-                    <Grid item xs={12} lg={4}>
+                    <Grid size={{ xs: 12, lg: 4 }}>
                         <OrderSummary
                             cartItems={cartItems}
                             totalAmount={totalAmount}
@@ -917,18 +1013,18 @@ const CartPage = () => {
             </Container>
 
             {/* Information sécurité */}
-            <Container maxWidth="xl" sx={{ mt: 6 }}>
+            <Container maxWidth="xl" sx={{ mt: { xs: 3, md: 6 } }}>
                 <Fade in timeout={800}>
                     <Box sx={{
                         backgroundColor: '#ffffff',
                         borderRadius: 3,
-                        p: 3,
+                        p: { xs: 2, md: 3 },
                         border: '1px solid',
                         borderColor: alpha('#667eea', 0.1),
                         boxShadow: '0 4px 20px rgba(0,0,0,0.05)'
                     }}>
                         <Grid container spacing={2} alignItems="center">
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{ xs: 12, md: 4 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <SecurityIcon sx={{ color: '#4caf50', fontSize: 24 }} />
                                     <Typography variant="subtitle1" fontWeight={600}>
@@ -936,7 +1032,7 @@ const CartPage = () => {
                                     </Typography>
                                 </Box>
                             </Grid>
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{ xs: 12, md: 4 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <LocalShippingIcon sx={{ color: '#2196f3', fontSize: 24 }} />
                                     <Typography variant="subtitle1" fontWeight={600}>
@@ -944,7 +1040,7 @@ const CartPage = () => {
                                     </Typography>
                                 </Box>
                             </Grid>
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{ xs: 12, md: 4 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <CheckCircleIcon sx={{ color: '#ff9800', fontSize: 24 }} />
                                     <Typography variant="subtitle1" fontWeight={600}>

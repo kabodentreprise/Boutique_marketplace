@@ -3,9 +3,9 @@ import { Box, Typography, Paper } from '@mui/material';
 
 const SiteDescriptionPage = () => {
     return (
-        <Box sx={{ maxWidth: 800, mx: 'auto', py: 5 }}>
-            <Paper elevation={3} sx={{ p: 4, borderRadius: 2, boxShadow: 3 }}>
-                <Typography variant="h4" sx={{ color: '#264A67', textAlign: 'center', mb: 3, fontWeight: 'bold' }}>
+        <Box sx={{ maxWidth: 800, mx: 'auto', py: { xs: 2, md: 5 }, px: { xs: 1.5, md: 0 } }}>
+            <Paper elevation={3} sx={{ p: { xs: 2, md: 4 }, borderRadius: 2, boxShadow: 3 }}>
+                <Typography variant="h4" sx={{ color: '#264A67', textAlign: 'center', mb: 3, fontWeight: 'bold', fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
                     À propos de K-Store
                 </Typography>
                 <Typography sx={{ color: '#555', fontSize: '1rem', mb: 2 }}>

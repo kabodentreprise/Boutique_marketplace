@@ -95,6 +95,9 @@ const DonPage = () => {
                             })
                         });
                         const donationData = await res.json();
+                        if (!res.ok) {
+                            throw new Error(donationData?.detail || "Erreur lors de l'enregistrement du don.");
+                        }
                         setLastDonation(donationData);
                         setSuccess('Merci pour votre don !');
                         setAmount('');
@@ -130,8 +133,8 @@ const DonPage = () => {
     };
 
     return (
-        <Box sx={{ maxWidth: 500, mx: 'auto', py: 6 }}>
-            <Paper sx={{ p: 4, boxShadow: 3 }}>
+        <Box sx={{ maxWidth: 500, mx: 'auto', py: { xs: 2.5, md: 6 }, px: { xs: 1.5, md: 0 } }}>
+            <Paper sx={{ p: { xs: 2.5, md: 4 }, boxShadow: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                     <VolunteerActivismIcon sx={{ color: '#ff6600', fontSize: 40, mr: 2 }} />
                     <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#264A67' }}>
@@ -151,36 +154,41 @@ const DonPage = () => {
                         value={amount}
                         onChange={e => setAmount(e.target.value)}
                         sx={{ mb: 2 }}
-                        inputProps={{ min: 100 }}
+                        inputProps={{ min: 100, inputMode: 'numeric' }}
                     />
                     <TextField
-                        label="Votre nom (optionnel)"
+                        label="Votre nom *"
+                        required
                         fullWidth
                         value={name}
                         onChange={e => setName(e.target.value)}
                         sx={{ mb: 2 }}
+                        inputProps={{ minLength: 2, maxLength: 100 }}
                     />
                     <TextField
                         label="Votre email (optionnel)"
                         fullWidth
+                        type="email"
                         value={email}
                         onChange={e => setEmail(e.target.value)}
                         sx={{ mb: 2 }}
                     />
                     <TextField
-                        label="Message (optionnel)"
+                        label="Message *"
                         fullWidth
+                        required
                         multiline
                         rows={3}
                         value={message}
                         onChange={e => setMessage(e.target.value)}
                         sx={{ mb: 2 }}
+                        inputProps={{ maxLength: 1000 }}
                     />
                     <Button
                         type="submit"
                         variant="contained"
                         color="primary"
-                        sx={{ background: '#264A67', fontWeight: 'bold', width: '100%', py: 1.5 }}
+                        sx={{ background: '#264A67', fontWeight: 'bold', width: '100%', py: 1.5, minHeight: 44 }}
                         disabled={loading}
                     >
                         {loading ? <CircularProgress size={24} color="inherit" /> : 'Faire le don'}
@@ -193,7 +201,7 @@ const DonPage = () => {
                             <Button
                                 variant="outlined"
                                 color="primary"
-                                sx={{ mt: 1 }}
+                                sx={{ mt: 1, minHeight: 40, width: { xs: '100%', sm: 'auto' } }}
                                 onClick={() => generateDonationInvoice(lastDonation, { token, ...user })}
                             >
                                 Télécharger le reçu

@@ -2,11 +2,9 @@ import React, { useEffect, useState, useContext } from "react";
 import axios from "axios";
 import { UserContext } from "../Context/UserContext";
 import {
-  Box, Typography, Paper, Alert, CircularProgress, List, ListItem,
-  ListItemText, ListItemIcon, Button, Divider, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow
+  Box, Typography, Paper, Alert, CircularProgress, Button, Divider,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow
 } from "@mui/material";
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import ListAltIcon from '@mui/icons-material/ListAlt';
@@ -78,10 +76,11 @@ const MyOrdershistoryPage = () => {
   const paidOrders = orders.filter(
     order => order.status && historyStatuses.includes(order.status.toLowerCase())
   );
+  const formatFcfa = (value) => Number(value || 0).toLocaleString('fr-FR');
 
   return (
-    <Box sx={{ maxWidth: 1000, mx: "auto", mt: 4, mb: 10, px: 2 }}>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: "bold", color: '#264A67' }}>
+    <Box sx={{ maxWidth: 1000, mx: "auto", mt: { xs: 2, md: 4 }, mb: { xs: 4, md: 10 }, px: { xs: 1.5, md: 2 } }}>
+      <Typography variant="h4" sx={{ mb: 3, fontWeight: "bold", color: '#264A67', fontSize: { xs: '1.6rem', md: '2.125rem' } }}>
         Mon Historique de Commandes
       </Typography>
 
@@ -94,18 +93,29 @@ const MyOrdershistoryPage = () => {
       ) : (
         <Box>
           {paidOrders.map((order) => (
-            <Paper key={order.id} sx={{ mb: 4, p: 0, borderRadius: 2, overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+            <Paper
+              key={order.id}
+              sx={{
+                mb: { xs: 3, md: 4.5 },
+                p: 0,
+                borderRadius: 2.8,
+                overflow: 'hidden',
+                border: '1px solid #dfe7f0',
+                boxShadow: '0 8px 22px rgba(28, 52, 84, 0.11)',
+                background: 'linear-gradient(180deg, #ffffff 0%, #fcfdff 100%)'
+              }}
+            >
               {/* Header de la commande */}
-              <Box sx={{ bgcolor: '#f8f9fa', p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee' }}>
+              <Box sx={{ bgcolor: '#f8f9fa', p: { xs: 1.5, md: 2 }, display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, borderBottom: '1px solid #e6ebf2', gap: 1, flexWrap: 'wrap' }}>
                 <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold', fontSize: { xs: '1rem', md: '1.05rem' } }}>
                     Commande #{order.id.slice(0, 8)}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.73rem', md: '0.78rem' } }}>
                     Passée le {new Date(order.created_at).toLocaleString()}
                   </Typography>
                 </Box>
-                <Box sx={{ textAlign: 'right' }}>
+                <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
                   <Typography variant="body2" sx={{
                     px: 2, py: 0.5, borderRadius: 10, bgcolor: order.status === 'livré' ? '#e6fffa' : '#fff9db',
                     color: order.status === 'livré' ? '#2c7a7b' : '#975a16', fontWeight: 'bold', fontSize: '0.75rem'
@@ -115,79 +125,142 @@ const MyOrdershistoryPage = () => {
                 </Box>
               </Box>
 
-              <Box sx={{ p: 3 }}>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, mb: 3 }}>
+              <Box sx={{ p: { xs: 1.5, md: 3 } }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, md: 3 }, mb: { xs: 1.5, md: 2.5 } }}>
                   {/* Info Livraison */}
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+                  <Box sx={{ p: { xs: 1.2, md: 1.5 }, borderRadius: 2, bgcolor: '#fbfcff', border: '1px solid #edf1f7' }}>
+                    <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ display: 'flex', alignItems: 'center', fontSize: { xs: '0.84rem', md: '0.9rem' } }}>
                       <LocalShippingIcon sx={{ fontSize: 18, mr: 1 }} /> Informations de Livraison
                     </Typography>
-                    <Typography variant="body2"><strong>Adresse :</strong> {order.delivery_address || "Non spécifiée"}</Typography>
+                    <Typography variant="body2" sx={{ fontSize: { xs: '0.9rem', md: '0.95rem' } }}>
+                      <strong>Adresse :</strong> {order.delivery_address || "Non spécifiée"}
+                    </Typography>
                     {order.livreur_user && (
-                      <Typography variant="body2" sx={{ mt: 1 }}>
+                      <Typography variant="body2" sx={{ mt: 0.8, fontSize: { xs: '0.88rem', md: '0.95rem' } }}>
                         <strong>Livreur :</strong> {order.livreur_user.prenoms} {order.livreur_user.nom}
                       </Typography>
                     )}
                   </Box>
 
                   {/* Info Paiement */}
-                  <Box sx={{ textAlign: { md: 'right' } }}>
-                    <Typography variant="h5" color="primary" sx={{ fontWeight: 'bold' }}>
-                      {parseInt(order.total).toLocaleString()} FCFA
+                  <Box sx={{ p: { xs: 1.2, md: 1.5 }, borderRadius: 2, bgcolor: '#fbfcff', border: '1px solid #edf1f7', textAlign: { md: 'right' } }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: { xs: '0.75rem', md: '0.8rem' } }}>
+                      Total de la commande
                     </Typography>
-                    <Button
-                      variant="contained"
-                      size="small"
-                      startIcon={<PictureAsPdfIcon />}
-                      onClick={() => generateInvoice(order, user)}
-                      sx={{ mt: 2, bgcolor: '#264A67' }}
-                    >
-                      Télécharger la facture
-                    </Button>
+                    <Typography variant="h5" color="primary" sx={{ fontWeight: 'bold', fontSize: { xs: '1.7rem', md: '1.95rem' } }}>
+                      {formatFcfa(order.total)} FCFA
+                    </Typography>
                   </Box>
                 </Box>
 
-                <Divider sx={{ my: 2 }} />
+                <Divider sx={{ my: { xs: 1.5, md: 2 } }} />
 
                 {/* Articles */}
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
+                <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ mt: { xs: 1.2, md: 2 }, display: 'flex', alignItems: 'center', fontSize: { xs: '0.85rem', md: '0.9rem' } }}>
                   <ListAltIcon sx={{ fontSize: 18, mr: 1 }} /> Articles commandés
                 </Typography>
 
-                <TableContainer component={Box} sx={{ mt: 1 }}>
-                  <Table size="small">
+                <TableContainer
+                  component={Box}
+                  sx={{
+                    mt: 1,
+                    border: '1px solid #edf1f7',
+                    borderRadius: 2,
+                    overflow: 'hidden'
+                  }}
+                >
+                  <Table
+                    size="small"
+                    sx={{
+                      width: '100%',
+                      tableLayout: 'fixed',
+                      '& .MuiTableCell-root': {
+                        borderColor: '#e8edf3'
+                      }
+                    }}
+                  >
                     <TableHead>
                       <TableRow sx={{ bgcolor: '#fdfdfd' }}>
-                        <TableCell sx={{ fontWeight: 'bold' }}>Produit</TableCell>
-                        <TableCell align="center" sx={{ fontWeight: 'bold' }}>Qté</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 'bold' }}>Prix Unit.</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 'bold' }}>Total</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', py: 1.2, width: { xs: '40%', md: '44%' }, fontSize: { xs: '0.82rem', md: '0.9rem' } }}>Produit</TableCell>
+                        <TableCell align="center" sx={{ fontWeight: 'bold', py: 1.2, width: { xs: '12%', md: '12%' }, fontSize: { xs: '0.82rem', md: '0.9rem' } }}>Qté</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 'bold', py: 1.2, width: { xs: '24%', md: '22%' }, fontSize: { xs: '0.82rem', md: '0.9rem' } }}>Prix Unit.</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 'bold', py: 1.2, width: { xs: '24%', md: '22%' }, fontSize: { xs: '0.82rem', md: '0.9rem' } }}>Total</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {order.items && order.items.map((item, idx) => (
-                        <TableRow key={idx}>
-                          <TableCell>{item.produit?.name || "Produit inconnu"}</TableCell>
-                          <TableCell align="center">{item.quantity}</TableCell>
-                          <TableCell align="right">{parseInt(item.produit?.price || 0).toLocaleString()} FCFA</TableCell>
-                          <TableCell align="right">{(item.quantity * (item.produit?.price || 0)).toLocaleString()} FCFA</TableCell>
+                        <TableRow key={idx} sx={{ '&:nth-of-type(odd)': { bgcolor: '#fcfdff' } }}>
+                          <TableCell sx={{ py: 1.1 }}>
+                            <Typography
+                              sx={{
+                                fontSize: { xs: '0.84rem', md: '0.92rem' },
+                                fontWeight: 600,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap'
+                              }}
+                              title={item.produit?.name || "Produit inconnu"}
+                            >
+                              {item.produit?.name || "Produit inconnu"}
+                            </Typography>
+                          </TableCell>
+                          <TableCell align="center" sx={{ py: 1.1, fontSize: { xs: '0.84rem', md: '0.92rem' } }}>
+                            {item.quantity}
+                          </TableCell>
+                          <TableCell align="right" sx={{ py: 1.1, fontSize: { xs: '0.84rem', md: '0.92rem' } }}>
+                            {formatFcfa(item.produit?.price || 0)} FCFA
+                          </TableCell>
+                          <TableCell align="right" sx={{ py: 1.1, fontWeight: 700, fontSize: { xs: '0.84rem', md: '0.92rem' } }}>
+                            {formatFcfa((item.quantity || 0) * Number(item.produit?.price || 0))} FCFA
+                          </TableCell>
                         </TableRow>
                       ))}
-                      {/* Ligne Livraison */}
-                      <TableRow sx={{ bgcolor: '#f9f9f9' }}>
-                        <TableCell colSpan={3} sx={{ fontWeight: 'bold' }}>Frais de Livraison</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 'bold' }}>{parseInt(order.shipping_cost || 0).toLocaleString()} FCFA</TableCell>
+                      <TableRow sx={{ bgcolor: '#f7f9fc' }}>
+                        <TableCell colSpan={3} sx={{ fontWeight: 'bold', py: 1.1, fontSize: { xs: '0.86rem', md: '0.95rem' } }}>Frais de Livraison</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 'bold', py: 1.1, fontSize: { xs: '0.86rem', md: '0.95rem' } }}>
+                          {formatFcfa(order.shipping_cost || 0)} FCFA
+                        </TableCell>
                       </TableRow>
-                      {/* Ligne Total Final */}
-                      <TableRow sx={{ bgcolor: '#eee' }}>
-                        <TableCell colSpan={3} sx={{ fontWeight: 'bold', fontSize: '1rem' }}>TOTAL PAYÉ</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '1rem', color: '#264A67' }}>
-                          {parseInt(order.total).toLocaleString()} FCFA
+                      <TableRow sx={{ bgcolor: '#eef3f8' }}>
+                        <TableCell colSpan={3} sx={{ fontWeight: 'bold', py: 1.2, fontSize: { xs: '0.95rem', md: '1rem' } }}>TOTAL PAYÉ</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 900, py: 1.2, color: '#264A67', fontSize: { xs: '0.98rem', md: '1.05rem' } }}>
+                          {formatFcfa(order.total)} FCFA
                         </TableCell>
                       </TableRow>
                     </TableBody>
                   </Table>
                 </TableContainer>
+
+                <Divider sx={{ my: { xs: 1.6, md: 2 } }} />
+                <Box
+                  sx={{
+                    p: { xs: 1.25, md: 1.6 },
+                    borderRadius: 2,
+                    border: '1px solid #dfe8f2',
+                    bgcolor: '#f9fbff'
+                  }}
+                >
+                  <Typography sx={{ fontSize: { xs: '0.8rem', md: '0.86rem' }, color: 'text.secondary', mb: 1 }}>
+                    Facture complète: références de commande, détails de livraison, articles, frais et total.
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    startIcon={<PictureAsPdfIcon />}
+                    onClick={() => generateInvoice(order, user)}
+                    sx={{
+                      bgcolor: '#264A67',
+                      minHeight: 46,
+                      px: { xs: 1.5, md: 2.2 },
+                      width: '100%',
+                      fontSize: { xs: '0.9rem', md: '0.95rem' },
+                      fontWeight: 700,
+                      borderRadius: 2,
+                      '&:hover': { bgcolor: '#1e3d56' }
+                    }}
+                  >
+                    Télécharger la facture
+                  </Button>
+                </Box>
               </Box>
             </Paper>
           ))}

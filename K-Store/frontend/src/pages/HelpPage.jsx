@@ -3,8 +3,8 @@ import { Container, Typography, List, ListItem, ListItemText, Divider, Box, Link
 import { Link as RouterLink } from "react-router-dom";
 
 const HelpPage = () => (
-    <Container maxWidth="md" sx={{ mt: 6, mb: 8 }}>
-        <Typography variant="h4" fontWeight="bold" align="center" sx={{ mb: 4, color: "#8B4513" }}>
+    <Container maxWidth="md" sx={{ mt: { xs: 2, md: 6 }, mb: { xs: 4, md: 8 }, px: { xs: 1.5, md: 3 } }}>
+        <Typography variant="h4" fontWeight="bold" align="center" sx={{ mb: 3, color: "#8B4513", fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
             Aide & Guide d'utilisation - Client
         </Typography>
         <Box sx={{ mb: 3 }}>

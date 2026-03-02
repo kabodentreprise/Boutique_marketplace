@@ -20,7 +20,8 @@ import {
   Paper,
   Snackbar,
   Chip,
-  Avatar
+  Avatar,
+  useMediaQuery
 } from '@mui/material';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -52,6 +53,7 @@ const ProductDetailPage = () => {
   const { user, token } = useContext(UserContext);
   const { addToCart } = useContext(CartContext);
   const { isFavorite, toggleFavorite, loading: favoriteLoading } = useFavorites();
+  const isMobile = useMediaQuery('(max-width:768px)');
 
   const API_PRODUCT_URL = import.meta.env.VITE_API_PRODUCT_URL;
   const API_CART_URL = import.meta.env.VITE_API_CART_URL;
@@ -324,9 +326,9 @@ const ProductDetailPage = () => {
   }
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', py: 4, px: { xs: 2, md: 4 } }}>
+    <Box sx={{ maxWidth: 1200, mx: 'auto', py: { xs: 2, md: 4 }, px: { xs: 1.5, md: 4 } }}>
       {/* Grille principale - CORRECTION: Utiliser Grid2 avec system props */}
-      <Grid container spacing={4}>
+      <Grid container spacing={{ xs: 2, md: 4 }}>
         {/* Image du produit */}
         <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{
@@ -341,7 +343,7 @@ const ProductDetailPage = () => {
               image={getImageUrl(product.image_url)}
               alt={product.name}
               sx={{
-                height: { xs: 300, md: 400 },
+                height: { xs: 250, md: 400 },
                 objectFit: 'cover',
                 background: 'linear-gradient(45deg, #f5f5f5, #e0e0e0)'
               }}
@@ -357,7 +359,7 @@ const ProductDetailPage = () => {
           <Card sx={{
             boxShadow: 3,
             borderRadius: 3,
-            p: 3,
+            p: { xs: 2, md: 3 },
             height: 'fit-content'
           }}>
             <CardContent sx={{ p: 0 }}>
@@ -366,6 +368,7 @@ const ProductDetailPage = () => {
                 <Typography variant="h4" sx={{
                   fontWeight: 'bold',
                   color: '#264A67',
+                  fontSize: { xs: '1.6rem', md: '2.125rem' },
                   flex: 1
                 }}>
                   {product.name}
@@ -380,7 +383,9 @@ const ProductDetailPage = () => {
                     sx={{
                       border: '2px solid',
                       borderColor: isFavorite(id) ? 'error.main' : 'grey.400',
-                      p: 1.5,
+                      p: 1.25,
+                      width: 44,
+                      height: 44,
                       ml: 2
                     }}
                   >
@@ -452,7 +457,7 @@ const ProductDetailPage = () => {
               )}
 
               {/* Actions */}
-              <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', flexDirection: { xs: 'column', sm: 'row' } }}>
                 <Button
                   variant="contained"
                   size="large"
@@ -462,8 +467,10 @@ const ProductDetailPage = () => {
                     fontWeight: 'bold',
                     px: 4,
                     py: 1.5,
+                    minHeight: 44,
+                    width: { xs: '100%', sm: 'auto' },
                     flex: 1,
-                    minWidth: '200px',
+                    minWidth: { xs: 0, sm: '200px' },
                     '&:hover': {
                       backgroundColor: '#1a365d'
                     }
@@ -497,7 +504,7 @@ const ProductDetailPage = () => {
 
         {/* Résumé des notes */}
         {reviews.length > 0 && (
-          <Paper sx={{ p: 3, mb: 3, borderRadius: 2 }}>
+          <Paper sx={{ p: { xs: 2, md: 3 }, mb: 3, borderRadius: 2 }}>
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Box sx={{ textAlign: 'center' }}>
@@ -543,8 +550,8 @@ const ProductDetailPage = () => {
         {reviews.length > 0 ? (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {reviews.map((review, index) => (
-              <Paper key={review.id || index} sx={{ p: 3, borderRadius: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+              <Paper key={review.id || index} sx={{ p: { xs: 2, md: 3 }, borderRadius: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1, gap: 1, flexWrap: 'wrap' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Avatar sx={{ width: 32, height: 32, bgcolor: '#264A67' }}>
                       {review.user_name?.charAt(0)?.toUpperCase() || 'U'}
@@ -556,7 +563,7 @@ const ProductDetailPage = () => {
                       <Rating value={review.rating} readOnly size="small" />
                     </Box>
                   </Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
                     {review.created_at ? new Date(review.created_at).toLocaleDateString('fr-FR') : 'Date inconnue'}
                   </Typography>
                 </Box>
@@ -586,7 +593,7 @@ const ProductDetailPage = () => {
           }}>
             💬 Donner votre avis
           </Typography>
-          <Paper sx={{ p: 3, borderRadius: 2 }}>
+          <Paper sx={{ p: { xs: 2, md: 3 }, borderRadius: 2 }}>
             <Box component="form" onSubmit={handleReviewSubmit}>
               <Box sx={{ mb: 2 }}>
                 <Typography variant="body1" sx={{ mb: 1, fontWeight: 'medium' }}>Votre note :</Typography>
@@ -617,6 +624,8 @@ const ProductDetailPage = () => {
                   backgroundColor: '#264A67',
                   fontWeight: 'bold',
                   px: 4,
+                  minHeight: 44,
+                  width: { xs: '100%', sm: 'auto' },
                   '&:disabled': {
                     backgroundColor: 'grey.300'
                   }

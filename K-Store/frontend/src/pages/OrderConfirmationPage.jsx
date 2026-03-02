@@ -13,8 +13,8 @@ const OrderConfirmationPage = () => {
     const { user } = useContext(UserContext);
 
     return (
-        <Container maxWidth="sm" sx={{ py: 8 }}>
-            <Paper elevation={3} sx={{ p: 5, textAlign: 'center', borderRadius: 2 }}>
+        <Container maxWidth="sm" sx={{ py: { xs: 3, md: 8 }, px: { xs: 1.5, md: 3 } }}>
+            <Paper elevation={3} sx={{ p: { xs: 2.5, md: 5 }, textAlign: 'center', borderRadius: 2 }}>
                 <CheckCircle sx={{ fontSize: 80, color: 'success.main', mb: 2 }} />
 
                 <Typography variant="h4" fontWeight="bold" gutterBottom>
@@ -47,6 +47,7 @@ const OrderConfirmationPage = () => {
                             size="large"
                             startIcon={<LocalShipping />}
                             onClick={() => navigate(`/suivre-commande`)}
+                            sx={{ minHeight: 44 }}
                         >
                             Suivre ma commande
                         </Button>
@@ -59,6 +60,7 @@ const OrderConfirmationPage = () => {
                             color="primary"
                             startIcon={<PictureAsPdfIcon />}
                             onClick={() => generateInvoice(order, user)}
+                            sx={{ minHeight: 44 }}
                         >
                             Télécharger la facture (PDF)
                         </Button>
@@ -69,6 +71,7 @@ const OrderConfirmationPage = () => {
                         size="large"
                         startIcon={<Store />}
                         onClick={() => navigate('/')}
+                        sx={{ minHeight: 44 }}
                     >
                         Continuer mes achats
                     </Button>

@@ -397,7 +397,7 @@ const AdminReviewsPage = () => {
 
     return (
         <Box sx={{
-            p: { xs: 2, sm: 3, md: 4 },
+            p: { xs: 1.25, sm: 2.5, md: 4 },
             maxWidth: 1400,
             mx: 'auto',
             minHeight: '100vh',
@@ -405,8 +405,8 @@ const AdminReviewsPage = () => {
         }}>
             {/* Header Section */}
             <GlassCard sx={{
-                p: 4,
-                mb: 5,
+                p: { xs: 2, sm: 3, md: 4 },
+                mb: { xs: 3, md: 5 },
                 background: 'linear-gradient(135deg, #264A67 0%, #3A6D8C 100%)',
                 color: 'white',
                 position: 'relative',
@@ -450,7 +450,7 @@ const AdminReviewsPage = () => {
                             </Typography>
                         </Box>
 
-                        <Stack direction="row" spacing={2}>
+                        <Stack direction="row" spacing={1.25} flexWrap="wrap">
                             <Tooltip title="Actualiser les données">
                                 <IconButton
                                     onClick={fetchModerationQueue}
@@ -556,7 +556,7 @@ const AdminReviewsPage = () => {
 
             {/* Controls Bar */}
             <GlassCard sx={{
-                p: 3,
+                p: { xs: 2, sm: 3 },
                 mb: 4,
                 opacity: 0,
                 animation: `${fadeInUp} 0.6s ease-out forwards`
@@ -564,7 +564,7 @@ const AdminReviewsPage = () => {
                 <Grid container spacing={2} alignItems="center">
                     <Grid item xs={12} md={8}>
                         <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-                            <FormControl size="small" sx={{ minWidth: 180 }}>
+                            <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 180 } }}>
                                 <InputLabel>Filtrer par note</InputLabel>
                                 <Select
                                     value={filterRating}
@@ -581,7 +581,7 @@ const AdminReviewsPage = () => {
                                 </Select>
                             </FormControl>
 
-                            <FormControl size="small" sx={{ minWidth: 180 }}>
+                            <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 180 } }}>
                                 <InputLabel>Trier par</InputLabel>
                                 <Select
                                     value={sortBy}
@@ -607,7 +607,7 @@ const AdminReviewsPage = () => {
                     </Grid>
 
                     <Grid item xs={12} md={4}>
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                        <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-start', md: 'flex-end' }, gap: 1 }}>
                             <Alert severity="info" sx={{
                                 borderRadius: 2,
                                 py: 0.5,
@@ -669,11 +669,13 @@ const AdminReviewsPage = () => {
                 animation: `${fadeInUp} 0.6s ease-out 0.2s forwards`
             }}>
                 <Box sx={{
-                    p: 3,
+                    p: { xs: 2, sm: 3 },
                     borderBottom: `1px solid ${alpha('#000', 0.05)}`,
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
+                    alignItems: { xs: 'flex-start', sm: 'center' },
+                    justifyContent: 'space-between',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    gap: 1
                 }}>
                     <Typography variant="h6" sx={{
                         fontWeight: 700,
@@ -731,7 +733,7 @@ const AdminReviewsPage = () => {
                         </Button>
                     </Box>
                 ) : (
-                    <Box sx={{ p: 3 }}>
+                    <Box sx={{ p: { xs: 2, sm: 3 } }}>
                         <Grid container spacing={3}>
                             {filteredReviews.map((rev, index) => {
                                 const ratingColor = getRatingColor(rev.rating);
@@ -1007,6 +1009,7 @@ const AdminReviewsPage = () => {
                                                     borderTop: `1px solid ${alpha('#000', 0.1)}`,
                                                     display: 'flex',
                                                     justifyContent: 'flex-end',
+                                                    flexDirection: { xs: 'column', sm: 'row' },
                                                     gap: 2
                                                 }}>
                                                     <Button
@@ -1016,6 +1019,7 @@ const AdminReviewsPage = () => {
                                                             borderColor: '#2196f3',
                                                             color: '#2196f3',
                                                             borderRadius: 2,
+                                                            width: { xs: '100%', sm: 'auto' },
                                                             px: 3,
                                                             '&:hover': {
                                                                 borderColor: '#1976d2',
@@ -1033,6 +1037,7 @@ const AdminReviewsPage = () => {
                                                             background: 'linear-gradient(135deg, #f44336 0%, #d32f2f 100%)',
                                                             color: 'white',
                                                             borderRadius: 2,
+                                                            width: { xs: '100%', sm: 'auto' },
                                                             px: 3,
                                                             fontWeight: 'bold',
                                                             '&:hover': {
@@ -1100,7 +1105,7 @@ const AdminReviewsPage = () => {
                     <WarningIcon />
                     Confirmer la suppression
                 </DialogTitle>
-                <DialogContent sx={{ p: 4 }}>
+                <DialogContent sx={{ p: { xs: 2, sm: 4 } }}>
                     {reviewToDelete && (
                         <>
                             <Typography variant="body1" sx={{ mb: 2 }}>
@@ -1150,13 +1155,14 @@ const AdminReviewsPage = () => {
                         </>
                     )}
                 </DialogContent>
-                <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(0,0,0,0.1)' }}>
+                <DialogActions sx={{ p: { xs: 2, sm: 3 }, borderTop: '1px solid rgba(0,0,0,0.1)', flexDirection: { xs: 'column', sm: 'row' } }}>
                     <Button
                         onClick={handleCancelDelete}
                         sx={{
                             color: 'text.secondary',
                             fontWeight: 600,
                             borderRadius: 2,
+                            width: { xs: '100%', sm: 'auto' },
                             px: 4,
                             py: 1
                         }}
@@ -1173,6 +1179,7 @@ const AdminReviewsPage = () => {
                             background: 'linear-gradient(135deg, #f44336 0%, #d32f2f 100%)',
                             color: 'white',
                             fontWeight: 'bold',
+                            width: { xs: '100%', sm: 'auto' },
                             px: 4,
                             py: 1,
                             borderRadius: 2,

@@ -20,7 +20,8 @@ import {
   Backdrop,
   DialogTitle,
   DialogContentText,
-  DialogActions
+  DialogActions,
+  useMediaQuery
 } from "@mui/material";
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import PaymentIcon from '@mui/icons-material/Payment';
@@ -49,6 +50,7 @@ const getStatusDisplayName = (status) => {
 
 const SuivreOrderPages = () => {
   const { user, loading } = useContext(UserContext);
+  const isMobile = useMediaQuery('(max-width:768px)');
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -160,8 +162,8 @@ const SuivreOrderPages = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 800, mx: "auto", mt: 4, px: 2 }}>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: "bold" }}>
+    <Box sx={{ maxWidth: 800, mx: "auto", mt: { xs: 2, md: 4 }, px: { xs: 1.5, md: 2 }, mb: { xs: 4, md: 0 } }}>
+      <Typography variant="h4" sx={{ mb: 3, fontWeight: "bold", fontSize: { xs: '1.6rem', md: '2.125rem' } }}>
         Suivi de vos commandes
       </Typography>
 
@@ -210,7 +212,7 @@ const SuivreOrderPages = () => {
             };
 
             return (
-              <Paper key={order.id} sx={{ mb: 4, p: 3, borderLeft: isPending ? '6px solid #ff9800' : (isCancelled ? '6px solid #f44336' : '6px solid #4caf50'), borderRadius: 2 }}>
+              <Paper key={order.id} sx={{ mb: 3, p: { xs: 2, md: 3 }, borderLeft: isPending ? '6px solid #ff9800' : (isCancelled ? '6px solid #f44336' : '6px solid #4caf50'), borderRadius: 2 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap' }}>
                   <Box>
                     <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
@@ -252,7 +254,7 @@ const SuivreOrderPages = () => {
                 </Box>
                 {/* Stepper de progression (Si pas en attente ou annulé) */}
                 {!isPending && !isCancelled && (
-                  <Box sx={{ width: '100%', mb: 3, mt: 1 }}>
+                  <Box sx={{ width: '100%', mb: 3, mt: 1, overflowX: 'auto' }}>
                     <Stepper activeStep={activeStep} alternativeLabel>
                       {steps.map((label) => (
                         <Step key={label}>
@@ -264,10 +266,10 @@ const SuivreOrderPages = () => {
                 )}
 
                 {/* Boutons d'action */}
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2, alignItems: 'center', gap: 1 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2, alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                   {isPending && !isProcessingPayment && !showSuccessDialog && (
                     <FedaCheckoutButton options={checkoutOptions}>
-                      <Button variant="contained" color="warning" startIcon={<PaymentIcon />}>
+                      <Button variant="contained" color="warning" startIcon={<PaymentIcon />} sx={{ minHeight: 44, width: { xs: '100%', sm: 'auto' } }}>
                         Finaliser commande
                       </Button>
                     </FedaCheckoutButton>
@@ -285,7 +287,7 @@ const SuivreOrderPages = () => {
                       color="success"
                       startIcon={<LocalShippingIcon />}
                       onClick={() => handleMarkAsDelivered(order.id)}
-                      sx={{ mr: 1 }}
+                      sx={{ mr: 1, minHeight: 44, width: { xs: '100%', sm: 'auto' } }}
                     >
                       Confirmer la réception
                     </Button>
@@ -320,6 +322,7 @@ const SuivreOrderPages = () => {
       <Dialog
         open={showSuccessDialog}
         onClose={() => setShowSuccessDialog(false)}
+        fullScreen={isMobile}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
       >

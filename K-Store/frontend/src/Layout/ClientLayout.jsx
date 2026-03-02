@@ -7,7 +7,8 @@ import { CategoryContext } from "../Context/CategoryContext";
 import {
     AppBar, Toolbar, TextField, InputAdornment, IconButton, Box, Container,
     Typography, Menu, MenuItem, Badge, Tooltip, Button, Divider, Fade,
-    useScrollTrigger, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText
+    useScrollTrigger, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
+    useMediaQuery
 } from "@mui/material";
 
 // Icons
@@ -39,6 +40,7 @@ const ClientLayout = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [footerData, setFooterData] = useState(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const isMobile = useMediaQuery('(max-width:768px)');
 
     const trigger = useScrollTrigger({ disableHysteresis: true, threshold: 50 });
 
@@ -90,12 +92,23 @@ const ClientLayout = () => {
             >
                 <Container maxWidth="xl">
                     <Toolbar sx={{ flexDirection: 'column', py: { xs: 1, md: 1.5 }, px: '0 !important' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: { xs: 2, md: 4 } }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: { xs: 1, md: 4 } }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                {isMobile && (
+                                    <IconButton
+                                        onClick={toggleDrawer(true)}
+                                        sx={{ color: '#fff', backgroundColor: 'rgba(255,255,255,0.12)' }}
+                                        aria-label="Ouvrir le menu des catégories"
+                                    >
+                                        <MenuIcon />
+                                    </IconButton>
+                                )}
 
-                            {/* Logo */}
-                            <Typography variant="h5" sx={{ fontWeight: 900, letterSpacing: '-1.5px', color: '#fff', cursor: 'pointer', fontFamily: "'Inter', sans-serif" }} onClick={() => navigate('/')}>
-                                K<span style={{ color: '#ff6600' }}>-</span>STORE
-                            </Typography>
+                                {/* Logo */}
+                                <Typography variant="h5" sx={{ fontWeight: 900, letterSpacing: '-1.5px', color: '#fff', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: { xs: '1.3rem', md: '1.5rem' } }} onClick={() => navigate('/')}>
+                                    K<span style={{ color: '#ff6600' }}>-</span>STORE
+                                </Typography>
+                            </Box>
 
                             {/* Recherche Premium */}
                             <Box sx={{ flex: 1, maxWidth: 650, display: { xs: 'none', md: 'block' } }}>
@@ -111,11 +124,11 @@ const ClientLayout = () => {
                             {/* Actions Icons */}
                             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                                 <Tooltip title="Faire un don">
-                                    <IconButton component={Link} to="/don" sx={{ color: '#fff' }}><VolunteerActivismIcon /></IconButton>
+                                    <IconButton component={Link} to="/don" sx={{ color: '#fff', display: { xs: 'none', md: 'inline-flex' } }}><VolunteerActivismIcon /></IconButton>
                                 </Tooltip>
 
                                 <Tooltip title="Mes favoris">
-                                    <IconButton component={Link} to="/favorites" sx={{ color: '#fff' }}><FavoriteBorderIcon /></IconButton>
+                                    <IconButton component={Link} to="/favorites" sx={{ color: '#fff', display: { xs: 'none', md: 'inline-flex' } }}><FavoriteBorderIcon /></IconButton>
                                 </Tooltip>
 
                                 <Tooltip title="Mon panier">
@@ -126,7 +139,7 @@ const ClientLayout = () => {
                                     </IconButton>
                                 </Tooltip>
 
-                                <Divider orientation="vertical" flexItem sx={{ bgcolor: 'rgba(255,255,255,0.2)', mx: 1, height: 24, alignSelf: 'center' }} />
+                                {!isMobile && <Divider orientation="vertical" flexItem sx={{ bgcolor: 'rgba(255,255,255,0.2)', mx: 1, height: 24, alignSelf: 'center' }} />}
 
                                 <IconButton onClick={handleMenuOpen} sx={{ color: '#fff', border: '1px solid rgba(255,255,255,0.3)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}>
                                     <AccountCircleOutlinedIcon />
@@ -134,15 +147,39 @@ const ClientLayout = () => {
                             </Box>
                         </Box>
 
+                        {isMobile && (
+                            <Box sx={{ mt: 1.5, width: '100%' }}>
+                                <TextField
+                                    fullWidth
+                                    size="small"
+                                    placeholder="Rechercher un produit..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onKeyDown={handleSearchSubmit}
+                                    InputProps={{
+                                        startAdornment: <InputAdornment position="start"><SearchIcon sx={{ color: '#264A67' }} /></InputAdornment>,
+                                        sx: { backgroundColor: '#fff', borderRadius: '10px', '& fieldset': { border: 'none' } }
+                                    }}
+                                />
+                            </Box>
+                        )}
+
                         {/* ROW 2: Categories Bar */}
-                        <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', mt: 2, gap: 2 }}>
-                            <Button onClick={toggleDrawer(true)} startIcon={<MenuIcon />} sx={{ color: '#fff', textTransform: 'none', fontWeight: 700, bgcolor: 'rgba(255,255,255,0.1)', px: 2, borderRadius: '8px' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', mt: { xs: 1.25, md: 2 }, gap: 1.5 }}>
+                            <Button onClick={toggleDrawer(true)} startIcon={<MenuIcon />} sx={{ color: '#fff', textTransform: 'none', fontWeight: 700, bgcolor: 'rgba(255,255,255,0.1)', px: 2, borderRadius: '8px', display: { xs: 'none', md: 'inline-flex' } }}>
                                 Tous nos rayons
+                            </Button>
+                            <Button
+                                onClick={toggleDrawer(true)}
+                                startIcon={<CategoryOutlinedIcon />}
+                                sx={{ color: '#fff', textTransform: 'none', fontWeight: 700, bgcolor: 'rgba(255,255,255,0.1)', px: 2, borderRadius: '8px', display: { xs: 'inline-flex', md: 'none' }, minWidth: 'auto' }}
+                            >
+                                Rayons
                             </Button>
                             <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', flexGrow: 1, '&::-webkit-scrollbar': { display: 'none' } }}>
                                 {categories.map(c => (
                                     <Button key={c.id} onClick={() => navigate(`/?category=${encodeURIComponent(c.name)}`)}
-                                        sx={{ whiteSpace: 'nowrap', textTransform: 'none', color: 'rgba(255,255,255,0.8)', fontSize: '0.85rem', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.05)' } }}>
+                                        sx={{ whiteSpace: 'nowrap', textTransform: 'none', color: 'rgba(255,255,255,0.9)', fontSize: { xs: '0.76rem', md: '0.85rem' }, px: { xs: 1.1, md: 1.5 }, minHeight: { xs: 34, md: 40 }, minWidth: 'auto', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.05)' } }}>
                                         {c.name}
                                     </Button>
                                 ))}
@@ -159,6 +196,27 @@ const ClientLayout = () => {
                         <Typography variant="h6" sx={{ fontWeight: 800, color: '#264A67' }}>EXPLORER</Typography>
                         <IconButton onClick={toggleDrawer(false)}><CloseIcon /></IconButton>
                     </Box>
+                    <List sx={{ mb: 2 }}>
+                        <ListItem disablePadding sx={{ mb: 1 }}>
+                            <ListItemButton component={Link} to="/cart" onClick={() => setIsDrawerOpen(false)} sx={{ borderRadius: '12px' }}>
+                                <ListItemIcon sx={{ minWidth: 40, color: '#264A67' }}><ShoppingCartOutlinedIcon /></ListItemIcon>
+                                <ListItemText primary="Mon panier" primaryTypographyProps={{ fontWeight: 600 }} />
+                            </ListItemButton>
+                        </ListItem>
+                        <ListItem disablePadding sx={{ mb: 1 }}>
+                            <ListItemButton component={Link} to="/favorites" onClick={() => setIsDrawerOpen(false)} sx={{ borderRadius: '12px' }}>
+                                <ListItemIcon sx={{ minWidth: 40, color: '#264A67' }}><FavoriteBorderIcon /></ListItemIcon>
+                                <ListItemText primary="Mes favoris" primaryTypographyProps={{ fontWeight: 600 }} />
+                            </ListItemButton>
+                        </ListItem>
+                        <ListItem disablePadding sx={{ mb: 1 }}>
+                            <ListItemButton component={Link} to="/don" onClick={() => setIsDrawerOpen(false)} sx={{ borderRadius: '12px' }}>
+                                <ListItemIcon sx={{ minWidth: 40, color: '#264A67' }}><VolunteerActivismIcon /></ListItemIcon>
+                                <ListItemText primary="Faire un don" primaryTypographyProps={{ fontWeight: 600 }} />
+                            </ListItemButton>
+                        </ListItem>
+                    </List>
+                    <Divider sx={{ mb: 2 }} />
                     <List>
                         {categories.map((c) => (
                             <ListItem key={c.id} disablePadding sx={{ mb: 1 }}>
@@ -181,7 +239,14 @@ const ClientLayout = () => {
                 onClose={handleMenuClose}
                 TransitionComponent={Fade}
                 PaperProps={{
-                    sx: { mt: 1.5, borderRadius: '16px', minWidth: 250, boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }
+                    sx: {
+                        mt: 1.5,
+                        borderRadius: '16px',
+                        minWidth: { xs: 220, sm: 250 },
+                        width: { xs: 'calc(100vw - 24px)', sm: 'auto' },
+                        maxWidth: 320,
+                        boxShadow: '0 10px 30px rgba(0,0,0,0.1)'
+                    }
                 }}
             >
                 {isAuthenticated && user ? (
@@ -216,8 +281,8 @@ const ClientLayout = () => {
             </Menu>
 
             {/* --- MAIN CONTENT AVEC TRANSITION --- */}
-            <Box component="main" sx={{ flex: 1, py: { xs: 2, md: 5 } }}>
-                <Container maxWidth="xl">
+            <Box component="main" sx={{ flex: 1, py: { xs: 1.5, md: 5 } }} className="mobile-page-shell">
+                <Container maxWidth="xl" sx={{ px: { xs: 0, md: 3 } }}>
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={location.pathname}
@@ -233,38 +298,38 @@ const ClientLayout = () => {
             </Box>
 
             {/* --- FOOTER --- */}
-            <Box component="footer" sx={{ bgcolor: '#1A3348', color: '#fff', pt: 8, pb: 4 }}>
+            <Box component="footer" sx={{ bgcolor: '#1A3348', color: '#fff', pt: { xs: 2.5, md: 8 }, pb: { xs: 2.5, md: 4 }, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
                 <Container maxWidth="xl">
-                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 1fr' }, gap: 8, mb: 6 }}>
-                        <Box>
-                            <Typography variant="h5" sx={{ fontWeight: 900, mb: 2 }}>K-STORE</Typography>
-                            <Typography variant="body2" sx={{ opacity: 0.6, lineHeight: 1.8, maxWidth: 350 }}>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 1fr' }, gap: { xs: 2, md: 8 }, mb: { xs: 2.5, md: 6 } }}>
+                        <Box sx={{ p: { xs: 1.5, md: 0 }, borderRadius: { xs: 2, md: 0 }, bgcolor: { xs: 'rgba(255,255,255,0.03)', md: 'transparent' } }}>
+                            <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, fontSize: { xs: '1.22rem', md: '1.5rem' } }}>K-STORE</Typography>
+                            <Typography variant="body2" sx={{ opacity: 0.75, lineHeight: 1.65, maxWidth: 350, fontSize: { xs: '0.92rem', md: '0.875rem' } }}>
                                 La référence e-commerce pour une expérience d'achat fluide et sécurisée. Qualité premium garantie.
                             </Typography>
                         </Box>
-                        <Box>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 3 }}>Navigation</Typography>
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, opacity: 0.7 }}>
-                                <Link to="/help" style={{ color: 'inherit', textDecoration: 'none' }}>Aide & Support</Link>
-                                <Link to="/suivre-commande" style={{ color: 'inherit', textDecoration: 'none' }}>Suivi de colis</Link>
-                                <Link to="/don" style={{ color: 'inherit', textDecoration: 'none' }}>Faire un don</Link>
+                        <Box sx={{ p: { xs: 1.5, md: 0 }, borderRadius: { xs: 2, md: 0 }, bgcolor: { xs: 'rgba(255,255,255,0.03)', md: 'transparent' } }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: { xs: 1.25, md: 3 } }}>Navigation</Typography>
+                            <Box sx={{ display: 'flex', flexDirection: { xs: 'row', md: 'column' }, flexWrap: 'wrap', gap: { xs: 1, md: 1.5 }, opacity: 0.82 }}>
+                                <Link to="/help" style={{ color: 'inherit', textDecoration: 'none', padding: isMobile ? '6px 10px' : 0, border: isMobile ? '1px solid rgba(255,255,255,0.2)' : 'none', borderRadius: isMobile ? '999px' : 0 }}>Aide & Support</Link>
+                                <Link to="/suivre-commande" style={{ color: 'inherit', textDecoration: 'none', padding: isMobile ? '6px 10px' : 0, border: isMobile ? '1px solid rgba(255,255,255,0.2)' : 'none', borderRadius: isMobile ? '999px' : 0 }}>Suivi de colis</Link>
+                                <Link to="/don" style={{ color: 'inherit', textDecoration: 'none', padding: isMobile ? '6px 10px' : 0, border: isMobile ? '1px solid rgba(255,255,255,0.2)' : 'none', borderRadius: isMobile ? '999px' : 0 }}>Faire un don</Link>
                             </Box>
                         </Box>
-                        <Box>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 3 }}>Nous contacter</Typography>
+                        <Box sx={{ p: { xs: 1.5, md: 0 }, borderRadius: { xs: 2, md: 0 }, bgcolor: { xs: 'rgba(255,255,255,0.03)', md: 'transparent' } }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: { xs: 1.25, md: 3 } }}>Nous contacter</Typography>
                             {footerData ? (
-                                <Box sx={{ opacity: 0.7, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                                    <Typography variant="body2">{footerData.address}</Typography>
+                                <Box sx={{ opacity: 0.82, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                    {!isMobile && <Typography variant="body2">{footerData.address}</Typography>}
                                     <Typography variant="body2">{footerData.phone_number}</Typography>
-                                    <Typography variant="body2">{footerData.email}</Typography>
+                                    <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>{footerData.email}</Typography>
                                 </Box>
                             ) : (
                                 <Typography variant="caption" sx={{ opacity: 0.4 }}>Chargement...</Typography>
                             )}
                         </Box>
                     </Box>
-                    <Divider sx={{ bgcolor: 'rgba(255,255,255,0.1)', mb: 4 }} />
-                    <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', opacity: 0.4 }}>
+                    <Divider sx={{ bgcolor: 'rgba(255,255,255,0.1)', mb: { xs: 2, md: 4 } }} />
+                    <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', opacity: 0.5, fontSize: { xs: '0.73rem', md: '0.75rem' }, px: 1 }}>
                         {footerData?.copyright
                             ? footerData.copyright.replace(/\{new Date\(\)\.getFullYear\(\)\}/g, new Date().getFullYear())
                             : `© ${new Date().getFullYear()} K-STORE. Tous droits réservés.`}

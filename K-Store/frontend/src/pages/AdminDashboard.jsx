@@ -385,7 +385,7 @@ const AdminDashboard = () => {
 
     return (
         <Box sx={{
-            p: { xs: 2, sm: 3, md: 4 },
+            p: { xs: 1.25, sm: 2.5, md: 4 },
             maxWidth: 1600,
             mx: 'auto',
             animation: `${fadeInUp} 0.8s ease-out`
@@ -393,8 +393,8 @@ const AdminDashboard = () => {
             {/* Header Section */}
             <Slide direction="down" in={true} timeout={500}>
                 <Box sx={{
-                    mb: 5,
-                    p: 4,
+                    mb: { xs: 3, md: 5 },
+                    p: { xs: 2, sm: 3, md: 4 },
                     borderRadius: 3,
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                     position: 'relative',
@@ -436,7 +436,7 @@ const AdminDashboard = () => {
                                 </Typography>
                             </Box>
 
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                                 <Typography variant="body2" sx={{
                                     display: 'flex',
                                     alignItems: 'center',
@@ -552,7 +552,7 @@ const AdminDashboard = () => {
                 <Grid item xs={12} lg={8}>
                     <Slide direction="right" in={true} timeout={800}>
                         <Paper elevation={0} sx={{
-                            p: 4,
+                            p: { xs: 2, sm: 3, md: 4 },
                             borderRadius: 3,
                             background: 'white',
                             boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
@@ -662,7 +662,7 @@ const AdminDashboard = () => {
                 <Grid item xs={12} lg={4}>
                     <Slide direction="left" in={true} timeout={1000}>
                         <Paper elevation={0} sx={{
-                            p: 4,
+                            p: { xs: 2, sm: 3, md: 4 },
                             borderRadius: 3,
                             background: 'linear-gradient(135deg, #1a237e 0%, #283593 100%)',
                             color: 'white',
@@ -774,7 +774,7 @@ const AdminDashboard = () => {
             {/* Recent Activity */}
             <Fade in={true} timeout={1200}>
                 <Paper elevation={0} sx={{
-                    p: 4,
+                    p: { xs: 2, sm: 3, md: 4 },
                     borderRadius: 3,
                     background: 'white',
                     boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
@@ -865,7 +865,7 @@ const AdminDashboard = () => {
                 <Box sx={{
                     mt: 4,
                     textAlign: 'center',
-                    p: 2,
+                    p: { xs: 1.5, sm: 2 },
                     borderRadius: 2,
                     bgcolor: alpha('#1a237e', 0.05),
                     border: `1px solid ${alpha('#1a237e', 0.1)}`

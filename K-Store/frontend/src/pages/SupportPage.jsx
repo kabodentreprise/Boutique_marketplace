@@ -80,11 +80,11 @@ const SupportPage = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            py: 5,
-            px: 2
+            py: { xs: 3, md: 5 },
+            px: { xs: 1.5, md: 2 }
         }}>
             <Paper elevation={6} sx={{
-                p: 5,
+                p: { xs: 2.5, md: 5 },
                 borderRadius: 3,
                 maxWidth: 600,
                 width: '100%',
@@ -146,6 +146,7 @@ const SupportPage = () => {
                                 fontWeight: 'bold',
                                 fontSize: '1.1rem',
                                 py: 1.5,
+                                minHeight: 44,
                                 borderRadius: 2
                             }}
                         >

@@ -17,7 +17,6 @@ import {
     Container,
     IconButton,
     Tooltip,
-    Grid,
     Stack,
     Skeleton,
     Fade,
@@ -28,6 +27,7 @@ import {
     useTheme,
     useMediaQuery
 } from '@mui/material';
+import Grid from '@mui/material/GridLegacy';
 import {
     Refresh as RefreshIcon,
     AddShoppingCart as AddShoppingCartIcon,
@@ -124,7 +124,8 @@ const API_FAVORITE_URL = import.meta.env.VITE_API_FAVORITE_URL;
 // ========== COMPOSANT PRODUIT AMÉLIORÉ ==========
 const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggleFavorite, currentUser, index }) => {
     const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const isMobile = useMediaQuery('(max-width:768px)');
+    const isCompactMobile = useMediaQuery('(max-width:480px)');
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
 
     const hasDiscount = product.originalPrice && product.originalPrice > product.price;
@@ -205,14 +206,14 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
                     animation: `${fadeInUp} 0.5s ease-out ${index * 0.05}s both`,
                     cursor: 'pointer',
                     backgroundColor: '#ffffff',
-                    '&:hover': {
+                    '&:hover': !isMobile ? {
                         transform: 'translateY(-6px)',
                         boxShadow: '0 12px 24px rgba(102, 126, 234, 0.15)',
                         borderColor: alpha('#667eea', 0.2),
                         '& .product-image': {
                             transform: 'scale(1.08)',
                         }
-                    }
+                    } : undefined
                 }}
                 onClick={() => onViewDetails(product)}
             >
@@ -266,8 +267,8 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
                                 top: 8,
                                 right: 8,
                                 backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                                width: 32,
-                                height: 32,
+                                width: { xs: 36, md: 32 },
+                                height: { xs: 36, md: 32 },
                                 zIndex: 2,
                                 transition: 'all 0.2s ease',
                                 '&:hover': {
@@ -291,7 +292,7 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
                 <Box sx={{
                     position: 'relative',
                     overflow: 'hidden',
-                    height: isMobile ? 160 : 180,
+                    height: isCompactMobile ? 96 : isMobile ? 128 : 180,
                     backgroundColor: alpha('#667eea', 0.03)
                 }}>
                     {!imageLoaded && (
@@ -304,7 +305,7 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
                     )}
                     <CardMedia
                         component="img"
-                        height={isMobile ? 160 : 180}
+                        height={isCompactMobile ? 96 : isMobile ? 128 : 180}
                         image={getImageUrl()}
                         alt={product.name}
                         className="product-image"
@@ -325,22 +326,22 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
                 {/* Contenu de la carte */}
                 <CardContent sx={{
                     flexGrow: 1,
-                    p: 2,
+                    p: { xs: 1, md: 2 },
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 1
+                    gap: 0.5
                 }}>
                     {/* Nom du produit - SIMPLE ET CLAIR */}
                     <Typography
                         variant="subtitle1"
                         sx={{
                             fontWeight: 600,
-                            fontSize: '0.95rem',
+                            fontSize: { xs: '0.8rem', md: '0.95rem' },
                             lineHeight: 1.3,
-                            height: '2.6em',
+                            height: isCompactMobile ? '1.35em' : '2.5em',
                             overflow: 'hidden',
                             display: '-webkit-box',
-                            WebkitLineClamp: 2,
+                            WebkitLineClamp: isCompactMobile ? 1 : 2,
                             WebkitBoxOrient: 'vertical',
                             color: '#1a237e',
                             textAlign: 'left'
@@ -350,55 +351,59 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
                     </Typography>
 
                     {/* Catégorie */}
-                    <Typography
-                        variant="caption"
-                        sx={{
-                            color: '#667eea',
-                            fontWeight: 500,
-                            textAlign: 'left'
-                        }}
-                    >
-                        {product.category || 'Électronique'}
-                    </Typography>
+                    {!isCompactMobile && (
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: '#667eea',
+                                fontWeight: 500,
+                                textAlign: 'left'
+                            }}
+                        >
+                            {product.category || 'Électronique'}
+                        </Typography>
+                    )}
 
                     {/* Note et avis */}
-                    <Box sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        mb: 0.5
-                    }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                            {[1, 2, 3, 4, 5].map((star) => (
-                                <StarIcon
-                                    key={star}
-                                    sx={{
-                                        fontSize: 14,
-                                        color: star <= 4 ? '#ffb400' : '#e0e0e0'
-                                    }}
-                                />
-                            ))}
-                        </Box>
-                        <Typography variant="caption" sx={{
-                            fontWeight: 600,
-                            color: '#666',
-                            ml: 0.5
+                    {!isCompactMobile && (
+                        <Box sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            mb: 0.5
                         }}>
-                            {getAverageRating()}
-                        </Typography>
-                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                            ({getReviewCount()} avis)
-                        </Typography>
-                    </Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                    <StarIcon
+                                        key={star}
+                                        sx={{
+                                            fontSize: 14,
+                                            color: star <= 4 ? '#ffb400' : '#e0e0e0'
+                                        }}
+                                    />
+                                ))}
+                            </Box>
+                            <Typography variant="caption" sx={{
+                                fontWeight: 600,
+                                color: '#666',
+                                ml: 0.5
+                            }}>
+                                {getAverageRating()}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                ({getReviewCount()} avis)
+                            </Typography>
+                        </Box>
+                    )}
 
                     {/* Prix - CLAIR ET LISIBLE */}
                     <Box sx={{ mt: 'auto' }}>
-                        <Stack direction="row" alignItems="center" spacing={1}>
+                        <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
                             <Typography
                                 sx={{
                                     color: '#1a237e',
                                     fontWeight: 700,
-                                    fontSize: '1.2rem'
+                                    fontSize: { xs: '0.92rem', md: '1.2rem' }
                                 }}
                             >
                                 {Number(product.price).toLocaleString('fr-FR')} FCFA
@@ -417,57 +422,97 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, isFavorite, onToggle
                         </Stack>
 
                         {/* État du stock */}
-                        <Box sx={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            mt: 1.5
-                        }}>
-                            <Chip
-                                icon={<InventoryIcon sx={{ fontSize: 12 }} />}
-                                label={product.quantity > 0 ? 'Disponible' : 'Épuisé'}
-                                size="small"
-                                sx={{
-                                    backgroundColor: product.quantity > 0
-                                        ? alpha('#4caf50', 0.1)
-                                        : alpha('#f44336', 0.1),
-                                    color: product.quantity > 0 ? '#2e7d32' : '#c62828',
-                                    fontWeight: 500,
-                                    fontSize: '0.7rem'
-                                }}
-                            />
+                        {isCompactMobile ? (
+                            <Box sx={{ mt: 0.8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75 }}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: product.quantity > 0 ? '#2e7d32' : '#c62828',
+                                        fontWeight: 600,
+                                        fontSize: '0.68rem'
+                                    }}
+                                >
+                                    {product.quantity > 0 ? 'Disponible' : 'Épuisé'}
+                                </Typography>
+                                <IconButton
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onAddToCart(product);
+                                    }}
+                                    disabled={product.quantity === 0}
+                                    sx={{
+                                        width: 36,
+                                        height: 36,
+                                        borderRadius: 1.25,
+                                        backgroundColor: '#667eea',
+                                        color: 'white',
+                                        '&:hover': {
+                                            backgroundColor: '#5a67d8'
+                                        },
+                                        '&:disabled': {
+                                            backgroundColor: '#e0e0e0',
+                                            color: '#9e9e9e'
+                                        }
+                                    }}
+                                >
+                                    <AddShoppingCartIcon sx={{ fontSize: 18 }} />
+                                </IconButton>
+                            </Box>
+                        ) : (
+                            <Box sx={{
+                                display: 'flex',
+                                flexDirection: { xs: 'column', sm: 'row' },
+                                justifyContent: 'space-between',
+                                alignItems: { xs: 'stretch', sm: 'center' },
+                                gap: { xs: 1, sm: 0 },
+                                mt: 1.1
+                            }}>
+                                <Chip
+                                    icon={<InventoryIcon sx={{ fontSize: 12 }} />}
+                                    label={product.quantity > 0 ? 'Disponible' : 'Épuisé'}
+                                    size="small"
+                                    sx={{
+                                        backgroundColor: product.quantity > 0
+                                            ? alpha('#4caf50', 0.1)
+                                            : alpha('#f44336', 0.1),
+                                        color: product.quantity > 0 ? '#2e7d32' : '#c62828',
+                                        fontWeight: 500,
+                                        fontSize: '0.7rem'
+                                    }}
+                                />
 
-                            {/* Bouton d'action - TRÈS SIMPLE */}
-                            <Button
-                                variant="contained"
-                                size="small"
-                                startIcon={<AddShoppingCartIcon />}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onAddToCart(product);
-                                }}
-                                disabled={product.quantity === 0}
-                                sx={{
-                                    backgroundColor: '#667eea',
-                                    color: 'white',
-                                    fontWeight: 600,
-                                    fontSize: '0.8rem',
-                                    borderRadius: 1.5,
-                                    px: 2,
-                                    py: 0.5,
-                                    minWidth: 'auto',
-                                    '&:hover': {
-                                        backgroundColor: '#5a67d8'
-                                    },
-                                    '&:disabled': {
-                                        backgroundColor: '#e0e0e0',
-                                        color: '#9e9e9e'
-                                    }
-                                }}
-                            >
-                                {isMobile ? 'Acheter' : 'Ajouter'}
-                            </Button>
-                        </Box>
+                                <Button
+                                    variant="contained"
+                                    size="small"
+                                    startIcon={<AddShoppingCartIcon />}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onAddToCart(product);
+                                    }}
+                                    disabled={product.quantity === 0}
+                                    sx={{
+                                        backgroundColor: '#667eea',
+                                        color: 'white',
+                                        fontWeight: 600,
+                                        fontSize: '0.8rem',
+                                        borderRadius: 1.5,
+                                        px: 1.5,
+                                        py: 0.35,
+                                        minWidth: { xs: '100%', sm: 'auto' },
+                                        minHeight: 44,
+                                        '&:hover': {
+                                            backgroundColor: '#5a67d8'
+                                        },
+                                        '&:disabled': {
+                                            backgroundColor: '#e0e0e0',
+                                            color: '#9e9e9e'
+                                        }
+                                    }}
+                                >
+                                    {isMobile ? 'Acheter' : 'Ajouter'}
+                                </Button>
+                            </Box>
+                        )}
                     </Box>
                 </CardContent>
             </Card>
@@ -494,9 +539,9 @@ const HeroSection = ({ onRefresh, loading, currentUser }) => {
     return (
         <Box sx={{
             position: 'relative',
-            height: { xs: '60vh', md: '70vh' },
+            height: { xs: '52vh', md: '70vh' },
             overflow: 'hidden',
-            mb: 6
+            mb: { xs: 4, md: 6 }
         }}>
             {/* Images de fond */}
             {heroImages.map((image, index) => (
@@ -602,14 +647,16 @@ const HeroSection = ({ onRefresh, loading, currentUser }) => {
                                 onClick={onRefresh}
                                 disabled={loading}
                                 startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <RefreshIcon />}
-                                sx={{
-                                    backgroundColor: 'white',
-                                    color: '#667eea',
-                                    fontWeight: 'bold',
-                                    px: 4,
-                                    py: 1.5,
-                                    borderRadius: 2,
-                                    boxShadow: '0 8px 20px rgba(0,0,0,0.2)',
+                            sx={{
+                                backgroundColor: 'white',
+                                color: '#667eea',
+                                fontWeight: 'bold',
+                                width: { xs: '100%', sm: 'auto' },
+                                px: 4,
+                                py: 1.5,
+                                minHeight: 44,
+                                borderRadius: 2,
+                                boxShadow: '0 8px 20px rgba(0,0,0,0.2)',
                                     transition: 'all 0.3s ease',
                                     '&:hover': {
                                         backgroundColor: '#f8f9fa',
@@ -626,8 +673,10 @@ const HeroSection = ({ onRefresh, loading, currentUser }) => {
                                     borderColor: 'white',
                                     color: 'white',
                                     fontWeight: 'bold',
+                                    width: { xs: '100%', sm: 'auto' },
                                     px: 4,
                                     py: 1.5,
+                                    minHeight: 44,
                                     borderRadius: 2,
                                     '&:hover': {
                                         backgroundColor: 'rgba(255, 255, 255, 0.1)'
@@ -644,7 +693,7 @@ const HeroSection = ({ onRefresh, loading, currentUser }) => {
             {/* Indicateurs de slide centrés */}
             <Box sx={{
                 position: 'absolute',
-                bottom: 30,
+                bottom: { xs: 14, md: 30 },
                 left: 0,
                 right: 0,
                 display: 'flex',
@@ -676,7 +725,7 @@ const HeroSection = ({ onRefresh, loading, currentUser }) => {
 
 // ========== SECTION AVANTAGES ==========
 const FeaturesSection = () => (
-    <Container maxWidth="lg" sx={{ mb: 8 }}>
+    <Container maxWidth="lg" sx={{ mb: { xs: 5, md: 8 } }}>
         {/* Titre centré */}
         <Typography
             variant="h3"
@@ -879,7 +928,7 @@ const HomePage = () => {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const isMobile = useMediaQuery('(max-width:768px)');
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
 
     // Récupération des filtres
@@ -1119,14 +1168,14 @@ const HomePage = () => {
                 {products.length > 0 ? (
                     <Grid
                         container
-                        spacing={3}
-                        justifyContent={isMobile ? "center" : "flex-start"} // ALIGNEMENT RESPONSIVE
+                        spacing={isMobile ? 1.25 : 3}
+                        justifyContent="flex-start"
                     >
                         {products.map((product, index) => (
                             // ALIGNEMENT RESPONSIVE DES CARTES
                             <Grid
                                 item
-                                xs={12}
+                                xs={6}
                                 sm={6}
                                 md={4}
                                 lg={3}
@@ -1134,10 +1183,10 @@ const HomePage = () => {
                                 key={product.id}
                                 sx={{
                                     display: 'flex',
-                                    justifyContent: isMobile ? "center" : "flex-start"
+                                    justifyContent: 'stretch'
                                 }}
                             >
-                                <Box sx={{ width: '100%', maxWidth: 280 }}>
+                                <Box sx={{ width: '100%', maxWidth: { xs: '100%', sm: 280 } }}>
                                     <ProductCard
                                         product={product}
                                         onAddToCart={handleAddToCart}

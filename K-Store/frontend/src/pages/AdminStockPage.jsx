@@ -520,7 +520,7 @@ const AdminStockPage = () => {
 
   return (
     <Box sx={{
-      p: { xs: 2, sm: 3, md: 4 },
+      p: { xs: 1.25, sm: 2.5, md: 4 },
       maxWidth: 1600,
       mx: 'auto',
       minHeight: '100vh',
@@ -528,8 +528,8 @@ const AdminStockPage = () => {
     }}>
       {/* Header Section */}
       <GlassCard sx={{
-        p: 4,
-        mb: 5,
+        p: { xs: 2, sm: 3, md: 4 },
+        mb: { xs: 3, md: 5 },
         background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
         color: 'white',
         position: 'relative',
@@ -573,7 +573,7 @@ const AdminStockPage = () => {
               </Typography>
             </Box>
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction="row" spacing={1.25} flexWrap="wrap">
               <Tooltip title="Actualiser les données">
                 <IconButton
                   onClick={handleRefresh}
@@ -677,7 +677,7 @@ const AdminStockPage = () => {
       </Grid>
 
       {/* Controls Bar */}
-      <GlassCard sx={{ p: 3, mb: 4 }}>
+      <GlassCard sx={{ p: { xs: 2, sm: 3 }, mb: 4 }}>
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={4}>
             <TextField
@@ -706,7 +706,7 @@ const AdminStockPage = () => {
 
           <Grid item xs={12} md={8}>
             <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-              <FormControl size="small" sx={{ minWidth: 180 }}>
+              <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 180 } }}>
                 <InputLabel>Catégorie</InputLabel>
                 <Select
                   value={selectedCategory}
@@ -720,7 +720,7 @@ const AdminStockPage = () => {
                 </Select>
               </FormControl>
 
-              <FormControl size="small" sx={{ minWidth: 180 }}>
+              <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 180 } }}>
                 <InputLabel>Trier par</InputLabel>
                 <Select
                   value={sortBy}
@@ -748,7 +748,7 @@ const AdminStockPage = () => {
                 }}
               />
 
-              <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
+              <Box sx={{ display: 'flex', gap: 1, ml: { xs: 0, md: 'auto' } }}>
                 <Tooltip title="Vue liste">
                   <IconButton
                     size="small"
@@ -889,7 +889,7 @@ const AdminStockPage = () => {
               <ListItem
                 key={prod.id}
                 sx={{
-                  p: 3,
+                  p: { xs: 2, sm: 3 },
                   borderBottom: `1px solid ${alpha('#000', 0.05)}`,
                   animation: `${fadeInUp} 0.6s ease-out ${index * 0.05}s both`,
                   transition: 'all 0.3s ease',
@@ -902,7 +902,7 @@ const AdminStockPage = () => {
                   }
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, width: '100%' }}>
+                <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, gap: { xs: 1.5, sm: 3 }, width: '100%' }}>
                   {/* Product Image */}
                   <Avatar
                     src={prod.image_url}
@@ -919,7 +919,7 @@ const AdminStockPage = () => {
 
                   {/* Product Info */}
                   <Box sx={{ flex: 1 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 0 } }}>
                       <Box>
                         <Typography variant="h6" sx={{
                           fontWeight: 700,
@@ -966,8 +966,9 @@ const AdminStockPage = () => {
                     {/* Stock Bar and Actions */}
                     <Box sx={{
                       display: 'flex',
-                      alignItems: 'center',
+                      alignItems: { xs: 'stretch', sm: 'center' },
                       justifyContent: 'space-between',
+                      flexDirection: { xs: 'column', sm: 'row' },
                       gap: 3,
                       mt: 2
                     }}>
@@ -1086,8 +1087,8 @@ const AdminStockPage = () => {
       ) : (
         // Table View
         <GlassCard>
-          <TableContainer>
-            <Table>
+          <TableContainer sx={{ overflowX: 'auto' }}>
+            <Table sx={{ minWidth: 780 }}>
               <TableHead sx={{
                 bgcolor: alpha('#1a237e', 0.05),
                 '& th': {
@@ -1261,6 +1262,9 @@ const AdminStockPage = () => {
             labelRowsPerPage="Lignes par page:"
             sx={{
               borderTop: `1px solid ${alpha('#000', 0.05)}`,
+              '& .MuiTablePagination-toolbar': {
+                px: { xs: 1, sm: 2 }
+              },
               '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
                 color: '#1a237e',
                 fontWeight: 600
