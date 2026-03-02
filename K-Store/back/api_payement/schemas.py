@@ -177,6 +177,29 @@ class PaymentInDB(PaymentBase):
     class Config:
         model_config = ConfigDict(from_attributes=True)
 
+
+# ----------------------------------------
+# 🪙 RETRAITS D'ENTREPRISE
+# ----------------------------------------
+
+class WithdrawalRequest(BaseModel):
+    gross_amount: Decimal
+    fee_rate: float = 0.0
+
+class WithdrawalResponse(BaseModel):
+    id: str
+    id_entreprise: str
+    requested_gross_amount: Decimal
+    fee_rate_snapshot: float
+    fee_amount: float
+    net_paid_amount: float
+    status: str
+    created_at: Optional[datetime]
+    updated_at: Optional[datetime]
+
+    class Config:
+        model_config = ConfigDict(from_attributes=True)
+
 # ----------------------------------------
 # 📜 HISTORIQUE DE COMMANDE
 # ----------------------------------------

@@ -6,15 +6,15 @@ from decimal import Decimal
 from database import get_db
 from schemas import PaymentCreate, PaymentUpdate, OrderStatus, PaymentInDB
 from security import get_current_user
-from utils import (
+from Crud.crud_user import (
     create_payment,
     get_payment_by_id,
     get_all_payments,
     update_payment,
     delete_payment,
     get_payments_by_user,
-    update_order_status
 )
+from Crud.crud_entreprise import update_order_status
 import os
 
 router = APIRouter(

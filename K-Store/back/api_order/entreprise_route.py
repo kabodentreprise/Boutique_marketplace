@@ -183,12 +183,17 @@ def get_wallet_balance(
 ):
     """
     Récupère le solde du portefeuille de l'entreprise.
+    Retourne pending_balance (argent en attente de livraison) et available_balance (argent disponible).
     """
     if not current_user.id_entreprise:
         raise HTTPException(status_code=403, detail="Utilisateur n'appartient pas à une entreprise")
     
     balance = get_enterprise_wallet_balance(db, current_user.id_entreprise)
-    return {"solde": float(balance)}
+    return {
+        "pending_balance": balance["pending_balance"],
+        "available_balance": balance["available_balance"],
+        "total_balance": balance["total_balance"]
+    }
 
 
 @router.get("/entreprise/wallet/transactions")

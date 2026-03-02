@@ -1,18 +1,13 @@
-# D:\FIN\backend\app\routers\livreur.py
+
 
 from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
 from typing import List, Optional
-
-# Assurez-vous que ces imports sont corrects selon votre structure de projet
 from schemas import OrderStatus, OrderOut, UtilisateurOut, UtilisateurUpdate
-from utils import (
-    get_livreur_assigned_orders,
-    get_order_by_id,
-    update_order_status,
-    assign_livreur_to_order,
-    get_available_orders_for_assignment,
-    update_user_details
+from Crud.crud_livreur import ( update_order_status, get_available_orders_for_assignment,
+get_livreur_assigned_orders, assign_livreur_to_order, 
+get_order_by_id, update_user_details
+    
 )
 from database import get_db
 from security import get_current_active_livreur

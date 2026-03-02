@@ -15,6 +15,7 @@ from .utils_helpers import (
     reduce_order_stock,
     get_current_tva_rate,
 )
+from .crud_entreprise import release_wallet_to_available
 
 
 def _generate_unique_order_history_id(db: Session) -> str:
@@ -92,10 +93,6 @@ async def create_order(
     shipping_cost = Decimal(str(order_data.shipping_cost)) if order_data.shipping_cost else Decimal("0.00")
     total_with_tva = total_before_tva + tva_amount + shipping_cost
 
-    # 3. Paiement
-    # La logique de paiement (vérification, création d'enregistrement, facturation)
-    # est gérée par le service `api_payement`. Ici on marque la commande comme payée
-    # si un `transaction_id` est fourni (signal d'un paiement initié/confirmé).
     final_status = status or OrderStatus.EN_ATTENTE
     if order_data.transaction_id:
         final_status = OrderStatus.PAYE
@@ -146,8 +143,6 @@ async def create_order(
         db.add(oe)
 
     if final_status == OrderStatus.PAYE:
-        # Réduire le stock localement — la création des paiements/factures est déléguée
-        # au service `api_payement` afin d'éviter la duplication de logique.
         _reduce_order_stock(db, new_order)
 
     db.commit()
@@ -156,7 +151,12 @@ async def create_order(
 
 
 def update_order_status_to_delivered(db: Session, order_id: str, user_id: str) -> Optional[Orders]:
-    """Le client confirme la réception de sa commande."""
+    """
+    Le client confirme la réception de sa commande.
+    
+    Lorsque la commande passe au statut 'LIVRE', libère les fonds en attente 
+    (pending_balance → available_balance) pour chaque entreprise ayant contribué.
+    """
     order = get_order_by_id(db, order_id, user_id)
     if not order:
         return None
@@ -165,6 +165,19 @@ def update_order_status_to_delivered(db: Session, order_id: str, user_id: str) -
     
     order.status = OrderStatus.LIVRE.value
     order.updated_at = datetime.utcnow()
+    
+    # Récupérer toutes les OrdersEntreprise liées à cette commande
+    orders_entreprise = db.query(OrdersEntreprise).filter(
+        OrdersEntreprise.order_id == order_id
+    ).all()
+    
+    # Libérer le portefeuille pour chaque entreprise
+    for oe in orders_entreprise:
+        try:
+            # Libérer les fonds du montant de la sous-commande
+            release_wallet_to_available(db, oe.id, Decimal(str(oe.subtotal_products)))
+        except Exception as e:
+            print(f"Avertissement: Erreur libération portefeuille pour {oe.id}: {e}")
     
     history = OrderHistory(
         id=_generate_unique_order_history_id(db),

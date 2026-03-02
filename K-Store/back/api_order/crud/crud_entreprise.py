@@ -91,7 +91,7 @@ def deposit_order(
     oe.updated_at = datetime.utcnow()
     oe.updated_by = current_user.id
     
-    # Enregistrer le dépôt dans le portefeuille (débit)
+    # Enregistrer le dépôt dans le portefeuille
     _record_wallet_deposit(db, entreprise_id, oe.subtotal_products, order_id)
     
     db.commit()
@@ -105,7 +105,13 @@ def _record_wallet_deposit(
     amount: Decimal,
     order_id: str
 ):
-    """Enregistre un dépôt dans le portefeuille de l'entreprise."""
+    """
+    Enregistre un dépôt dans le portefeuille de l'entreprise.
+    L'argent est mis en pending_balance jusqu'à la livraison de la commande.
+    
+    Règle métier: Si le statut de la commande ne passe pas à 'livré',
+    le solde de l'entreprise ne sera pas mis à jour (empêche paiement sans livraison).
+    """
     try:
         # Vérifier ou créer le portefeuille
         wallet = db.query(EntrepriseWallet).filter(
@@ -115,25 +121,32 @@ def _record_wallet_deposit(
         if not wallet:
             wallet = EntrepriseWallet(
                 id_entreprise=entreprise_id,
-                solde=Decimal("0.00"),
+                pending_balance=Decimal("0.00"),
+                available_balance=Decimal("0.00"),
                 created_at=datetime.utcnow()
             )
             db.add(wallet)
             db.flush()
         
-        # Débiter le portefeuille (dépôt = réduction du solde)
-        wallet.solde = max(Decimal("0.00"), wallet.solde - amount)
+        # Créditer le pending_balance (l'argent est bloqué jusqu'à livraison)
+        wallet.pending_balance += amount
+        wallet.updated_at = datetime.utcnow()
+        
+        # Obtenir l'OrdersEntreprise pour enregistrer le lien
+        orders_entreprise = db.query(OrdersEntreprise).filter(
+            OrdersEntreprise.order_id == order_id,
+            OrdersEntreprise.id_entreprise == entreprise_id
+        ).first()
         
         # Enregistrer dans le journal
         ledger = EntrepriseWalletLedger(
             id=_generate_unique_wallet_ledger_id(db),
-            wallet_id=wallet.id,
-            type="debit",
-            montant=amount,
-            description=f"Dépôt commande {order_id}",
-            solde_apres=wallet.solde,
-            date_operation=datetime.utcnow(),
-            reference=order_id
+            id_entreprise=entreprise_id,
+            id_order_entreprise=orders_entreprise.id if orders_entreprise else None,
+            movement_type="credit",
+            amount=amount,
+            description=f"Dépôt commande {order_id} - Montant en attente de livraison",
+            created_at=datetime.utcnow()
         )
         db.add(ledger)
         db.commit()
@@ -142,36 +155,96 @@ def _record_wallet_deposit(
         db.rollback()
 
 
-def get_enterprise_wallet_balance(db: Session, entreprise_id: str) -> Decimal:
-    """Récupère le solde du portefeuille de l'entreprise."""
+def release_wallet_to_available(
+    db: Session,
+    order_entreprise_id: str,
+    amount: Decimal
+):
+    """
+    Transfère les fonds de pending_balance vers available_balance à la livraison.
+    Cette fonction est appelée lorsque le statut de la commande passe à 'LIVRE'.
+    
+    Règle métier: L'argent ne devient disponible que lorsque la livraison est confirmée.
+    """
+    try:
+        # Récupérer l'OrdersEntreprise pour obtenir l'entreprise
+        orders_entreprise = db.query(OrdersEntreprise).filter(
+            OrdersEntreprise.id == order_entreprise_id
+        ).first()
+        
+        if not orders_entreprise:
+            raise ValueError(f"OrdersEntreprise {order_entreprise_id} non trouvée")
+        
+        entreprise_id = orders_entreprise.id_entreprise
+        
+        # Récupérer le portefeuille
+        wallet = db.query(EntrepriseWallet).filter(
+            EntrepriseWallet.id_entreprise == entreprise_id
+        ).first()
+        
+        if not wallet:
+            raise ValueError(f"Portefeuille non trouvé pour l'entreprise {entreprise_id}")
+        
+        # Transférer de pending_balance vers available_balance
+        wallet.pending_balance = max(Decimal("0.00"), wallet.pending_balance - amount)
+        wallet.available_balance += amount
+        wallet.updated_at = datetime.utcnow()
+        
+        # Enregistrer le transfert dans le journal
+        ledger = EntrepriseWalletLedger(
+            id=_generate_unique_wallet_ledger_id(db),
+            id_entreprise=entreprise_id,
+            id_order_entreprise=order_entreprise_id,
+            movement_type="transfer",
+            amount=amount,
+            description=f"Libération des fonds - Commande livrée",
+            created_at=datetime.utcnow()
+        )
+        db.add(ledger)
+        db.commit()
+    except Exception as e:
+        print(f"Erreur libération portefeuille: {e}")
+        db.rollback()
+        raise
+
+
+def get_enterprise_wallet_balance(db: Session, entreprise_id: str) -> dict:
+    """
+    Récupère le solde du portefeuille de l'entreprise.
+    Retourne un dictionnaire avec pending_balance et available_balance.
+    """
     wallet = db.query(EntrepriseWallet).filter(
         EntrepriseWallet.id_entreprise == entreprise_id
     ).first()
-    return wallet.solde if wallet else Decimal("0.00")
+    
+    if wallet:
+        return {
+            "pending_balance": float(wallet.pending_balance),
+            "available_balance": float(wallet.available_balance),
+            "total_balance": float(wallet.pending_balance + wallet.available_balance)
+        }
+    
+    return {
+        "pending_balance": 0.0,
+        "available_balance": 0.0,
+        "total_balance": 0.0
+    }
 
 
 def get_enterprise_wallet_transactions(db: Session, entreprise_id: str, limit: int = 50) -> List[dict]:
     """Récupère les transactions du portefeuille de l'entreprise."""
-    wallet = db.query(EntrepriseWallet).filter(
-        EntrepriseWallet.id_entreprise == entreprise_id
-    ).first()
-    
-    if not wallet:
-        return []
-    
     ledgers = db.query(EntrepriseWalletLedger).filter(
-        EntrepriseWalletLedger.wallet_id == wallet.id
-    ).order_by(EntrepriseWalletLedger.date_operation.desc()).limit(limit).all()
+        EntrepriseWalletLedger.id_entreprise == entreprise_id
+    ).order_by(EntrepriseWalletLedger.created_at.desc()).limit(limit).all()
     
     return [
         {
             "id": ledger.id,
-            "type": ledger.type,
-            "montant": float(ledger.montant),
+            "movement_type": ledger.movement_type,
+            "amount": float(ledger.amount),
             "description": ledger.description,
-            "solde_apres": float(ledger.solde_apres),
-            "date": ledger.date_operation.isoformat() if ledger.date_operation else None,
-            "reference": ledger.reference
+            "created_at": ledger.created_at.isoformat() if ledger.created_at else None,
+            "order_reference": ledger.id_order_entreprise
         }
         for ledger in ledgers
     ]

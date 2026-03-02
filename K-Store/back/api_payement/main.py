@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from user_route import router as user_router
 from admin_route import router as admin_router
+from livreur_route import router as livreur_router
+from entreprise_route import router as entreprise_router
 
 app = FastAPI(
     title="Microservice Commandes et Paiements",
@@ -21,6 +23,8 @@ app.add_middleware(
 # Inclusion des routes
 app.include_router(user_router, prefix="/api/payements", tags=["user"])
 app.include_router(admin_router, prefix="/api", tags=["admin"])
+app.include_router(livreur_router, prefix="/api/livreur", tags=["livreur"])
+app.include_router(entreprise_router, prefix="/api/entreprise", tags=["entreprise"])
 
 @app.get("/")
 def root():

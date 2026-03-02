@@ -1,13 +1,11 @@
-from typing import Optional, List
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi_mail import ConnectionConfig
 from sqlalchemy.orm import Session
 from database import get_db
 from security import get_current_admin
-from utils import  get_all_donation, update_prix_livraison, delete_prix_livraison, create_prix_livraison
-from models import Utilisateur, Prixlivraison, Donation, Orders
-from schemas import  DonationRead, VillePrixOut, PrixLivraisonResponse, PrixLivraisonUpdate, PrixLivraison, PrixLivraisonCreate, OrderAssignLivreur, OrderStatus, OrderUpdateStatus
+from models import Utilisateur, Orders
+from schemas import OrderAssignLivreur, OrderStatus, OrderUpdateStatus
 import os
 account = APIRouter()
 admin = APIRouter()
@@ -26,54 +24,6 @@ conf = ConnectionConfig(
     USE_CREDENTIALS=True,
     VALIDATE_CERTS=True
 )
-
-
-
-@router.get("/admin/don", response_model=list[DonationRead], tags=["Don"])
-def list_donations(
-    db: Session = Depends(get_db),
-    current_user: Utilisateur = Depends(get_current_admin)
-):
-    """
-    [Admin] Liste tous les dons des utilisateurs.
-    """
-    return get_all_donation(db)
-
-
-# ==============================================================================
-# ENDPOINTS POUR LA GESTION DES PRIX DE LIVRAISON
-@router.post("/admin/prixlivraison/", response_model=PrixLivraisonResponse)
-def create_prixlivraison(prix_data: PrixLivraisonCreate, db: Session = Depends(get_db)):
-    prix = create_prix_livraison(db, prix_data)
-    return PrixLivraisonResponse(
-        ville=prix.ville,
-        prix=float(prix.prix),
-        id_utilisateur=prix.id_utilisateur
-    )
-
-@router.put("/admin/prixlivraison/{prixlivraison_id}", response_model=PrixLivraisonResponse)
-def update_prixlivraison(prixlivraison_id: str, update_data: PrixLivraisonUpdate, db: Session = Depends(get_db)):
-    prix = update_prix_livraison(db, prixlivraison_id, update_data)
-    if not prix:
-        raise HTTPException(status_code=404, detail="Prixlivraison non trouvé")
-    return PrixLivraisonResponse(
-        ville=prix.ville,
-        prix=float(prix.prix),
-        id_utilisateur=prix.id_utilisateur
-    )
-
-@router.get("/admin/prixlivraison/", response_model=list[PrixLivraison])
-def get_all_prixlivraison(db: Session = Depends(get_db)):
-    prix_list = db.query(Prixlivraison).all()
-    return prix_list
-
-@router.delete("/admin/prixlivraison/{prixlivraison_id}", status_code=204)
-def delete_prixlivraison_endpoint(prixlivraison_id: str, db: Session = Depends(get_db)):
-    success = delete_prix_livraison(db, prixlivraison_id)
-    if not success:
-        raise HTTPException(status_code=404, detail="Prixlivraison non trouvé")
-    return
-
 
 
 # ==============================================================================
