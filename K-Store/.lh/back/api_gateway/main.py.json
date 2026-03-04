@@ -1,0 +1,30 @@
+{
+    "sourceFile": "back/api_gateway/main.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 3,
+            "patches": [
+                {
+                    "date": 1772535740299,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772540473400,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -29,5 +29,5 @@\n     return {\"message\": \"Bienvenue sur le microservice Api Gateway\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8004, reload=True)\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=800, reload=True)\r\n"
+                },
+                {
+                    "date": 1772541177448,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -12,9 +12,9 @@\n \r\n # Configuration CORS (à adapter selon tes besoins)\r\n app.add_middleware(\r\n     CORSMiddleware,\r\n-    allow_origins=[\"*\"],  # À restreindre en production\r\n+    allow_origins=[\"*\"],  \r\n     allow_credentials=True,\r\n     allow_methods=[\"*\"],\r\n     allow_headers=[\"*\"],\r\n )\r\n@@ -29,5 +29,5 @@\n     return {\"message\": \"Bienvenue sur le microservice Api Gateway\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=800, reload=True)\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8006, reload=True)\r\n"
+                },
+                {
+                    "date": 1772542772185,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -19,9 +19,9 @@\n     allow_headers=[\"*\"],\r\n )\r\n \r\n # Inclusion des routes\r\n-app.include_router(user_router, prefix=\"/api\", tags=[\"user\"])\r\n+app.include_router(user_router, prefix=\"/api\", tags=[\"users\"])\r\n app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n app.include_router(entreprise_router, prefix=\"/api\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n"
+                }
+            ],
+            "date": 1772535740299,
+            "name": "Commit-0",
+            "content": "from fastapi import FastAPI\r\nfrom fastapi.middleware.cors import CORSMiddleware\r\nfrom user_route import router as user_router\r\nfrom admin_routes import router as admin_router\r\nfrom entreprise_route import router as entreprise_router\r\n\r\napp = FastAPI(\r\n    title=\"Microservice Api Gateway\",\r\n    description=\"API pour la gestion des utilisateurs, entreprises et authentification\",\r\n    version=\"1.0.0\"\r\n)\r\n\r\n# Configuration CORS (à adapter selon tes besoins)\r\napp.add_middleware(\r\n    CORSMiddleware,\r\n    allow_origins=[\"*\"],  # À restreindre en production\r\n    allow_credentials=True,\r\n    allow_methods=[\"*\"],\r\n    allow_headers=[\"*\"],\r\n)\r\n\r\n# Inclusion des routes\r\napp.include_router(user_router, prefix=\"/api\", tags=[\"user\"])\r\napp.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\napp.include_router(entreprise_router, prefix=\"/api\", tags=[\"entreprise\"])\r\n\r\n@app.get(\"/\")\r\ndef root():\r\n    return {\"message\": \"Bienvenue sur le microservice Api Gateway\"}\r\n\r\nif __name__ == \"__main__\":\r\n    import uvicorn\r\n    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8004, reload=True)\r\n"
+        }
+    ]
+}

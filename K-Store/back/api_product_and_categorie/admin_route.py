@@ -22,10 +22,10 @@ from sqlalchemy import func
 # 🔴 ROUTES ADMINISTRATEUR - GESTION PRODUITS & CATÉGORIES
 # ========================================
 
-admin_router = APIRouter(prefix="/admin", tags=["admin"])
+admin_router = APIRouter(prefix="/admin", tags=["Administration"])
 router = APIRouter()  # Compatibilité avec les routes existantes
 
-@router.get("/stats", response_model=ProductStats, tags=["📊 Statistiques Admin"])
+@router.get("/stats", response_model=ProductStats)
 def get_dashboard_stats(
     db: Session = Depends(get_db), 
     current_admin: UtilisateurOut = Depends(get_current_admin)
@@ -81,7 +81,7 @@ def get_dashboard_stats(
 # 📚 CATÉGORIES - ADMINISTRATEUR
 # ========================================
 
-@router.get("/categories/count", response_model=int, tags=["📚 Catégories Admin"])
+@router.get("/categories/count", response_model=int)
 def count_categories_api(db: Session = Depends(get_db)):
     """
     🔵 ADMIN - Compte le nombre total de catégories
@@ -89,14 +89,14 @@ def count_categories_api(db: Session = Depends(get_db)):
     return count_categories(db)
 
 
-@router.get("/categories", response_model=List[CategoryOut], tags=["📚 Catégories Admin"])
+@router.get("/categories", response_model=List[CategoryOut])
 def list_categories_api(db: Session = Depends(get_db)):
     """
     🔵 ADMIN - Récupère toutes les catégories
     """
     return get_categories(db)
 
-@router.post("/categories", response_model=CategoryOut, status_code=status.HTTP_201_CREATED, tags=["📚 Catégories Admin"])
+@router.post("/categories", response_model=CategoryOut, status_code=status.HTTP_201_CREATED)
 def create_category_api(
     category_data: CategoryBase,
     db: Session = Depends(get_db),
@@ -116,7 +116,7 @@ def create_category_api(
     return new_category
 
 
-@router.put("/categories/{category_id}", response_model=CategoryOut, tags=["📚 Catégories Admin"])
+@router.put("/categories/{category_id}", response_model=CategoryOut)
 def update_category_api(
     category_id: str,
     category_data: CategoryBase,
@@ -133,7 +133,7 @@ def update_category_api(
     return updated_category
 
 
-@router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["📚 Catégories Admin"])
+@router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category_api(
     category_id: str,
     db: Session = Depends(get_db),
@@ -152,14 +152,8 @@ def delete_category_api(
 # ========================================
 # 🛍️ GESTION PRODUITS - ADMINISTRATEUR
 # ========================================
-# ℹ️ NOTES IMPORTANTES:
-# - Admin ne PEUT PAS créer de produits (réservé aux entreprises)
-# - Admin ne PEUT PAS modifier les informations des produits (réservé aux entreprises)
-# - Admin PEUT supprimer un produit non conforme
-# - La mise à jour du stock est réservée aux ENTREPRISES
-# ========================================
 
-@router.get("/products", response_model=List[ProductOut], tags=["🛍️ Produits Admin"])
+@router.get("/products", response_model=List[ProductOut])
 def list_products_api(
     db: Session = Depends(get_db), 
     search: Optional[str] = None,
@@ -171,7 +165,7 @@ def list_products_api(
     return get_products(db, search=search)
 
 
-@router.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["🛍️ Produits Admin"])
+@router.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_product(
     product_id: str,
     db: Session = Depends(get_db),
@@ -189,7 +183,7 @@ def delete_product(
     return
 
 
-@router.delete("/products/{product_id}/non-conforming", status_code=status.HTTP_204_NO_CONTENT, tags=["🛍️ Produits Admin"])
+@router.delete("/products/{product_id}/non-conforming", status_code=status.HTTP_204_NO_CONTENT)
 def delete_non_conforming_product(
     product_id: str,
     db: Session = Depends(get_db),
@@ -215,7 +209,7 @@ def delete_non_conforming_product(
 # 📊 STATISTIQUES IMPORTANTES - ADMIN
 # ========================================
 
-@router.get("/statistics/products", tags=["📊 Statistiques Admin"])
+@router.get("/statistics/products")
 def get_products_stats(
     db: Session = Depends(get_db),
     current_admin: UtilisateurOut = Depends(get_current_admin)
@@ -232,7 +226,7 @@ def get_products_stats(
     return get_products_statistics(db)
 
 
-@router.get("/statistics/reviews", tags=["📊 Statistiques Admin"])
+@router.get("/statistics/reviews")
 def get_reviews_stats(
     db: Session = Depends(get_db),
     current_admin: UtilisateurOut = Depends(get_current_admin)
@@ -249,7 +243,7 @@ def get_reviews_stats(
     return get_reviews_statistics(db)
 
 
-@router.get("/statistics/favorites", tags=["📊 Statistiques Admin"])
+@router.get("/statistics/favorites")
 def get_favorites_stats(
     db: Session = Depends(get_db),
     current_admin: UtilisateurOut = Depends(get_current_admin)
@@ -269,7 +263,7 @@ def get_favorites_stats(
 # 🔍 FILTRAGE AVANCÉ - PRODUITS
 # ========================================
 
-@router.get("/products/by-category/{category_id}", response_model=List[ProductOut], tags=["🔍 Filtrage Avancé Admin"])
+@router.get("/products/by-category/{category_id}", response_model=List[ProductOut])
 def list_products_by_category(
     category_id: str,
     skip: int = 0,
@@ -283,7 +277,7 @@ def list_products_by_category(
     return get_products_by_category(db, category_id, skip, limit)
 
 
-@router.get("/products/by-entreprise/{entreprise_id}", response_model=List[ProductOut], tags=["🔍 Filtrage Avancé Admin"])
+@router.get("/products/by-entreprise/{entreprise_id}", response_model=List[ProductOut])
 def list_products_by_entreprise(
     entreprise_id: str,
     skip: int = 0,
@@ -297,7 +291,7 @@ def list_products_by_entreprise(
     return get_products_by_entreprise(db, entreprise_id, skip, limit)
 
 
-@router.get("/products/by-category/{category_id}/by-entreprise/{entreprise_id}", response_model=List[ProductOut], tags=["🔍 Filtrage Avancé Admin"])
+@router.get("/products/by-category/{category_id}/by-entreprise/{entreprise_id}", response_model=List[ProductOut])
 def list_products_by_category_and_entreprise(
     category_id: str,
     entreprise_id: str,
@@ -316,7 +310,7 @@ def list_products_by_category_and_entreprise(
 # 🔍 FILTRAGE AVANCÉ - AVIS/REVIEWS
 # ========================================
 
-@router.get("/reviews/by-category/{category_id}", tags=["🔍 Filtrage Avancé Admin"])
+@router.get("/reviews/by-category/{category_id}")
 def list_reviews_by_category(
     category_id: str,
     skip: int = 0,
@@ -330,7 +324,7 @@ def list_reviews_by_category(
     return get_reviews_by_category(db, category_id, skip, limit)
 
 
-@router.get("/reviews/by-entreprise/{entreprise_id}", tags=["🔍 Filtrage Avancé Admin"])
+@router.get("/reviews/by-entreprise/{entreprise_id}")
 def list_reviews_by_entreprise(
     entreprise_id: str,
     skip: int = 0,
@@ -344,7 +338,7 @@ def list_reviews_by_entreprise(
     return get_reviews_by_entreprise(db, entreprise_id, skip, limit)
 
 
-@router.get("/reviews/by-category/{category_id}/by-entreprise/{entreprise_id}", tags=["🔍 Filtrage Avancé Admin"])
+@router.get("/reviews/by-category/{category_id}/by-entreprise/{entreprise_id}")
 def list_reviews_by_category_and_entreprise(
     category_id: str,
     entreprise_id: str,
@@ -362,7 +356,7 @@ def list_reviews_by_category_and_entreprise(
 # 🔍 MODÉRATION - AVIS & FAVORIS
 # ========================================
 
-@router.get("/reviews/moderation/all", tags=["🔍 Modération Admin"])
+@router.get("/reviews/moderation/all")
 def list_all_reviews_moderation(
     skip: int = 0,
     limit: int = 100,
@@ -378,7 +372,7 @@ def list_all_reviews_moderation(
     return get_all_reviews_for_moderation(db, skip, limit)
 
 
-@router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["🔍 Modération Admin"])
+@router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_review(
     review_id: str,
     db: Session = Depends(get_db),
@@ -397,7 +391,7 @@ def remove_review(
     return
 
 
-@router.get("/favorites/all", tags=["🔍 Modération Admin"])
+@router.get("/favorites/all")
 def list_all_favorites(
     skip: int = 0,
     limit: int = 100,
@@ -413,7 +407,7 @@ def list_all_favorites(
     return get_all_favorites(db, skip, limit)
 
 
-@router.delete("/favorites/{favorite_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["🔍 Modération Admin"])
+@router.delete("/favorites/{favorite_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_favorite(
     favorite_id: str,
     db: Session = Depends(get_db),

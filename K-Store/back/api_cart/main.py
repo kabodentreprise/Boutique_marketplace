@@ -7,8 +7,8 @@ import os
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(
-    title="Microservice Panier, Avis et Favoris",
-    description="API pour la gestion du panier, des avis et des favoris",
+    title="Microservice Panier",
+    description="API pour la gestion du panier",
     version="2.0.0"  # version mise à jour pour la v2 des modèles
 )
 

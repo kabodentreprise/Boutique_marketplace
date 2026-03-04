@@ -3,7 +3,7 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 7,
+            "activePatchIndex": 9,
             "patches": [
                 {
                     "date": 1772195512259,
@@ -36,6 +36,14 @@
                 {
                     "date": 1772198975791,
                     "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,6 +1,4 @@\n-\n-\n from fastapi import APIRouter, Depends, HTTPException\n from sqlalchemy.orm import Session\n from database import get_db\n from security import get_current_active_user, get_current_admin, get_current_active_entreprise\n"
+                },
+                {
+                    "date": 1772542360141,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -8,9 +8,9 @@\n )\n from models import Products, Favorites\n from typing import List, Optional\n \n-favorites_router = APIRouter(prefix=\"/favorites\", tags=[\"favorites\"])\n+favorites_router = APIRouter(prefix=\"/favorites\", tags=[\"avorites\"])\n \n \n # ========================================\n # ❤️ ROUTES FAVORIS - UTILISATEUR\n"
+                },
+                {
+                    "date": 1772542367543,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -8,9 +8,9 @@\n )\n from models import Products, Favorites\n from typing import List, Optional\n \n-favorites_router = APIRouter(prefix=\"/favorites\", tags=[\"avorites\"])\n+favorites_router = APIRouter(prefix=\"/favorites\", tags=[\"Favoris\"])\n \n \n # ========================================\n # ❤️ ROUTES FAVORIS - UTILISATEUR\n"
                 }
             ],
             "date": 1772195512259,

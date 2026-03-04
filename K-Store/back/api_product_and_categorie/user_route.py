@@ -27,20 +27,20 @@ router = APIRouter()
 
 # === ENDPOINTS PUBLICS - UTILISATEURS ===
 
-@router.get("/categories", response_model=List[CategoryOut], tags=["Catégories Utilisateurs"])
+@router.get("/categories", response_model=List[CategoryOut])
 def list_categories(db: Session = Depends(get_db)):
     categories = get_all_categories(db)
     return categories
 
 
-@router.get("/categories/name/{name}", response_model=CategoryOut, tags=["Catégories Utilisateurs"])
+@router.get("/categories/name/{name}", response_model=CategoryOut)
 def get_category_by_name_api(name: str, db: Session = Depends(get_db)):
     cat = get_category_by_name(db, name)
     if not cat:
         raise HTTPException(status_code=404, detail="Catégorie non trouvée")
     return cat
 
-@router.get("/products", response_model=List[ProductOut], tags=["Produits Utilisateurs"])
+@router.get("/products", response_model=List[ProductOut])
 def list_products_api(
     db: Session = Depends(get_db),
     search: Optional[str] = None,
@@ -63,7 +63,7 @@ def list_products_api(
         products_with_absolute_urls.append(product_dict)
     return products_with_absolute_urls
 
-@router.get("/products/{product_id}", response_model=ProductOut, tags=["Produits Utilisateurs"])
+@router.get("/products/{product_id}", response_model=ProductOut)
 def get_product_api(product_id: str, db: Session = Depends(get_db), request: Request = None): 
     product = get_product(db, product_id)
     if not product:
@@ -74,7 +74,7 @@ def get_product_api(product_id: str, db: Session = Depends(get_db), request: Req
         product.image_url = _build_absolute_image_url(request, product.image_url)
     return product
 
-@router.get("/products/category/{category_id}", response_model=List[ProductOut], tags=["🛍️ Produits Utilisateurs"])
+@router.get("/products/category/{category_id}", response_model=List[ProductOut])
 def list_products_by_category_api(
     category_id: str, 
     db: Session = Depends(get_db),
@@ -91,7 +91,7 @@ def list_products_by_category_api(
         products_with_absolute_urls.append(product_dict)
     return products_with_absolute_urls
 
-@router.get("/products/search/{query}", response_model=List[ProductOut], tags=["Produits Utilisateurs"])
+@router.get("/products/search/{query}", response_model=List[ProductOut])
 def search_products_api(
     query: str, 
     db: Session = Depends(get_db),

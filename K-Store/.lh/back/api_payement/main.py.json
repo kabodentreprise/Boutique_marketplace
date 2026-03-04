@@ -3,7 +3,7 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 4,
+            "activePatchIndex": 14,
             "patches": [
                 {
                     "date": 1772472219820,
@@ -24,6 +24,46 @@
                 {
                     "date": 1772472243020,
                     "content": "Index: \n===================================================================\n--- \n+++ \n@@ -2,9 +2,9 @@\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n from admin_route import router as admin_router\r\n from livreur_route import router as livreur_router\r\n-from entreprise_route\r\n+from entreprise_route import router as entreprise_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Commandes et Paiements\",\r\n     description=\"API pour la gestion des commandes et des paiements\",\r\n@@ -24,8 +24,9 @@\n app.include_router(user_router, prefix=\"/api/payements\", tags=[\"user\"])\r\n app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n app.include_router(livreur_router, prefix=\"/api/livreur\", tags=[\"livreur\"])\r\n \r\n+\r\n @app.get(\"/\")\r\n def root():\r\n     return {\"message\": \"Bienvenue sur le microservice Commandes et Paiements\"}\r\n \r\n"
+                },
+                {
+                    "date": 1772535873252,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -0,0 +1,35 @@\n+from fastapi import FastAPI\r\n+from fastapi.middleware.cors import CORSMiddleware\r\n+from user_route import router as user_router\r\n+from admin_route import router as admin_router\r\n+from livreur_route import router as livreur_router\r\n+from entreprise_route import router as entreprise_router\r\n+\r\n+app = FastAPI(\r\n+    title=\"Microservice Commandes et Paiements\",\r\n+    description=\"API pour la gestion des commandes et des paiements\",\r\n+    version=\"1.0.0\"\r\n+)\r\n+\r\n+# Configuration CORS (à adapter selon tes besoins)\r\n+app.add_middleware(\r\n+    CORSMiddleware,\r\n+    allow_origins=[\"http://localhost:3003\", \"http://127.0.0.1:3003\", \"*\"],  # Explicit origins safer for credentials\r\n+    allow_credentials=True,\r\n+    allow_methods=[\"*\"],\r\n+    allow_headers=[\"*\"],\r\n+)\r\n+\r\n+# Inclusion des routes\r\n+app.include_router(user_router, prefix=\"/api/payements\", tags=[\"user\"])\r\n+app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n+app.include_router(livreur_router, prefix=\"/api/livreur\", tags=[\"livreur\"])\r\n+app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n+\r\n+@app.get(\"/\")\r\n+def root():\r\n+    return {\"message\": \"Bienvenue sur le microservicePaiements\"}\r\n+\r\n+if __name__ == \"__main__\":\r\n+    import uvicorn\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8008, reload=True)\r\n"
+                },
+                {
+                    "date": 1772535879006,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -27,44 +27,9 @@\n app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n-    return {\"message\": \"Bienvenue sur le microservicePaiements\"}\r\n+    return {\"message\": \"Bienvenue sur le microservice Paiements\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8008, reload=True)\r\n-from fastapi import FastAPI\r\n-from fastapi.middleware.cors import CORSMiddleware\r\n-from user_route import router as user_router\r\n-from admin_route import router as admin_router\r\n-from livreur_route import router as livreur_router\r\n-from entreprise_route import router as entreprise_router\r\n-\r\n-app = FastAPI(\r\n-    title=\"Microservice Commandes et Paiements\",\r\n-    description=\"API pour la gestion des commandes et des paiements\",\r\n-    version=\"1.0.0\"\r\n-)\r\n-\r\n-# Configuration CORS (à adapter selon tes besoins)\r\n-app.add_middleware(\r\n-    CORSMiddleware,\r\n-    allow_origins=[\"http://localhost:3003\", \"http://127.0.0.1:3003\", \"*\"],  # Explicit origins safer for credentials\r\n-    allow_credentials=True,\r\n-    allow_methods=[\"*\"],\r\n-    allow_headers=[\"*\"],\r\n-)\r\n-\r\n-# Inclusion des routes\r\n-app.include_router(user_router, prefix=\"/api/payements\", tags=[\"user\"])\r\n-app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n-app.include_router(livreur_router, prefix=\"/api/livreur\", tags=[\"livreur\"])\r\n-\r\n-\r\n-@app.get(\"/\")\r\n-def root():\r\n-    return {\"message\": \"Bienvenue sur le microservice Commandes et Paiements\"}\r\n-\r\n-if __name__ == \"__main__\":\r\n-    import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8008, reload=True)\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=800, reload=True)\r\n"
+                },
+                {
+                    "date": 1772535885408,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -31,5 +31,5 @@\n     return {\"message\": \"Bienvenue sur le microservice Paiements\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=800, reload=True)\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8006, reload=True)\r\n"
+                },
+                {
+                    "date": 1772540547883,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -22,9 +22,8 @@\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api/payements\", tags=[\"user\"])\r\n app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n-app.include_router(livreur_router, prefix=\"/api/livreur\", tags=[\"livreur\"])\r\n app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n"
+                },
+                {
+                    "date": 1772540556419,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,9 +1,9 @@\n from fastapi import FastAPI\r\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n from admin_route import router as admin_router\r\n-from livreur_route import router as livreur_router\r\n+\r\n from entreprise_route import router as entreprise_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Commandes et Paiements\",\r\n"
+                },
+                {
+                    "date": 1772540687985,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,9 +1,7 @@\n from fastapi import FastAPI\r\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n-from admin_route import router as admin_router\r\n-\r\n from entreprise_route import router as entreprise_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Commandes et Paiements\",\r\n"
+                },
+                {
+                    "date": 1772540699129,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -19,9 +19,9 @@\n )\r\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api/payements\", tags=[\"user\"])\r\n-app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n+    app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n"
+                },
+                {
+                    "date": 1772540704625,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -19,9 +19,8 @@\n )\r\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api/payements\", tags=[\"user\"])\r\n-    app.include_router(admin_router, prefix=\"/api\", tags=[\"admin\"])\r\n app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n"
+                },
+                {
+                    "date": 1772540754002,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -4,9 +4,9 @@\n from entreprise_route import router as entreprise_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Commandes et Paiements\",\r\n-    description=\"API pour la gestion des commandes et des paiements\",\r\n+    description=\"API pour la gestion des paiements\",\r\n     version=\"1.0.0\"\r\n )\r\n \r\n # Configuration CORS (à adapter selon tes besoins)\r\n"
+                },
+                {
+                    "date": 1772540766687,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,9 +3,9 @@\n from user_route import router as user_router\r\n from entreprise_route import router as entreprise_router\r\n \r\n app = FastAPI(\r\n-    title=\"Microservice Commandes et Paiements\",\r\n+    title=\"Microservice Paiements\",\r\n     description=\"API pour la gestion des paiements\",\r\n     version=\"1.0.0\"\r\n )\r\n \r\n"
                 }
             ],
             "date": 1772472219820,

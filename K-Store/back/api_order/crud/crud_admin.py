@@ -4,7 +4,7 @@ from typing import List, Optional, Dict
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_, or_, func
 from fastapi import HTTPException
-from models import Orders, OrderHistory, Utilisateur, OrdersEntreprise, OrderItems, Livreur
+from models import Orders, OrderHistory, Utilisateur, OrdersEntreprise, OrderItems
 from schemas import OrderStatus
 import secrets
 
@@ -38,18 +38,21 @@ def get_order(db: Session, order_id: str) -> Optional[Orders]:
 
 def assign_livreur(db: Session, order_id: str, livreur_id: str, current_user: Utilisateur) -> Optional[Orders]:
     """Admin assigne un livreur à une commande."""
-    if current_user.role != "admin":
+    if not (current_user.is_admin or current_user.is_super_admin):
         raise HTTPException(status_code=403, detail="Non autorisé")
     
     order = get_order(db, order_id)
     if not order:
         return None
     
-    livreur = db.query(Livreur).filter(Livreur.id == livreur_id).first()
+    livreur = db.query(Utilisateur).filter(
+        Utilisateur.id == livreur_id,
+        Utilisateur.is_livreur == True
+    ).first()
     if not livreur:
         raise HTTPException(status_code=404, detail="Livreur non trouvé")
     
-    order.id_livreur = livreur_id
+    order.assigned_livreur_id = livreur_id
     order.updated_at = datetime.utcnow()
     order.updated_by = current_user.id
     
@@ -85,7 +88,7 @@ def update_order_status(
     notes: Optional[str] = None
 ) -> Optional[Orders]:
     """Admin change le statut d'une commande."""
-    if current_user.role != "admin":
+    if not (current_user.is_admin or current_user.is_super_admin):
         raise HTTPException(status_code=403, detail="Non autorisé")
     
     order = get_order(db, order_id)
@@ -124,7 +127,7 @@ def update_order_status(
 
 def avancer_statut_commande(db: Session, order_id: str, current_user: Utilisateur) -> Optional[Orders]:
     """Admin avance le statut au stade suivant."""
-    if current_user.role != "admin":
+    if not (current_user.is_admin or current_user.is_super_admin):
         raise HTTPException(status_code=403, detail="Non autorisé")
     
     order = get_order(db, order_id)
@@ -148,7 +151,7 @@ def avancer_statut_commande(db: Session, order_id: str, current_user: Utilisateu
 
 def annuler_commande(db: Session, order_id: str, current_user: Utilisateur) -> Optional[Orders]:
     """Admin annule une commande."""
-    if current_user.role != "admin":
+    if not (current_user.is_admin or current_user.is_super_admin):
         raise HTTPException(status_code=403, detail="Non autorisé")
     
     order = get_order(db, order_id)
@@ -182,7 +185,7 @@ def annuler_commande(db: Session, order_id: str, current_user: Utilisateur) -> O
 
 def delete_order_by_id(db: Session, order_id: str, current_user: Utilisateur) -> bool:
     """Admin supprime une commande annulée."""
-    if current_user.role != "admin":
+    if not (current_user.is_admin or current_user.is_super_admin):
         raise HTTPException(status_code=403, detail="Non autorisé")
     
     order = get_order(db, order_id)
@@ -210,7 +213,7 @@ def get_available_orders_for_assignment(db: Session) -> List[Orders]:
     """Admin récupère les commandes prêtes à être assignées (status PRET)."""
     return db.query(Orders).filter(
         Orders.status == OrderStatus.PRET.value,
-        Orders.id_livreur.is_(None)
+        Orders.assigned_livreur_id.is_(None)
     ).order_by(Orders.created_at.desc()).all()
 
 
@@ -295,7 +298,7 @@ def get_orders_by_livreur(db: Session, livreur_id: str) -> List[Orders]:
         joinedload(Orders.utilisateur),
         joinedload(Orders.order_items)
     ).filter(
-        Orders.id_livreur == livreur_id
+        Orders.assigned_livreur_id == livreur_id
     ).order_by(Orders.created_at.desc()).all()
 
 

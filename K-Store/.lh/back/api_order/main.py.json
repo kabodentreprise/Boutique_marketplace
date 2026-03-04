@@ -1,0 +1,46 @@
+{
+    "sourceFile": "back/api_order/main.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 7,
+            "patches": [
+                {
+                    "date": 1772535789054,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772535797451,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -32,9 +32,9 @@\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api\", tags=[\"user\"])\r\n app.include_router(admin_router, prefix=\"/api/admin\", tags=[\"admin\"])\r\n-app.include_router(livreur_router, prefix=\"/api/livreur\", tags=[\"livreur\"])\r\n+\r\n app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n"
+                },
+                {
+                    "date": 1772535814179,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -32,14 +32,13 @@\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api\", tags=[\"user\"])\r\n app.include_router(admin_router, prefix=\"/api/admin\", tags=[\"admin\"])\r\n-\r\n app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n-    return {\"message\": \"Bienvenue sur le microservice Commandes et Paiements\"}\r\n+    return {\"message\": \"Bienvenue sur le microservice Commandes \"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n     uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8007, reload=True)\r\n"
+                },
+                {
+                    "date": 1772535827210,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -36,9 +36,9 @@\n app.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n-    return {\"message\": \"Bienvenue sur le microservice Commandes \"}\r\n+    return {\"message\": \"Bienvenue sur le microservice Commandes\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n     uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8007, reload=True)\r\n"
+                },
+                {
+                    "date": 1772535841954,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -40,5 +40,6 @@\n     return {\"message\": \"Bienvenue sur le microservice Commandes\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8007, reload=True)\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8005\r\n+                , reload=True)\r\n"
+                },
+                {
+                    "date": 1772535847622,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -40,6 +40,5 @@\n     return {\"message\": \"Bienvenue sur le microservice Commandes\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8005\r\n-                , reload=True)\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8005, reload=True)\r\n"
+                },
+                {
+                    "date": 1772540802399,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,9 +7,9 @@\n from entreprise_route import router as entreprise_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Commandes et Paiements\",\r\n-    description=\"API pour la gestion des commandes et des paiements\",\r\n+    description=\"API pour la gestion des commandes \",\r\n     version=\"1.0.0\"\r\n )\r\n \r\n # Configuration CORS (à adapter selon tes besoins)\r\n"
+                },
+                {
+                    "date": 1772540808625,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -6,10 +6,10 @@\n from admin_route import router as admin_router\r\n from entreprise_route import router as entreprise_router\r\n \r\n app = FastAPI(\r\n-    title=\"Microservice Commandes et Paiements\",\r\n-    description=\"API pour la gestion des commandes \",\r\n+    title=\"Microservice Commandes\",\r\n+    description=\"API pour la gestion des commandes\",\r\n     version=\"1.0.0\"\r\n )\r\n \r\n # Configuration CORS (à adapter selon tes besoins)\r\n"
+                }
+            ],
+            "date": 1772535789054,
+            "name": "Commit-0",
+            "content": "from fastapi import FastAPI, Request\r\nfrom fastapi.exceptions import RequestValidationError\r\nfrom fastapi.responses import JSONResponse\r\nfrom fastapi.middleware.cors import CORSMiddleware\r\nfrom user_route import router as user_router\r\nfrom admin_route import router as admin_router\r\nfrom entreprise_route import router as entreprise_router\r\n\r\napp = FastAPI(\r\n    title=\"Microservice Commandes et Paiements\",\r\n    description=\"API pour la gestion des commandes et des paiements\",\r\n    version=\"1.0.0\"\r\n)\r\n\r\n# Configuration CORS (à adapter selon tes besoins)\r\napp.add_middleware(\r\n    CORSMiddleware,\r\n    allow_origins=[\"*\"],  # À restreindre en production\r\n    allow_credentials=True,\r\n    allow_methods=[\"*\"],\r\n    allow_headers=[\"*\"],\r\n)\r\n\r\n# Exception Handler pour 422\r\n@app.exception_handler(RequestValidationError)\r\nasync def validation_exception_handler(request: Request, exc: RequestValidationError):\r\n    print(f\"DEBUG: Validation Error pour {request.url}: {exc.errors()}\")\r\n    return JSONResponse(\r\n        status_code=422,\r\n        content={\"detail\": exc.errors(), \"body\": exc.body},\r\n    )\r\n\r\n# Inclusion des routes\r\napp.include_router(user_router, prefix=\"/api\", tags=[\"user\"])\r\napp.include_router(admin_router, prefix=\"/api/admin\", tags=[\"admin\"])\r\napp.include_router(livreur_router, prefix=\"/api/livreur\", tags=[\"livreur\"])\r\napp.include_router(entreprise_router, prefix=\"/api/entreprise\", tags=[\"entreprise\"])\r\n\r\n@app.get(\"/\")\r\ndef root():\r\n    return {\"message\": \"Bienvenue sur le microservice Commandes et Paiements\"}\r\n\r\nif __name__ == \"__main__\":\r\n    import uvicorn\r\n    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8007, reload=True)\r\n"
+        }
+    ]
+}

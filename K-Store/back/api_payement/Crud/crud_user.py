@@ -68,7 +68,7 @@ def delete_payment(db: Session, payment_id: str) -> bool:
     return False
 
 def get_payments_by_user(db: Session, user_id: str):
-    return db.query(Payments).join(Orders).filter(Orders.user_id == user_id).all()
+    return db.query(Payments).join(Orders).filter(Orders.id_utilisateur == user_id).all()
 
 def update_order_status(db: Session, order_id: str, new_status: OrderStatus, actor_email: Optional[str] = None, role: Optional[str] = None, actor_id: Optional[str] = None) -> Optional[Orders]:
     """

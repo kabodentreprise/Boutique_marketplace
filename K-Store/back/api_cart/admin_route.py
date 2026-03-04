@@ -9,7 +9,7 @@ from crud.crud_admin import (
     remove_cart_item
 )
 
-admin_router = APIRouter(prefix="/admin/cart", tags=["admin cart"])
+admin_router = APIRouter(prefix="/admin/cart", tags=["admin"])
 
 
 @admin_router.get("/{user_id}")

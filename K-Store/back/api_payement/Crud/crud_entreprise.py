@@ -6,6 +6,7 @@ import secrets
 
 from models import (
     Orders,
+    Entreprise,
     EntrepriseWallet,
     EntrepriseWalletLedger,
     EntrepriseWithdrawals,
@@ -32,6 +33,10 @@ def _generate_unique_withdrawal_id(db: Session) -> str:
 
 
 # solde et transactions
+
+def get_entreprise_id_by_user_id(db: Session, user_id: str) -> Optional[str]:
+    entreprise = db.query(Entreprise).filter(Entreprise.id_utilisateur == user_id).first()
+    return entreprise.id if entreprise else None
 
 def get_enterprise_wallet_balance(db: Session, entreprise_id: str) -> dict:
     wallet = db.query(EntrepriseWallet).filter(EntrepriseWallet.id_entreprise == entreprise_id).first()

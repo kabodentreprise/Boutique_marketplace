@@ -3,11 +3,19 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 0,
+            "activePatchIndex": 2,
             "patches": [
                 {
                     "date": 1772439319252,
                     "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772541146655,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -6,9 +6,9 @@\n import os\r\n from fastapi.staticfiles import StaticFiles\r\n \r\n app = FastAPI(\r\n-    title=\"Microservice Panier, Avis et Favoris\",\r\n+    title=\"Microservice Panier\",\r\n     description=\"API pour la gestion du panier, des avis et des favoris\",\r\n     version=\"2.0.0\"  # version mise à jour pour la v2 des modèles\r\n )\r\n \r\n"
+                },
+                {
+                    "date": 1772541157518,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,9 +7,9 @@\n from fastapi.staticfiles import StaticFiles\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Panier\",\r\n-    description=\"API pour la gestion du panier, des avis et des favoris\",\r\n+    description=\"API pour la gestion du panier\",\r\n     version=\"2.0.0\"  # version mise à jour pour la v2 des modèles\r\n )\r\n \r\n # Configuration CORS\r\n@@ -25,9 +25,9 @@\n \r\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api/user\", tags=[\"user\"])\r\n-app.include_router(admin_router)  # routes administratives\r\n+app.include_router(admin_router, prefix=\"/api/admin\", tags=[\"admin\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n     return {\"message\": \"Bienvenue sur le microservice Panier\"}\r\n"
                 }
             ],
             "date": 1772439319252,

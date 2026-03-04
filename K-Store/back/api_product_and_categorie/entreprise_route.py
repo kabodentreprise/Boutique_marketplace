@@ -4,20 +4,20 @@
 # Routes protégées: is_entreprise=True UNIQUEMENT
 # Les entreprises peuvent créer, modifier et supprimer leurs propres produits
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request, Form
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from database import get_db
 from security import get_current_active_entreprise
-from schemas import (UtilisateurOut, ProductCreate, ProductUpdate, ProductOut, StockUpdate)
-from crud.crud_entreprise import (create_product, update_product, delete_products,
-    get_product, get_products, update_product_fields, get_entreprise_products, 
-    get_entreprise_products_by_category, search_entreprise_products, update_product_image)
+from schemas import (UtilisateurOut, ProductCreate,ProductOut, StockUpdate)
+from crud.crud_entreprise import (create_product, delete_products,
+    get_product, get_products, update_product_fields, get_entreprise_products_by_category, 
+    search_entreprise_products, update_product_image)
 from models import Products
 import os
 import shutil
 from typing import List, Optional
 
-entreprise_router = APIRouter(prefix="/entreprise", tags=["entreprise"])
+entreprise_router = APIRouter(prefix="/entreprise", tags=["Entreprise"])
 
 
 # ========================================

@@ -1,0 +1,18 @@
+{
+    "sourceFile": "back/api_prixlivraison/main.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772535912185,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772535912185,
+            "name": "Commit-0",
+            "content": "from fastapi import FastAPI\r\nfrom fastapi.middleware.cors import CORSMiddleware\r\nfrom user_route import router as user_router\r\nfrom admin_route import router as admin_router\r\n\r\napp = FastAPI(\r\n    title=\"Microservice Commandes et Paiements\",\r\n    description=\"API pour la gestion des PRIX DE LIVRAISON\",\r\n    version=\"1.0.0\"\r\n)\r\n\r\n# Configuration CORS\r\napp.add_middleware(\r\n    CORSMiddleware,\r\n    allow_origins=[\"*\"],  # À restreindre en production\r\n    allow_credentials=True,\r\n    allow_methods=[\"*\"],\r\n    allow_headers=[\"*\"],\r\n)\r\n\r\n# Inclusion des routes\r\n# Inclusion des routes\r\napp.include_router(user_router, prefix=\"/api\", tags=[\"user\"])\r\napp.include_router(admin_router, prefix=\"/api/admin\", tags=[\"admin\"])\r\n\r\n@app.get(\"/\")\r\ndef root():\r\n    return {\"message\": \"Bienvenue sur le microservice Prix de Livraison\"}\r\n\r\nif __name__ == \"__main__\":\r\n    import uvicorn\r\n    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8007, reload=True)\r\n"
+        }
+    ]
+}

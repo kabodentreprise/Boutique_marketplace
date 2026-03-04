@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from user_route import router as user_router
+from entreprise_route import router as entreprise_router
+
+app = FastAPI(
+    title="Microservice Commandes et Paiements",
+    description="API pour la gestion des commandes et des paiements",
+    version="1.0.0"
+)
+
+# Configuration CORS (à adapter selon tes besoins)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3003", "http://127.0.0.1:3003", "*"],  # Explicit origins safer for credentials
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Inclusion des routes
+app.include_router(user_router, prefix="/api/payements", tags=["user"])
+app.include_router(entreprise_router, prefix="/api/entreprise", tags=["entreprise"])
+
+@app.get("/")
+def root():
+    return {"message": "Bienvenue sur le microservice Paiements"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8006, reload=True)

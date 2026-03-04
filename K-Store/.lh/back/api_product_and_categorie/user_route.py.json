@@ -3,11 +3,39 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 0,
+            "activePatchIndex": 7,
             "patches": [
                 {
                     "date": 1772195575316,
                     "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772541504634,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -26,9 +26,9 @@\n router = APIRouter()\r\n \r\n # === ENDPOINTS PUBLICS - UTILISATEURS ===\r\n \r\n-@router.get(\"/categories\", response_model=List[CategoryOut], tags=[\"Catégories Utilisateurs\"])\r\n+@router.get(\"/categories\", response_model=List[CategoryOut],)\r\n def list_categories(db: Session = Depends(get_db)):\r\n     categories = get_all_categories(db)\r\n     return categories\r\n \r\n"
+                },
+                {
+                    "date": 1772541511288,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -32,9 +32,9 @@\n     categories = get_all_categories(db)\r\n     return categories\r\n \r\n \r\n-@router.get(\"/categories/name/{name}\", response_model=CategoryOut, tags=[\"Catégories Utilisateurs\"])\r\n+@router.get(\"/categories/name/{name}\", response_model=CategoryOut, )\r\n def get_category_by_name_api(name: str, db: Session = Depends(get_db)):\r\n     cat = get_category_by_name(db, name)\r\n     if not cat:\r\n         raise HTTPException(status_code=404, detail=\"Catégorie non trouvée\")\r\n"
+                },
+                {
+                    "date": 1772541520290,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -26,9 +26,9 @@\n router = APIRouter()\r\n \r\n # === ENDPOINTS PUBLICS - UTILISATEURS ===\r\n \r\n-@router.get(\"/categories\", response_model=List[CategoryOut],)\r\n+@router.get(\"/categories\", response_model=List[CategoryOut])\r\n def list_categories(db: Session = Depends(get_db)):\r\n     categories = get_all_categories(db)\r\n     return categories\r\n \r\n"
+                },
+                {
+                    "date": 1772541533748,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -32,16 +32,16 @@\n     categories = get_all_categories(db)\r\n     return categories\r\n \r\n \r\n-@router.get(\"/categories/name/{name}\", response_model=CategoryOut, )\r\n+@router.get(\"/categories/name/{name}\", response_model=CategoryOut)\r\n def get_category_by_name_api(name: str, db: Session = Depends(get_db)):\r\n     cat = get_category_by_name(db, name)\r\n     if not cat:\r\n         raise HTTPException(status_code=404, detail=\"Catégorie non trouvée\")\r\n     return cat\r\n \r\n-@router.get(\"/products\", response_model=List[ProductOut], tags=[\"Produits Utilisateurs\"])\r\n+@router.get(\"/products\", response_model=List[ProductOut])\r\n def list_products_api(\r\n     db: Session = Depends(get_db),\r\n     search: Optional[str] = None,\r\n     category_id: Optional[str] = None,\r\n"
+                },
+                {
+                    "date": 1772541555956,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -62,9 +62,9 @@\n             product_dict['image_url'] = _build_absolute_image_url(request, product.image_url)\r\n         products_with_absolute_urls.append(product_dict)\r\n     return products_with_absolute_urls\r\n \r\n-@router.get(\"/products/{product_id}\", response_model=ProductOut, tags=[\"Produits Utilisateurs\"])\r\n+@router.get(\"/products/{product_id}\", response_model=ProductOut)\r\n def get_product_api(product_id: str, db: Session = Depends(get_db), request: Request = None): \r\n     product = get_product(db, product_id)\r\n     if not product:\r\n         raise HTTPException(status_code=404, detail=\"Produit non trouvé.\")\r\n"
+                },
+                {
+                    "date": 1772541567295,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -73,9 +73,9 @@\n     if hasattr(product, 'image_url') and product.image_url:\r\n         product.image_url = _build_absolute_image_url(request, product.image_url)\r\n     return product\r\n \r\n-@router.get(\"/products/category/{category_id}\", response_model=List[ProductOut], tags=[\"🛍️ Produits Utilisateurs\"])\r\n+@router.get(\"/products/category/{category_id}\", response_model=List[ProductOut])\r\n def list_products_by_category_api(\r\n     category_id: str, \r\n     db: Session = Depends(get_db),\r\n     request: Request = None\r\n"
+                },
+                {
+                    "date": 1772541576174,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -90,9 +90,9 @@\n             product_dict['image_url'] = _build_absolute_image_url(request, product.image_url)\r\n         products_with_absolute_urls.append(product_dict)\r\n     return products_with_absolute_urls\r\n \r\n-@router.get(\"/products/search/{query}\", response_model=List[ProductOut], tags=[\"Produits Utilisateurs\"])\r\n+@router.get(\"/products/search/{query}\", response_model=List[ProductOut])\r\n def search_products_api(\r\n     query: str, \r\n     db: Session = Depends(get_db),\r\n     request: Request = None\r\n"
                 }
             ],
             "date": 1772195575316,

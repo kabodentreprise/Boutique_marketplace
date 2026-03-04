@@ -9,7 +9,7 @@ from crud.crud_user import (
 from models import Products, Favorites
 from typing import List, Optional
 
-favorites_router = APIRouter(prefix="/favorites", tags=["favorites"])
+favorites_router = APIRouter(prefix="/favorites", tags=["Favoris"])
 
 
 # ========================================

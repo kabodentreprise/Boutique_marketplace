@@ -43,6 +43,7 @@ from .crud_livreur import (
 )
 
 from .crud_entreprise import (
+    get_entreprise_id_by_user_id,
     get_orders_for_entreprise,
     get_order_entreprise,
     get_order_items_for_entreprise,
@@ -101,6 +102,7 @@ __all__ = [
     "user_marque_commande_livree",
     # Entreprise CRUD
     "get_orders_for_entreprise",
+    "get_entreprise_id_by_user_id",
     "get_order_entreprise",
     "get_order_items_for_entreprise",
     "update_order_status_entreprise",

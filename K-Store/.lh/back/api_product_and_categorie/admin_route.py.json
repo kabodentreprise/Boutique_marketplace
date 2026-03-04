@@ -3,7 +3,7 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 57,
+            "activePatchIndex": 82,
             "patches": [
                 {
                     "date": 1772195575316,
@@ -236,6 +236,106 @@
                 {
                     "date": 1772207262681,
                     "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,9 +7,10 @@\n     get_products_by_category_and_entreprise, delete_product_non_conforming,\r\n     get_reviews_by_category, get_reviews_by_entreprise,\r\n     get_reviews_by_category_and_entreprise, get_products_statistics,\r\n     get_reviews_statistics, get_favorites_statistics,\r\n-    get_products, delete_products\r\n+    get_products, delete_products, delete_review, get_all_reviews_for_moderation,\r\n+    get_all_favorites, delete_favorite\r\n )\r\n from typing import List, Optional\r\n from schemas import CategoryBase, CategoryOut, ProductOut, UtilisateurOut, ProductStats, MonthlyStat\r\n from database import get_db\r\n@@ -355,4 +356,77 @@\n     \"\"\"\r\n     🔵 ADMIN - Récupère les avis pour une catégorie ET une entreprise\r\n     \"\"\"\r\n     return get_reviews_by_category_and_entreprise(db, category_id, entreprise_id, skip, limit)\r\n+\r\n+# ========================================\r\n+# 🔍 MODÉRATION - AVIS & FAVORIS\r\n+# ========================================\r\n+\r\n+@router.get(\"/reviews/moderation/all\", tags=[\"🔍 Modération Admin\"])\r\n+def list_all_reviews_moderation(\r\n+    skip: int = 0,\r\n+    limit: int = 100,\r\n+    db: Session = Depends(get_db),\r\n+    current_admin: UtilisateurOut = Depends(get_current_admin)\r\n+):\r\n+    \"\"\"\r\n+    🔵 ADMIN - Récupère tous les avis pour modération\r\n+    \r\n+    Liste complète de tous les avis avec détails utilisateur,\r\n+    pour permettre la modération et suppression d'avis abusifs.\r\n+    \"\"\"\r\n+    return get_all_reviews_for_moderation(db, skip, limit)\r\n+\r\n+\r\n+@router.delete(\"/reviews/{review_id}\", status_code=status.HTTP_204_NO_CONTENT, tags=[\"🔍 Modération Admin\"])\r\n+def remove_review(\r\n+    review_id: str,\r\n+    db: Session = Depends(get_db),\r\n+    current_admin: UtilisateurOut = Depends(get_current_admin)\r\n+):\r\n+    \"\"\"\r\n+    🔵 ADMIN - Supprime un avis abusif/problématique\r\n+    \r\n+    Les administrateurs peuvent supprimer un avis qui ne respecte\r\n+    pas les standards ou qui est abusif.\r\n+    \"\"\"\r\n+    deleted = delete_review(db, review_id, current_admin)\r\n+    if not deleted:\r\n+        raise HTTPException(status_code=500, detail=\"Erreur lors de la suppression.\")\r\n+    \r\n+    return\r\n+\r\n+\r\n+@router.get(\"/favorites/all\", tags=[\"🔍 Modération Admin\"])\r\n+def list_all_favorites(\r\n+    skip: int = 0,\r\n+    limit: int = 100,\r\n+    db: Session = Depends(get_db),\r\n+    current_admin: UtilisateurOut = Depends(get_current_admin)\r\n+):\r\n+    \"\"\"\r\n+    🔵 ADMIN - Récupère tous les favoris utilisateurs\r\n+    \r\n+    Liste complète de tous les favoris pour suivi et modération.\r\n+    Utile pour identifier les produits/entreprises problématiques.\r\n+    \"\"\"\r\n+    return get_all_favorites(db, skip, limit)\r\n+\r\n+\r\n+@router.delete(\"/favorites/{favorite_id}\", status_code=status.HTTP_204_NO_CONTENT, tags=[\"🔍 Modération Admin\"])\r\n+def remove_favorite(\r\n+    favorite_id: str,\r\n+    db: Session = Depends(get_db),\r\n+    current_admin: UtilisateurOut = Depends(get_current_admin)\r\n+):\r\n+    \"\"\"\r\n+    🔵 ADMIN - Supprime un favori problématique\r\n+    \r\n+    Les administrateurs peuvent supprimer un favori si le produit/entreprise\r\n+    est suspendu ou problématique.\r\n+    \"\"\"\r\n+    deleted = delete_favorite(db, favorite_id, current_admin)\r\n+    if not deleted:\r\n+        raise HTTPException(status_code=500, detail=\"Erreur lors de la suppression.\")\r\n+    \r\n+    return\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1772541783358,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -24,9 +24,9 @@\n \r\n admin_router = APIRouter(prefix=\"/admin\", tags=[\"admin\"])\r\n router = APIRouter()  # Compatibilité avec les routes existantes\r\n \r\n-@router.get(\"/stats\", response_model=ProductStats, tags=[\"📊 Statistiques Admin\"])\r\n+@router.get(\"/stats\", response_model=ProductStats)\r\n def get_dashboard_stats(\r\n     db: Session = Depends(get_db), \r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n ):\r\n"
+                },
+                {
+                    "date": 1772541799490,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -80,9 +80,9 @@\n # ========================================\r\n # 📚 CATÉGORIES - ADMINISTRATEUR\r\n # ========================================\r\n \r\n-@router.get(\"/categories/count\", response_model=int, tags=[\"📚 Catégories Admin\"])\r\n+@router.get(\"/categories/count\", response_model=int)\r\n def count_categories_api(db: Session = Depends(get_db)):\r\n     \"\"\"\r\n     🔵 ADMIN - Compte le nombre total de catégories\r\n     \"\"\"\r\n"
+                },
+                {
+                    "date": 1772541810361,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -88,9 +88,9 @@\n     \"\"\"\r\n     return count_categories(db)\r\n \r\n \r\n-@router.get(\"/categories\", response_model=List[CategoryOut], tags=[\"📚 Catégories Admin\"])\r\n+@router.get(\"/categories\", response_model=List[CategoryOut])\r\n def list_categories_api(db: Session = Depends(get_db)):\r\n     \"\"\"\r\n     🔵 ADMIN - Récupère toutes les catégories\r\n     \"\"\"\r\n"
+                },
+                {
+                    "date": 1772541818731,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -95,9 +95,9 @@\n     🔵 ADMIN - Récupère toutes les catégories\r\n     \"\"\"\r\n     return get_categories(db)\r\n \r\n-@router.post(\"/categories\", response_model=CategoryOut, status_code=status.HTTP_201_CREATED, tags=[\"📚 Catégories Admin\"])\r\n+@router.post(\"/categories\", response_model=CategoryOut, status_code=status.HTTP_201_CREATED)\r\n def create_category_api(\r\n     category_data: CategoryBase,\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n"
+                },
+                {
+                    "date": 1772541826818,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -115,9 +115,9 @@\n     \r\n     return new_category\r\n \r\n \r\n-@router.put(\"/categories/{category_id}\", response_model=CategoryOut, tags=[\"📚 Catégories Admin\"])\r\n+@router.put(\"/categories/{category_id}\", response_model=CategoryOut)\r\n def update_category_api(\r\n     category_id: str,\r\n     category_data: CategoryBase,\r\n     db: Session = Depends(get_db),\r\n"
+                },
+                {
+                    "date": 1772541838040,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -132,9 +132,9 @@\n     \r\n     return updated_category\r\n \r\n \r\n-@router.delete(\"/categories/{category_id}\", status_code=status.HTTP_204_NO_CONTENT, tags=[\"📚 Catégories Admin\"])\r\n+@router.delete(\"/categories/{category_id}\", status_code=status.HTTP_204_NO_CONTENT)\r\n def delete_category_api(\r\n     category_id: str,\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n"
+                },
+                {
+                    "date": 1772541846032,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -151,14 +151,8 @@\n \r\n # ========================================\r\n # 🛍️ GESTION PRODUITS - ADMINISTRATEUR\r\n # ========================================\r\n-# ℹ️ NOTES IMPORTANTES:\r\n-# - Admin ne PEUT PAS créer de produits (réservé aux entreprises)\r\n-# - Admin ne PEUT PAS modifier les informations des produits (réservé aux entreprises)\r\n-# - Admin PEUT supprimer un produit non conforme\r\n-# - La mise à jour du stock est réservée aux ENTREPRISES\r\n-# ========================================\r\n \r\n @router.get(\"/products\", response_model=List[ProductOut], tags=[\"🛍️ Produits Admin\"])\r\n def list_products_api(\r\n     db: Session = Depends(get_db), \r\n"
+                },
+                {
+                    "date": 1772541854916,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -152,9 +152,9 @@\n # ========================================\r\n # 🛍️ GESTION PRODUITS - ADMINISTRATEUR\r\n # ========================================\r\n \r\n-@router.get(\"/products\", response_model=List[ProductOut], tags=[\"🛍️ Produits Admin\"])\r\n+@router.get(\"/products\", response_model=List[ProductOut])\r\n def list_products_api(\r\n     db: Session = Depends(get_db), \r\n     search: Optional[str] = None,\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n"
+                },
+                {
+                    "date": 1772541861050,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -164,9 +164,9 @@\n     \"\"\"\r\n     return get_products(db, search=search)\r\n \r\n \r\n-@router.delete(\"/products/{product_id}\", status_code=status.HTTP_204_NO_CONTENT, tags=[\"🛍️ Produits Admin\"])\r\n+@router.delete(\"/products/{product_id}\", status_code=status.HTTP_204_NO_CONTENT)\r\n def delete_product(\r\n     product_id: str,\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n"
+                },
+                {
+                    "date": 1772541869388,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -182,9 +182,9 @@\n     \r\n     return\r\n \r\n \r\n-@router.delete(\"/products/{product_id}/non-conforming\", status_code=status.HTTP_204_NO_CONTENT, tags=[\"🛍️ Produits Admin\"])\r\n+@router.delete(\"/products/{product_id}/non-conforming\", status_code=status.HTTP_204_NO_CONTENT)\r\n def delete_non_conforming_product(\r\n     product_id: str,\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n"
+                },
+                {
+                    "date": 1772541880620,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -208,9 +208,9 @@\n # ========================================\r\n # 📊 STATISTIQUES IMPORTANTES - ADMIN\r\n # ========================================\r\n \r\n-@router.get(\"/statistics/products\", tags=[\"📊 Statistiques Admin\"])\r\n+@router.get(\"/statistics/products\")\r\n def get_products_stats(\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n ):\r\n"
+                },
+                {
+                    "date": 1772541892059,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -225,9 +225,9 @@\n     \"\"\"\r\n     return get_products_statistics(db)\r\n \r\n \r\n-@router.get(\"/statistics/reviews\", tags=[\"📊 Statistiques Admin\"])\r\n+@router.get(\"/statistics/reviews\")\r\n def get_reviews_stats(\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n ):\r\n"
+                },
+                {
+                    "date": 1772541900773,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -242,9 +242,9 @@\n     \"\"\"\r\n     return get_reviews_statistics(db)\r\n \r\n \r\n-@router.get(\"/statistics/favorites\", tags=[\"📊 Statistiques Admin\"])\r\n+@router.get(\"/statistics/favorites\")\r\n def get_favorites_stats(\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n ):\r\n"
+                },
+                {
+                    "date": 1772541912670,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -262,9 +262,9 @@\n # ========================================\r\n # 🔍 FILTRAGE AVANCÉ - PRODUITS\r\n # ========================================\r\n \r\n-@router.get(\"/products/by-category/{category_id}\", response_model=List[ProductOut], tags=[\"🔍 Filtrage Avancé Admin\"])\r\n+@router.get(\"/products/by-category/{category_id}\", response_model=List[ProductOut])\r\n def list_products_by_category(\r\n     category_id: str,\r\n     skip: int = 0,\r\n     limit: int = 100,\r\n"
+                },
+                {
+                    "date": 1772541920762,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -276,9 +276,9 @@\n     \"\"\"\r\n     return get_products_by_category(db, category_id, skip, limit)\r\n \r\n \r\n-@router.get(\"/products/by-entreprise/{entreprise_id}\", response_model=List[ProductOut], tags=[\"🔍 Filtrage Avancé Admin\"])\r\n+@router.get(\"/products/by-entreprise/{entreprise_id}\", response_model=List[ProductOut])\r\n def list_products_by_entreprise(\r\n     entreprise_id: str,\r\n     skip: int = 0,\r\n     limit: int = 100,\r\n"
+                },
+                {
+                    "date": 1772541932380,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -290,9 +290,9 @@\n     \"\"\"\r\n     return get_products_by_entreprise(db, entreprise_id, skip, limit)\r\n \r\n \r\n-@router.get(\"/products/by-category/{category_id}/by-entreprise/{entreprise_id}\", response_model=List[ProductOut], tags=[\"🔍 Filtrage Avancé Admin\"])\r\n+@router.get(\"/products/by-category/{category_id}/by-entreprise/{entreprise_id}\", response_model=List[ProductOut])\r\n def list_products_by_category_and_entreprise(\r\n     category_id: str,\r\n     entreprise_id: str,\r\n     skip: int = 0,\r\n"
+                },
+                {
+                    "date": 1772541943254,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -309,9 +309,9 @@\n # ========================================\r\n # 🔍 FILTRAGE AVANCÉ - AVIS/REVIEWS\r\n # ========================================\r\n \r\n-@router.get(\"/reviews/by-category/{category_id}\", tags=[\"🔍 Filtrage Avancé Admin\"])\r\n+@router.get(\"/reviews/by-category/{category_id}\")\r\n def list_reviews_by_category(\r\n     category_id: str,\r\n     skip: int = 0,\r\n     limit: int = 100,\r\n"
+                },
+                {
+                    "date": 1772541950132,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -323,9 +323,9 @@\n     \"\"\"\r\n     return get_reviews_by_category(db, category_id, skip, limit)\r\n \r\n \r\n-@router.get(\"/reviews/by-entreprise/{entreprise_id}\", tags=[\"🔍 Filtrage Avancé Admin\"])\r\n+@router.get(\"/reviews/by-entreprise/{entreprise_id}\")\r\n def list_reviews_by_entreprise(\r\n     entreprise_id: str,\r\n     skip: int = 0,\r\n     limit: int = 100,\r\n"
+                },
+                {
+                    "date": 1772541958531,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -337,9 +337,9 @@\n     \"\"\"\r\n     return get_reviews_by_entreprise(db, entreprise_id, skip, limit)\r\n \r\n \r\n-@router.get(\"/reviews/by-category/{category_id}/by-entreprise/{entreprise_id}\", tags=[\"🔍 Filtrage Avancé Admin\"])\r\n+@router.get(\"/reviews/by-category/{category_id}/by-entreprise/{entreprise_id}\")\r\n def list_reviews_by_category_and_entreprise(\r\n     category_id: str,\r\n     entreprise_id: str,\r\n     skip: int = 0,\r\n"
+                },
+                {
+                    "date": 1772541975637,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -355,9 +355,9 @@\n # ========================================\r\n # 🔍 MODÉRATION - AVIS & FAVORIS\r\n # ========================================\r\n \r\n-@router.get(\"/reviews/moderation/all\", tags=[\"🔍 Modération Admin\"])\r\n+@router.get(\"/reviews/moderation/all\")\r\n def list_all_reviews_moderation(\r\n     skip: int = 0,\r\n     limit: int = 100,\r\n     db: Session = Depends(get_db),\r\n"
+                },
+                {
+                    "date": 1772541983379,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -371,9 +371,9 @@\n     \"\"\"\r\n     return get_all_reviews_for_moderation(db, skip, limit)\r\n \r\n \r\n-@router.delete(\"/reviews/{review_id}\", status_code=status.HTTP_204_NO_CONTENT, tags=[\"🔍 Modération Admin\"])\r\n+@router.delete(\"/reviews/{review_id}\", status_code=status.HTTP_204_NO_CONTENT)\r\n def remove_review(\r\n     review_id: str,\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n"
+                },
+                {
+                    "date": 1772541993071,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -390,9 +390,9 @@\n     \r\n     return\r\n \r\n \r\n-@router.get(\"/favorites/all\", tags=[\"🔍 Modération Admin\"])\r\n+@router.get(\"/favorites/all\")\r\n def list_all_favorites(\r\n     skip: int = 0,\r\n     limit: int = 100,\r\n     db: Session = Depends(get_db),\r\n"
+                },
+                {
+                    "date": 1772542000062,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -406,9 +406,9 @@\n     \"\"\"\r\n     return get_all_favorites(db, skip, limit)\r\n \r\n \r\n-@router.delete(\"/favorites/{favorite_id}\", status_code=status.HTTP_204_NO_CONTENT, tags=[\"🔍 Modération Admin\"])\r\n+@router.delete(\"/favorites/{favorite_id}\", status_code=status.HTTP_204_NO_CONTENT)\r\n def remove_favorite(\r\n     favorite_id: str,\r\n     db: Session = Depends(get_db),\r\n     current_admin: UtilisateurOut = Depends(get_current_admin)\r\n"
+                },
+                {
+                    "date": 1772542397422,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -21,9 +21,9 @@\n # ========================================\r\n # 🔴 ROUTES ADMINISTRATEUR - GESTION PRODUITS & CATÉGORIES\r\n # ========================================\r\n \r\n-admin_router = APIRouter(prefix=\"/admin\", tags=[\"admin\"])\r\n+admin_router = APIRouter(prefix=\"/admin\", tags=[\"dmin\"])\r\n router = APIRouter()  # Compatibilité avec les routes existantes\r\n \r\n @router.get(\"/stats\", response_model=ProductStats)\r\n def get_dashboard_stats(\r\n"
+                },
+                {
+                    "date": 1772542415606,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -21,9 +21,9 @@\n # ========================================\r\n # 🔴 ROUTES ADMINISTRATEUR - GESTION PRODUITS & CATÉGORIES\r\n # ========================================\r\n \r\n-admin_router = APIRouter(prefix=\"/admin\", tags=[\"dmin\"])\r\n+admin_router = APIRouter(prefix=\"/admin\", tags=[\"Admini\"])\r\n router = APIRouter()  # Compatibilité avec les routes existantes\r\n \r\n @router.get(\"/stats\", response_model=ProductStats)\r\n def get_dashboard_stats(\r\n"
                 }
             ],
             "date": 1772195575316,

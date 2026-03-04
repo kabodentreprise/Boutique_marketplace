@@ -3,7 +3,7 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 1,
+            "activePatchIndex": 4,
             "patches": [
                 {
                     "date": 1772207514887,
@@ -12,6 +12,18 @@
                 {
                     "date": 1772207537621,
                     "content": "Index: \n===================================================================\n--- \n+++ \n@@ -5,10 +5,10 @@\n from user_route import router as user_router\r\n from entreprise_route import entreprise_router\r\n from reviews_route import reviews_router\r\n from favorites_route import favorites_router\r\n-import os\r\n \r\n+\r\n app = FastAPI(\r\n     title=\"API Produits et Catégories\",\r\n     description=\"Microservice pour la gestion des produits et catégories\",\r\n     version=\"1.0.0\"\r\n@@ -36,9 +36,7 @@\n @app.get(\"/\")\r\n def root():\r\n     return {\"message\": \"API Produits et Catégories - Microservice actif\"}\r\n \r\n-\r\n-\r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n     uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8010, reload=True)\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1772535935306,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -38,5 +38,5 @@\n     return {\"message\": \"API Produits et Catégories - Microservice actif\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8010, reload=True)\n\\ No newline at end of file\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=80, reload=True)\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1772535940896,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -38,5 +38,5 @@\n     return {\"message\": \"API Produits et Catégories - Microservice actif\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=80, reload=True)\n\\ No newline at end of file\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8008, reload=True)\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1772542344015,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -29,9 +29,9 @@\n # Inclure les routes\r\n app.include_router(user_router, prefix=\"/api\", tags=[\"Utilisateurs\"])\r\n app.include_router(admin_router, prefix=\"/api/admin\", tags=[\"Administration\"])\r\n app.include_router(entreprise_router, prefix=\"/api\", tags=[\"Entreprise\"])\r\n-app.include_router(reviews_router, prefix=\"/api\", tags=[\"Avis\"])\r\n+app.include_router(reviews_router, prefix=\"/api\", tags=[\"Avis \"])\r\n app.include_router(favorites_router, prefix=\"/api\", tags=[\"Favoris\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n"
                 }
             ],
             "date": 1772207514887,

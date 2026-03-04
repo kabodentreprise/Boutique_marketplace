@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 from sqlalchemy.orm import Session, joinedload
 from fastapi import HTTPException
-from models import Orders, OrderHistory, Utilisateur, Livreur
+from models import Orders, OrderHistory, Utilisateur
 from schemas import OrderStatus
 import secrets
 
@@ -22,7 +22,7 @@ def get_livreur_assigned_orders(db: Session, livreur_id: str) -> List[Orders]:
         joinedload(Orders.utilisateur),
         joinedload(Orders.order_items)
     ).filter(
-        Orders.id_livreur == livreur_id
+        Orders.assigned_livreur_id == livreur_id
     ).order_by(Orders.created_at.desc()).all()
 
 
@@ -32,7 +32,7 @@ def get_livreur_ready_orders(db: Session, livreur_id: str) -> List[Orders]:
         joinedload(Orders.utilisateur),
         joinedload(Orders.order_items)
     ).filter(
-        Orders.id_livreur == livreur_id,
+        Orders.assigned_livreur_id == livreur_id,
         Orders.status == OrderStatus.PRET.value
     ).order_by(Orders.created_at.asc()).all()
 
@@ -41,7 +41,7 @@ def update_order_status_to_en_chemin(db: Session, order_id: str, livreur_id: str
     """Le livreur marque une commande comme étant en chemin."""
     order = db.query(Orders).filter(
         Orders.id == order_id,
-        Orders.id_livreur == livreur_id
+        Orders.assigned_livreur_id == livreur_id
     ).first()
     
     if not order:
@@ -76,7 +76,7 @@ def get_livreur_historique_livraisons(db: Session, livreur_id: str) -> List[dict
         joinedload(Orders.utilisateur),
         joinedload(Orders.order_items)
     ).filter(
-        Orders.id_livreur == livreur_id,
+        Orders.assigned_livreur_id == livreur_id,
         Orders.status.in_([
             OrderStatus.LIVRE.value,
             OrderStatus.ANNULEE.value
@@ -101,7 +101,7 @@ def user_marque_commande_livree(db: Session, order_id: str, livreur_id: str, liv
     """Le livreur confirme que la commande a été livrée."""
     order = db.query(Orders).filter(
         Orders.id == order_id,
-        Orders.id_livreur == livreur_id
+        Orders.assigned_livreur_id == livreur_id
     ).first()
     
     if not order:
@@ -135,5 +135,5 @@ def get_available_orders_for_assignment(db: Session) -> List[Orders]:
     """Récupère les commandes disponibles pour un livreur (prêtes mais non assignées)."""
     return db.query(Orders).filter(
         Orders.status == OrderStatus.PRET.value,
-        Orders.id_livreur.is_(None)
+        Orders.assigned_livreur_id.is_(None)
     ).order_by(Orders.created_at.asc()).all()

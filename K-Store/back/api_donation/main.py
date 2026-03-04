@@ -4,8 +4,8 @@ from user_route import router as user_router
 from super_admin_route import router as super_admin_router
 
 app = FastAPI(
-    title="Microservice Commandes et Paiements",
-    description="API pour la gestion des commandes et des paiements",
+    title="Microservice Donations",
+    description="API pour la gestion des dons",
     version="1.0.0"
 )
 

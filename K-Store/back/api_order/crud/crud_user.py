@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy.orm import Session, joinedload
 from fastapi import HTTPException
-from models import Orders, OrdersEntreprise, OrderItems, CartItems, Products, OrderHistory, Utilisateur, Facture, Paiement
+from models import Orders, OrdersEntreprise, OrderItems, CartItems, OrderHistory, Utilisateur
 from schemas import OrderCreate, OrderStatus
 import secrets
 

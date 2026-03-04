@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Optional
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
-from models import Products, ConfigSystem
+from models import Products, TvaSettings
 from schemas import OrderStatus
 import secrets
 from os import getenv
@@ -187,9 +187,19 @@ def generate_order_pdf(order) -> Optional[bytes]:
 def get_current_tva_rate(db: Session) -> Decimal:
     """Récupère le taux de TVA actuel."""
     try:
-        config = db.query(ConfigSystem).filter(ConfigSystem.cle == "tva_rate").first()
-        if config and config.valeur:
-            return Decimal(str(config.valeur))
+        setting = (
+            db.query(TvaSettings)
+            .filter(TvaSettings.is_active == True)
+            .order_by(TvaSettings.updated_at.desc())
+            .first()
+        )
+        if setting and setting.tva_rate is not None:
+            return Decimal(str(setting.tva_rate))
+
+        # Fallback: dernier réglage connu, même s'il est inactif
+        latest_setting = db.query(TvaSettings).order_by(TvaSettings.updated_at.desc()).first()
+        if latest_setting and latest_setting.tva_rate is not None:
+            return Decimal(str(latest_setting.tva_rate))
     except Exception as e:
         print(f"Erreur lecture TVA: {e}")
     

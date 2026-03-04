@@ -1,9 +1,7 @@
 # ========================================
 # ⭐ ROUTES AVIS / REVIEWS - SYSTÈME 3 ACTEURS
 # ========================================
-# ✅ UTILISATEURS: Peuvent laisser un avis sur un produit
-# ✅ ADMINISTRATEUR: Peut modérer/supprimer les avis
-# ✅ ENTREPRISE: Peut voir les avis sur ses produits
+
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -16,7 +14,7 @@ from crud.crud_user import (
 from models import Products, Reviews
 from typing import List, Optional
 
-reviews_router = APIRouter(prefix="/reviews", tags=["reviews"])
+reviews_router = APIRouter(prefix="/reviews", tags=["Avis / Reviews"])
 
 
 # ========================================

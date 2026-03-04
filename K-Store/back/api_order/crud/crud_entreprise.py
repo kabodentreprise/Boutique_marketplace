@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy.orm import Session, joinedload
 from fastapi import HTTPException
-from models import OrdersEntreprise, Orders, OrderItems, EntrepriseWallet, EntrepriseWalletLedger, Utilisateur
+from models import OrdersEntreprise, Orders, OrderItems, EntrepriseWallet, EntrepriseWalletLedger, Utilisateur, Entreprise
 from schemas import OrderStatus
 import secrets
 
@@ -15,6 +15,11 @@ def _generate_unique_wallet_ledger_id(db: Session) -> str:
         exists = db.query(EntrepriseWalletLedger).filter(EntrepriseWalletLedger.id == new_id).first()
         if not exists:
             return new_id
+
+
+def get_entreprise_id_by_user_id(db: Session, user_id: str) -> Optional[str]:
+    entreprise = db.query(Entreprise).filter(Entreprise.id_utilisateur == user_id).first()
+    return entreprise.id if entreprise else None
 
 
 def get_orders_for_entreprise(db: Session, entreprise_id: str) -> List[OrdersEntreprise]:

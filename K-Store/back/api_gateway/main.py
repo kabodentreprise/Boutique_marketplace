@@ -13,14 +13,14 @@ app = FastAPI(
 # Configuration CORS (à adapter selon tes besoins)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # À restreindre en production
+    allow_origins=["*"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Inclusion des routes
-app.include_router(user_router, prefix="/api", tags=["user"])
+app.include_router(user_router, prefix="/api", tags=["users"])
 app.include_router(admin_router, prefix="/api", tags=["admin"])
 app.include_router(entreprise_router, prefix="/api", tags=["entreprise"])
 

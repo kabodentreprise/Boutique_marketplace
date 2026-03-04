@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from user_route import router as user_router
+from super_admin_route import router as super_admin_router
+
+app = FastAPI(
+    title="Microservice Commandes et Pasiement",
+    description="API pour la gestion des commandes et des paiements",
+    version="1.0.0"
+)
+
+# Configuration CORS (à adapter selon tes besoins)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # À restreindre en production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Inclusion des routes
+app.include_router(user_router, prefix="/api/user", tags=["user"])
+app.include_router(super_admin_router, prefix="/api/super-admin", tags=["super-admin"])
+
+@app.get("/")
+def root():
+    return {"message": "Bienvenue sur le microservice des dons"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8002, reload=True)

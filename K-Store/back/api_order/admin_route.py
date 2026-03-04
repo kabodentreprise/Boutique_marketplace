@@ -56,7 +56,7 @@ def get_orders_admin(db: Session = Depends(get_db), current_admin: Utilisateur =
     return get_all_orders(db)
 
 
-@router.get("/stats", response_model=SalesStats, tags=["📊 Statistiques Admin"])
+@router.get("/stats", response_model=SalesStats)
 def get_sales_stats(db: Session = Depends(get_db), current_admin: Utilisateur = Depends(get_current_admin)):
     """
     🔵 ENDPOINT ADMIN - Récupère les statistiques de ventes

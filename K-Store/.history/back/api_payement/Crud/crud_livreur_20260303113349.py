@@ -4,7 +4,7 @@ from schemas import PaymentCreate, PaymentUpdate, OrderStatus
 import secrets
 from typing import Optional, List, Dict, Any
 from datetime import datetime
-from fastapi import HTTPException
+
 
 
 # ------------------ PAIEMENTS ------------------
@@ -69,7 +69,7 @@ def delete_payment(db: Session, payment_id: str) -> bool:
     return False
 
 def get_payments_by_user(db: Session, user_id: str):
-    return db.query(Payments).join(Orders).filter(Orders.user_id == user_id).all()
+    return db.query(Payments).join(Orders).filter(Orders.id_utilisateur == user_id).all()
 
 def update_order_status(db: Session, order_id: str, new_status: OrderStatus, actor_email: Optional[str] = None, role: Optional[str] = None, actor_id: Optional[str] = None) -> Optional[Orders]:
     """
@@ -130,6 +130,7 @@ def assign_livreur_to_order(
     if not livreur:
         raise ValueError("Livreur non trouvé ou non valide.")
 
+    old_status = order.status
     order.assigned_livreur_id = livreur_id
     if new_status:
         order.status = new_status.value
@@ -137,14 +138,14 @@ def assign_livreur_to_order(
     order.updated_by = actor_email
 
     # Ajouter historique si le statut change
-    if new_status and OrderStatus(order.status) != new_status:
+    if new_status and old_status != new_status.value:
         order_history_entry = OrderHistory(
             id=_generate_unique_order_history_id(db),
             order_id=order.id,
-            ancien_statut=order.status,
+            ancien_statut=old_status,
             nouveau_statut=new_status.value,
-            modifie_par=actor_email,
-            role=role,
+            modifie_par=actor_email or livreur_id,
+            role=role or "livreur",
             created_at=datetime.utcnow()
         )
         db.add(order_history_entry)
@@ -158,13 +159,13 @@ def get_available_orders_for_assignment(db: Session) -> List[Orders]:
     """Récupère les commandes disponibles pour un livreur (prêtes et non assignées)."""
     return db.query(Orders).filter(
         Orders.status == OrderStatus.PRET.value,
-        Orders.id_livreur.is_(None)
+        Orders.assigned_livreur_id.is_(None)
     ).order_by(Orders.created_at.asc()).all()
 
 
 def get_livreur_assigned_orders(db: Session, livreur_id: str, statuses: Optional[List[str]] = None) -> List[Orders]:
     """Récupère les commandes assignées à un livreur, optionnellement filtrées par statut."""
-    query = db.query(Orders).filter(Orders.id_livreur == livreur_id)
+    query = db.query(Orders).filter(Orders.assigned_livreur_id == livreur_id)
     if statuses:
         query = query.filter(Orders.status.in_(statuses))
     return query.order_by(Orders.created_at.desc()).all()
