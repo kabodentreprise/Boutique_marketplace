@@ -1,0 +1,39 @@
+import axiosFooterInstance from "./axiosFooterInstance";
+
+// --- About ---
+export const getAboutContentAdmin = async () => {
+  return axiosFooterInstance.get("/admin/about");
+};
+export const updateAboutContentAdmin = async (aboutData) => {
+  return axiosFooterInstance.put("/admin/about", aboutData);
+};
+
+// --- Footer ---
+export const getFooterContactAdmin = async () => {
+  return axiosFooterInstance.get("/admin/footer-contact");
+};
+export const updateFooterContactAdmin = async (footerData) => {
+  return axiosFooterInstance.put("/admin/footer-contact", footerData);
+};
+
+// --- Politique ---
+export const getAllPolitiquesAdmin = async () => {
+  return axiosFooterInstance.get("/admin/politiques-confidentialite");
+};
+export const getActivePolitiqueAdmin = async () => {
+  return axiosFooterInstance.get("/admin/politiques-confidentialite/active");
+};
+export const createPolitiqueAdmin = async (politiqueData) => {
+  return axiosFooterInstance.post("/admin/politiques-confidentialite", politiqueData);
+};
+export const desactivatePolitiqueAdmin = async (politiqueId) => {
+  return axiosFooterInstance.put(`/admin/politiques-confidentialite/${politiqueId}/desactivate`);
+};
+export const initializeDefaultPolitique = async () => {
+  return axiosFooterInstance.post("/admin/initialize-default-politique");
+};
+
+// --- Health check ---
+export const healthCheckSettings = async () => {
+  return axiosFooterInstance.get("/admin/settings/health-check");
+};

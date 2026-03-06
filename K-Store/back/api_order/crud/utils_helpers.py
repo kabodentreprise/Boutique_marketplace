@@ -111,9 +111,6 @@ def reduce_order_stock(db: Session, order):
     except Exception as e:
         print(f"Erreur ajout historique stock: {e}")
 
-
-
-
 # ============================================================================
 # PDF GENERATION
 # ============================================================================

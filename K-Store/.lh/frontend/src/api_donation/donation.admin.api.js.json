@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_donation/donation.admin.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772732759693,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772732759693,
+            "name": "Commit-0",
+            "content": "import axiosDonationInstance from \"./axiosDonationInstance\";\n\n// Nombre total de dons\nexport const getDonationCount = async () => {\n  return axiosDonationInstance.get(\"/admin/don/count\");\n};\n\n// Liste tous les dons\nexport const listDonationsAdmin = async () => {\n  return axiosDonationInstance.get(\"/admin/don\");\n};\n\n// Télécharger le reçu PDF d'un don\nexport const adminDownloadDonationReceipt = async (donationId) => {\n  return axiosDonationInstance.get(`/admin/don/${donationId}/receipt`, {\n    responseType: \"blob\",\n  });\n};"
+        }
+    ]
+}

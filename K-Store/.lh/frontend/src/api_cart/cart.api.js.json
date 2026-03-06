@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_cart/cart.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772732130033,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772732130033,
+            "name": "Commit-0",
+            "content": "import axiosCartInstance from \"./axiosCartInstance\";\n\n// Récupérer le panier\nexport const getUserCart = async () => {\n  return axiosCartInstance.get(\"/cart/\");\n};\n\n// Ajouter un produit au panier\nexport const addToCart = async (item) => {\n  return axiosCartInstance.post(\"/cart/add\", item);\n};\n\n// Mettre à jour la quantité\nexport const updateCartQuantity = async (item) => {\n  return axiosCartInstance.put(\"/cart/update\", item);\n};\n\n// Supprimer un item spécifique\nexport const removeFromCart = async (cartItemId) => {\n  return axiosCartInstance.delete(`/cart/item/${cartItemId}`);\n};\n\n// Incrémenter (+1)\nexport const incrementItem = async (item) => {\n  return axiosCartInstance.post(\"/cart/increment\", item);\n};\n\n// Décrémenter (-1)\nexport const decrementItem = async (item) => {\n  return axiosCartInstance.post(\"/cart/decrement\", item);\n};\n\n// Vider le panier\nexport const clearCart = async () => {\n  return axiosCartInstance.delete(\"/cart/clear\");\n};\n\n// Checkout\nexport const checkoutCart = async (orderId) => {\n  return axiosCartInstance.post(`/cart/checkout/${orderId}`);\n};"
+        }
+    ]
+}

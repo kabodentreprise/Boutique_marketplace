@@ -1,0 +1,18 @@
+import axiosDonationInstance from "./axiosDonationInstance";
+
+// Faire un don
+export const createDonation = async (donationData) => {
+  return axiosDonationInstance.post("/user/don", donationData);
+};
+
+// Récupérer ses dons
+export const getMyDonations = async () => {
+  return axiosDonationInstance.get("/user/don/me");
+};
+
+// Télécharger un reçu PDF
+export const downloadDonationReceipt = async (donationId) => {
+  return axiosDonationInstance.get(`/user/don/${donationId}/receipt`, {
+    responseType: "blob", // Important pour les fichiers
+  });
+};

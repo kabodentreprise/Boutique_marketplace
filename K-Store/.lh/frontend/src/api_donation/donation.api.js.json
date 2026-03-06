@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_donation/donation.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772732708197,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772732708197,
+            "name": "Commit-0",
+            "content": "import axiosDonationInstance from \"./axiosDonationInstance\";\n\n// Faire un don\nexport const createDonation = async (donationData) => {\n  return axiosDonationInstance.post(\"/user/don\", donationData);\n};\n\n// Récupérer ses dons\nexport const getMyDonations = async () => {\n  return axiosDonationInstance.get(\"/user/don/me\");\n};\n\n// Télécharger un reçu PDF\nexport const downloadDonationReceipt = async (donationId) => {\n  return axiosDonationInstance.get(`/user/don/${donationId}/receipt`, {\n    responseType: \"blob\", // Important pour les fichiers\n  });\n};"
+        }
+    ]
+}

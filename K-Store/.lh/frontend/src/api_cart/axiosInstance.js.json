@@ -1,0 +1,26 @@
+{
+    "sourceFile": "frontend/src/api_cart/axiosInstance.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 2,
+            "patches": [
+                {
+                    "date": 1772731720673,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772732027668,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,17 +1,1 @@\n-import axios from \"axios\";\n-\n-const axiosInstance = axios.create({\n-  baseURL: import.meta.env.VITE_API__URL\n-\n-});\n-\n-// Interceptor pour ajouter automatiquement le token\n-axiosInstance.interceptors.request.use((config) => {\n-  const token = localStorage.getItem(\"token\");\n-  if (token) {\n-    config.headers.Authorization = `Bearer ${token}`;\n-  }\n-  return config;\n-});\n-\n-export default axiosInstance;\n\\ No newline at end of file\n+axiosCartInstance.js\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1772732034940,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,1 +1,17 @@\n-axiosCartInstance.js\n\\ No newline at end of file\n+import axios from \"axios\";\n+\n+const axiosInstance = axios.create({\n+  baseURL: import.meta.env.VITE_API_CART_URL\n+\n+});\n+\n+// Interceptor pour ajouter automatiquement le token\n+axiosInstance.interceptors.request.use((config) => {\n+  const token = localStorage.getItem(\"token\");\n+  if (token) {\n+    config.headers.Authorization = `Bearer ${token}`;\n+  }\n+  return config;\n+});\n+\n+export default axiosInstance;\n\\ No newline at end of file\n"
+                }
+            ],
+            "date": 1772731720673,
+            "name": "Commit-0",
+            "content": "import axios from \"axios\";\n\nconst axiosInstance = axios.create({\n  baseURL: import.meta.env.VITE_API__URL\n\n});\n\n// Interceptor pour ajouter automatiquement le token\naxiosInstance.interceptors.request.use((config) => {\n  const token = localStorage.getItem(\"token\");\n  if (token) {\n    config.headers.Authorization = `Bearer ${token}`;\n  }\n  return config;\n});\n\nexport default axiosInstance;"
+        }
+    ]
+}

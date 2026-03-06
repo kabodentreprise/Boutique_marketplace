@@ -1,0 +1,33 @@
+import axios from "axios";
+
+const API_FOOTER_URL = process.env.REACT_APP_API_FOOTER_URL;
+
+// --- Footer & About ---
+export const getAboutContent = async () => {
+  return axios.get(`${API_FOOTER_URL}/about-content`);
+};
+
+export const getFooterContact = async () => {
+  return axios.get(`${API_FOOTER_URL}/user/footer-contact`);
+};
+
+// --- Politique de confidentialité ---
+export const getActivePolitique = async () => {
+  return axiosFooterInstance.get("/politique-confidentialite/active");
+};
+
+export const hasAcceptedPolitique = async () => {
+  return axiosFooterInstance.get("/politique-confidentialite/has-accepted");
+};
+
+export const acceptPolitique = async (userId) => {
+  return axiosFooterInstance.put("/politique-confidentialite/accept", {
+    id_utilisateur: userId,
+    lu_et_accepte: true
+  });
+};
+
+// --- Profil utilisateur ---
+export const getUserProfile = async () => {
+  return axiosFooterInstance.get("/user/profile");
+};

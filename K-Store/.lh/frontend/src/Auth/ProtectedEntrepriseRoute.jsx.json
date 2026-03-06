@@ -1,0 +1,46 @@
+{
+    "sourceFile": "frontend/src/Auth/ProtectedEntrepriseRoute.jsx",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 7,
+            "patches": [
+                {
+                    "date": 1772699859624,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772699870495,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,9 +3,9 @@\n import { UserContext } from \"../Context/UserContext\";\n import { CircularProgress, Box, Typography } from \"@mui/material\";\n \n const ProtectedAdminRoute = ({ children }) => {\n-  const { user, loading, isAdmin } = useContext(UserContext);\n+  const { user, loading, is } = useContext(UserContext);\n \n   // Affiche un loader si l'utilisateur est en cours de chargement\n   if (loading) {\n     return (\n"
+                },
+                {
+                    "date": 1772699877642,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,9 +3,9 @@\n import { UserContext } from \"../Context/UserContext\";\n import { CircularProgress, Box, Typography } from \"@mui/material\";\n \n const ProtectedAdminRoute = ({ children }) => {\n-  const { user, loading, is } = useContext(UserContext);\n+  const { user, loading, isEntrep } = useContext(UserContext);\n \n   // Affiche un loader si l'utilisateur est en cours de chargement\n   if (loading) {\n     return (\n"
+                },
+                {
+                    "date": 1772699883340,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,9 +3,9 @@\n import { UserContext } from \"../Context/UserContext\";\n import { CircularProgress, Box, Typography } from \"@mui/material\";\n \n const ProtectedAdminRoute = ({ children }) => {\n-  const { user, loading, isEntrep } = useContext(UserContext);\n+  const { user, loading, isEntreprise } = useContext(UserContext);\n \n   // Affiche un loader si l'utilisateur est en cours de chargement\n   if (loading) {\n     return (\n"
+                },
+                {
+                    "date": 1772699893713,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -18,9 +18,9 @@\n     );\n   }\n \n   // Si l'utilisateur n'est pas connecté ou n'est pas admin, redirige vers l'accueil\n-  if (!user || !isAdmin) {\n+  if (!user || !isEntreprise) {\n     return <Navigate to=\"/\" replace />;\n   }\n \n   // Si l'utilisateur est admin, affiche le contenu\n"
+                },
+                {
+                    "date": 1772699901344,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -26,5 +26,5 @@\n   // Si l'utilisateur est admin, affiche le contenu\n   return children ? children : <Outlet />;\n };\n \n-export default ProtectedAdminRoute;\n+export default ProtectedEntrepriseRoute;\n"
+                },
+                {
+                    "date": 1772699907790,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -2,9 +2,9 @@\n import { Navigate, Outlet } from \"react-router-dom\";\n import { UserContext } from \"../Context/UserContext\";\n import { CircularProgress, Box, Typography } from \"@mui/material\";\n \n-const ProtectedAdminRoute = ({ children }) => {\n+const ProtectedEntrepriseRoute = ({ children }) => {\n   const { user, loading, isEntreprise } = useContext(UserContext);\n \n   // Affiche un loader si l'utilisateur est en cours de chargement\n   if (loading) {\n"
+                },
+                {
+                    "date": 1772699915362,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -11,20 +11,20 @@\n     return (\n       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', flexDirection: 'column' }}>\n         <CircularProgress size={60} sx={{ color: '#ff6600' }} />\n         <Typography variant=\"h6\" sx={{ mt: 3, color: '#264A67' }}>\n-          Vérification des autorisations administrateur...\n+          Vérification des autorisations entreprise...\n         </Typography>\n       </Box>\n     );\n   }\n \n-  // Si l'utilisateur n'est pas connecté ou n'est pas admin, redirige vers l'accueil\n+  // Si l'utilisateur n'est pas connecté ou n'est pas entreprise, redirige vers l'accueil\n   if (!user || !isEntreprise) {\n     return <Navigate to=\"/\" replace />;\n   }\n \n-  // Si l'utilisateur est admin, affiche le contenu\n+  // Si l'utilisateur est entreprise, affiche le contenu\n   return children ? children : <Outlet />;\n };\n \n export default ProtectedEntrepriseRoute;\n"
+                }
+            ],
+            "date": 1772699859624,
+            "name": "Commit-0",
+            "content": "import React, { useContext } from \"react\";\nimport { Navigate, Outlet } from \"react-router-dom\";\nimport { UserContext } from \"../Context/UserContext\";\nimport { CircularProgress, Box, Typography } from \"@mui/material\";\n\nconst ProtectedAdminRoute = ({ children }) => {\n  const { user, loading, isAdmin } = useContext(UserContext);\n\n  // Affiche un loader si l'utilisateur est en cours de chargement\n  if (loading) {\n    return (\n      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', flexDirection: 'column' }}>\n        <CircularProgress size={60} sx={{ color: '#ff6600' }} />\n        <Typography variant=\"h6\" sx={{ mt: 3, color: '#264A67' }}>\n          Vérification des autorisations administrateur...\n        </Typography>\n      </Box>\n    );\n  }\n\n  // Si l'utilisateur n'est pas connecté ou n'est pas admin, redirige vers l'accueil\n  if (!user || !isAdmin) {\n    return <Navigate to=\"/\" replace />;\n  }\n\n  // Si l'utilisateur est admin, affiche le contenu\n  return children ? children : <Outlet />;\n};\n\nexport default ProtectedAdminRoute;\n"
+        }
+    ]
+}

@@ -1,0 +1,43 @@
+import axios from "axios";
+
+const API_CART_URL = process.env.REACT_APP_API_CART_URL;
+
+// Récupérer le panier
+export const getUserCart = async () => {
+  return axios.get(`${API_CART_URL}/cart/`);
+};
+
+// Ajouter un produit au panier
+export const addToCart = async (item) => {
+  return axios.post(`${API_CART_URL}/cart/add`, item);
+};
+
+// Mettre à jour la quantité
+export const updateCartQuantity = async (item) => {
+  return axios.put(`${API_CART_URL}/cart/update`, item);
+};
+
+// Supprimer un item spécifique
+export const removeFromCart = async (cartItemId) => {
+  return axiosCartInstance.delete(`/cart/item/${cartItemId}`);
+};
+
+// Incrémenter (+1)
+export const incrementItem = async (item) => {
+  return axiosCartInstance.post("/cart/increment", item);
+};
+
+// Décrémenter (-1)
+export const decrementItem = async (item) => {
+  return axiosCartInstance.post("/cart/decrement", item);
+};
+
+// Vider le panier
+export const clearCart = async () => {
+  return axiosCartInstance.delete("/cart/clear");
+};
+
+// Checkout
+export const checkoutCart = async (orderId) => {
+  return axiosCartInstance.post(`/cart/checkout/${orderId}`);
+};

@@ -18,12 +18,10 @@ import {
     CssBaseline,
     IconButton,
     Avatar,
-    Tooltip,
     useScrollTrigger
 } from "@mui/material";
 
 // Icons
-import DeliveryDiningIcon from '@mui/icons-material/DeliveryDiningOutlined';
 import AssignmentIcon from '@mui/icons-material/AssignmentOutlined';
 import HistoryIcon from '@mui/icons-material/HistoryOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';

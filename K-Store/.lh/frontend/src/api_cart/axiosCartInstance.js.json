@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_cart/axiosCartInstance.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772732062109,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772732062109,
+            "name": "Commit-0",
+            "content": "import axios from \"axios\";\n\n// Instance axios pour api_cart\nconst axiosCartInstance = axios.create({\n  baseURL: \"http://localhost:8001\", // port de ton API cart\n  headers: {\n    \"Content-Type\": \"application/json\",\n  },\n});\n\n// Ajouter l’intercepteur pour le token si tu utilises JWT\naxiosCartInstance.interceptors.request.use((config) => {\n  const token = localStorage.getItem(\"token\"); // ou autre clé\n  if (token) {\n    config.headers.Authorization = `Bearer ${token}`;\n  }\n  return config;\n});\n\nexport default axiosCartInstance;"
+        }
+    ]
+}

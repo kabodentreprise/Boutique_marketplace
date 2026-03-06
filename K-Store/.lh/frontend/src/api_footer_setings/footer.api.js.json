@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_footer_setings/footer.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772733146511,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772733146511,
+            "name": "Commit-0",
+            "content": "import axiosFooterInstance from \"./axiosFooterInstance\";\n\n// --- Footer & About ---\nexport const getAboutContent = async () => {\n  return axiosFooterInstance.get(\"/about-content\");\n};\n\nexport const getFooterContact = async () => {\n  return axiosFooterInstance.get(\"/user/footer-contact\");\n};\n\n// --- Politique de confidentialité ---\nexport const getActivePolitique = async () => {\n  return axiosFooterInstance.get(\"/politique-confidentialite/active\");\n};\n\nexport const hasAcceptedPolitique = async () => {\n  return axiosFooterInstance.get(\"/politique-confidentialite/has-accepted\");\n};\n\nexport const acceptPolitique = async (userId) => {\n  return axiosFooterInstance.put(\"/politique-confidentialite/accept\", {\n    id_utilisateur: userId,\n    lu_et_accepte: true\n  });\n};\n\n// --- Profil utilisateur ---\nexport const getUserProfile = async () => {\n  return axiosFooterInstance.get(\"/user/profile\");\n};"
+        }
+    ]
+}

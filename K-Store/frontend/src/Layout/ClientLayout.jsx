@@ -8,7 +8,7 @@ import {
     AppBar, Toolbar, TextField, InputAdornment, IconButton, Box, Container,
     Typography, Menu, MenuItem, Badge, Tooltip, Button, Divider, Fade,
     useScrollTrigger, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
-    useMediaQuery
+    useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, Alert, CircularProgress
 } from "@mui/material";
 
 // Icons
@@ -28,9 +28,11 @@ import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
 
 import InfoIcon from '@mui/icons-material/Info';
+import StorefrontIcon from '@mui/icons-material/Storefront';
+import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 
 const ClientLayout = () => {
-    const { user, isAuthenticated, logout } = useContext(UserContext);
+    const { user, isAuthenticated, logout, setUser } = useContext(UserContext);
     const { cartItems } = useContext(CartContext);
     const { categories } = useContext(CategoryContext);
     const navigate = useNavigate();
@@ -41,6 +43,20 @@ const ClientLayout = () => {
     const [footerData, setFooterData] = useState(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const isMobile = useMediaQuery('(max-width:768px)');
+    const [isEntrepriseDialogOpen, setIsEntrepriseDialogOpen] = useState(false);
+    const [isSubmittingEntreprise, setIsSubmittingEntreprise] = useState(false);
+    const [entrepriseError, setEntrepriseError] = useState("");
+    const [entrepriseForm, setEntrepriseForm] = useState({
+        nom: "",
+        description: "",
+        statut_juridique: "",
+        adresse: "",
+        telephone: "",
+        email: "",
+        nom_responsable_entreprise: "",
+        prenoms_responsable_entreprise: "",
+        site_web: ""
+    });
 
     const trigger = useScrollTrigger({ disableHysteresis: true, threshold: 50 });
 
@@ -74,6 +90,67 @@ const ClientLayout = () => {
         if (e.key === 'Enter' && searchQuery.trim()) {
             navigate(`/?search=${encodeURIComponent(searchQuery.trim())}`);
             setSearchQuery('');
+        }
+    };
+    const handleEntrepriseFormChange = (e) => {
+        const { name, value } = e.target;
+        setEntrepriseForm((prev) => ({ ...prev, [name]: value }));
+    };
+    const openEntrepriseDialog = () => {
+        setEntrepriseError("");
+        handleMenuClose();
+        setIsEntrepriseDialogOpen(true);
+    };
+    const closeEntrepriseDialog = () => {
+        if (isSubmittingEntreprise) return;
+        setIsEntrepriseDialogOpen(false);
+        setEntrepriseError("");
+    };
+    const handleCreateEntreprise = async (e) => {
+        e.preventDefault();
+        if (!entrepriseForm.nom.trim()) {
+            setEntrepriseError("Le nom de l'entreprise est obligatoire.");
+            return;
+        }
+
+        const token = user?.token || sessionStorage.getItem('token') || localStorage.getItem('token');
+        if (!token) {
+            setEntrepriseError("Vous devez être connecté pour créer une entreprise.");
+            return;
+        }
+
+        const payload = Object.fromEntries(
+            Object.entries(entrepriseForm).map(([key, value]) => [key, value.trim() || null])
+        );
+        payload.nom = entrepriseForm.nom.trim();
+
+        setIsSubmittingEntreprise(true);
+        setEntrepriseError("");
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_GATEWAY_URL}/api/users/entreprise/create`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(data?.detail || "Création de l'entreprise impossible.");
+            }
+
+            setUser({ is_entreprise: true });
+            setIsEntrepriseDialogOpen(false);
+            handleMenuClose();
+            navigate('/dashboard/Entreprise/');
+        } catch (error) {
+            setEntrepriseError(error.message || "Une erreur est survenue.");
+        } finally {
+            setIsSubmittingEntreprise(false);
         }
     };
 
@@ -262,13 +339,28 @@ const ClientLayout = () => {
                         <MenuItem onClick={() => { navigate('/about'); handleMenuClose(); }}><InfoIcon sx={{ mr: 2, fontSize: 20 }} /> À propos</MenuItem>
 
                         <Divider sx={{ my: 1 }} />
+                        <Box sx={{ mb: 1 }}>
+                            <Typography variant="caption" sx={{ px: 2, fontWeight: 'bold', color: 'text.disabled' }}>ENTREPRISE</Typography>
+                            {user.is_entreprise ? (
+                                <MenuItem onClick={() => { navigate('/dashboard/Entreprise/'); handleMenuClose(); }}>
+                                    <StorefrontIcon sx={{ mr: 2 }} /> Espace Entreprise
+                                </MenuItem>
+                            ) : (
+                                <MenuItem onClick={openEntrepriseDialog}>
+                                    <AddBusinessIcon sx={{ mr: 2 }} /> Créer mon entreprise
+                                </MenuItem>
+                            )}
+                        </Box>
                         {(user.is_admin || user.is_livreur || user.is_super_admin) && (
+                            <>
+                                <Divider sx={{ my: 1 }} />
                             <Box sx={{ mb: 1 }}>
                                 <Typography variant="caption" sx={{ px: 2, fontWeight: 'bold', color: 'text.disabled' }}>GESTION</Typography>
                                 {user.is_admin && <MenuItem onClick={() => { navigate('/dashboard/Admin/'); handleMenuClose(); }}><DashboardIcon sx={{ mr: 2 }} /> Admin</MenuItem>}
                                 {user.is_livreur && <MenuItem onClick={() => { navigate('/dashboard/livreur/'); handleMenuClose(); }}><DashboardIcon sx={{ mr: 2 }} /> Livreur</MenuItem>}
                                 {user.is_super_admin && <MenuItem onClick={() => { navigate('/dashboard/Super-admin/'); handleMenuClose(); }}><DashboardIcon sx={{ mr: 2 }} /> Super-Admin</MenuItem>}
                             </Box>
+                            </>
                         )}
                         <Divider sx={{ my: 1 }} />
                         <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}><LogoutIcon sx={{ mr: 2, fontSize: 20 }} /> Déconnexion</MenuItem>
@@ -279,6 +371,112 @@ const ClientLayout = () => {
                     </Box>
                 )}
             </Menu>
+
+            <Dialog
+                open={isEntrepriseDialogOpen}
+                onClose={closeEntrepriseDialog}
+                fullWidth
+                maxWidth="sm"
+            >
+                <form onSubmit={handleCreateEntreprise}>
+                    <DialogTitle sx={{ fontWeight: 800, color: '#264A67' }}>
+                        Créer votre entreprise
+                    </DialogTitle>
+                    <DialogContent dividers>
+                        {entrepriseError && (
+                            <Alert severity="error" sx={{ mb: 2 }}>
+                                {entrepriseError}
+                            </Alert>
+                        )}
+                        <Box sx={{ display: 'grid', gap: 2, pt: 0.5 }}>
+                            <TextField
+                                label="Nom de l'entreprise"
+                                name="nom"
+                                value={entrepriseForm.nom}
+                                onChange={handleEntrepriseFormChange}
+                                required
+                                fullWidth
+                            />
+                            <TextField
+                                label="Description"
+                                name="description"
+                                value={entrepriseForm.description}
+                                onChange={handleEntrepriseFormChange}
+                                fullWidth
+                                multiline
+                                minRows={3}
+                            />
+                            <TextField
+                                label="Statut juridique"
+                                name="statut_juridique"
+                                value={entrepriseForm.statut_juridique}
+                                onChange={handleEntrepriseFormChange}
+                                fullWidth
+                            />
+                            <TextField
+                                label="Adresse"
+                                name="adresse"
+                                value={entrepriseForm.adresse}
+                                onChange={handleEntrepriseFormChange}
+                                fullWidth
+                            />
+                            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+                                <TextField
+                                    label="Téléphone"
+                                    name="telephone"
+                                    value={entrepriseForm.telephone}
+                                    onChange={handleEntrepriseFormChange}
+                                    fullWidth
+                                />
+                                <TextField
+                                    label="Email entreprise"
+                                    name="email"
+                                    type="email"
+                                    value={entrepriseForm.email}
+                                    onChange={handleEntrepriseFormChange}
+                                    fullWidth
+                                />
+                            </Box>
+                            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+                                <TextField
+                                    label="Nom du responsable"
+                                    name="nom_responsable_entreprise"
+                                    value={entrepriseForm.nom_responsable_entreprise}
+                                    onChange={handleEntrepriseFormChange}
+                                    fullWidth
+                                />
+                                <TextField
+                                    label="Prénoms du responsable"
+                                    name="prenoms_responsable_entreprise"
+                                    value={entrepriseForm.prenoms_responsable_entreprise}
+                                    onChange={handleEntrepriseFormChange}
+                                    fullWidth
+                                />
+                            </Box>
+                            <TextField
+                                label="Site web"
+                                name="site_web"
+                                value={entrepriseForm.site_web}
+                                onChange={handleEntrepriseFormChange}
+                                fullWidth
+                            />
+                        </Box>
+                    </DialogContent>
+                    <DialogActions sx={{ px: 3, py: 2 }}>
+                        <Button onClick={closeEntrepriseDialog} disabled={isSubmittingEntreprise}>
+                            Annuler
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            disabled={isSubmittingEntreprise}
+                            sx={{ bgcolor: '#264A67' }}
+                        >
+                            {isSubmittingEntreprise ? <CircularProgress size={20} color="inherit" /> : "Créer l'entreprise"}
+                        </Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
 
             {/* --- MAIN CONTENT AVEC TRANSITION --- */}
             <Box component="main" sx={{ flex: 1, py: { xs: 1.5, md: 5 } }} className="mobile-page-shell">

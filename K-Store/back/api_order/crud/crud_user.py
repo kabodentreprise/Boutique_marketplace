@@ -5,7 +5,9 @@ from sqlalchemy.orm import Session, joinedload
 from fastapi import HTTPException
 from models import Orders, OrdersEntreprise, OrderItems, CartItems, OrderHistory, Utilisateur
 from schemas import OrderCreate, OrderStatus
-import secrets
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from io import BytesIO
 
 from .utils_helpers import (
     generate_unique_order_id,
@@ -287,3 +289,61 @@ def get_paid_orders_details_for_user(db: Session, user_id: str) -> dict:
         ],
         "total_amount": float(total_amount)
     }
+
+def generate_order_pdf(order) -> Optional[bytes]:
+    """Génère un PDF pour une commande."""
+    try:
+        
+        buffer = BytesIO()
+        c = canvas.Canvas(buffer, pagesize=letter)
+        
+        # Titre
+        c.setFont("Helvetica-Bold", 16)
+        c.drawString(50, 750, "FACTURE DE COMMANDE")
+        
+        # Infos commande
+        c.setFont("Helvetica", 10)
+        c.drawString(50, 720, f"Commande ID: {order.id}")
+        c.drawString(50, 705, f"Date: {order.created_at.strftime('%d/%m/%Y') if order.created_at else 'N/A'}")
+        c.drawString(50, 690, f"Statut: {order.status}")
+        
+        # Client info
+        if order.utilisateur:
+            c.drawString(50, 660, f"Client: {order.utilisateur.prenoms} {order.utilisateur.nom}")
+            c.drawString(50, 645, f"Email: {order.utilisateur.email}")
+            c.drawString(50, 630, f"Téléphone: {order.utilisateur.telephone}")
+        
+        # Adresse livraison
+        c.drawString(50, 600, f"Adresse de livraison: {order.delivery_address}")
+        
+        # Articles
+        y = 570
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(50, y, "Articles commandés")
+        y -= 20
+        
+        if order.order_items:
+            c.setFont("Helvetica", 9)
+            for item in order.order_items:
+                line = f"{item.product_name_snapshot} x{item.quantity} @ {item.unit_price_snapshot} = {item.line_total}"
+                c.drawString(70, y, line)
+                y -= 15
+        
+        # Totaux
+        y -= 10
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(50, y, f"Sous-total: {float(sum(item.line_total for item in order.order_items) if order.order_items else 0)}")
+        y -= 15
+        c.drawString(50, y, f"TVA: {float(order.tva_amount or 0)}")
+        y -= 15
+        c.drawString(50, y, f"Livraison: {float(order.shipping_cost or 0)}")
+        y -= 20
+        c.setFont("Helvetica-Bold", 12)
+        c.drawString(50, y, f"TOTAL: {float(order.total or 0)}")
+        
+        c.save()
+        buffer.seek(0)
+        return buffer.getvalue()
+    except Exception as e:
+        print(f"Erreur génération PDF: {e}")
+        return None

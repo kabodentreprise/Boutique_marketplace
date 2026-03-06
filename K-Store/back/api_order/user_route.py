@@ -1,18 +1,11 @@
 from typing import List
-import logging
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
-from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
 from sqlalchemy.orm import Session
 from database import get_db
-from crud import (
-    get_orders_by_user,
-    create_order,
-    generate_order_pdf,
-    get_paid_orders_details_for_user,
-)
-from crud.crud_user import get_order_by_id, update_order_status_to_delivered
+from crud.crud_user import (get_order_by_id, update_order_status_to_delivered, get_orders_by_user,
+create_order,generate_order_pdf)
 from security import get_current_user
 from models import Utilisateur, TvaSettings
 from schemas import OrderOut, OrderStatus, OrderCreate, TvaSettingsOut

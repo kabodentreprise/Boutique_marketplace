@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from user_route import router as user_router
+from admin_route import router as admin_router
+
+app = FastAPI(
+    title="Microservice Footer et Politique",
+    description="API pour la gestion du footer et politique",
+    version="1.0.0"
+)
+
+# Configuration CORS (à adapter selon tes besoins)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # À restreindre en production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Inclusion des routes
+app.include_router(user_router, prefix="/api", tags=["user"])
+app.include_router(super_admin_router, prefix="/api/super-admin", tags=["super_admin"])
+
+@app.get("/")
+def root():
+    return {"message": "Bienvenue sur Les paramètres"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8003, reload=True)

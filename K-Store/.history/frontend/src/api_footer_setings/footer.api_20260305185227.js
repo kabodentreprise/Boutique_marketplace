@@ -1,0 +1,31 @@
+import axiosFooterInstance from "./axiosFooterInstance";
+
+// --- Footer & About ---
+export const getAboutContent = async () => {
+  return axiosFooterInstance.get("/about-content");
+};
+
+export const getFooterContact = async () => {
+  return axiosFooterInstance.get("/user/footer-contact");
+};
+
+// --- Politique de confidentialité ---
+export const getActivePolitique = async () => {
+  return axiosFooterInstance.get("/politique-confidentialite/active");
+};
+
+export const hasAcceptedPolitique = async () => {
+  return axiosFooterInstance.get("/politique-confidentialite/has-accepted");
+};
+
+export const acceptPolitique = async (userId) => {
+  return axiosFooterInstance.put("/politique-confidentialite/accept", {
+    id_utilisateur: userId,
+    lu_et_accepte: true
+  });
+};
+
+// --- Profil utilisateur ---
+export const getUserProfile = async () => {
+  return axiosFooterInstance.get("/user/profile");
+};

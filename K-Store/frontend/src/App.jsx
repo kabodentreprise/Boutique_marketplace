@@ -4,24 +4,26 @@ import { UserContext } from './Context/UserContext';
 import ClientLayout from './Layout/ClientLayout';
 import AdminLayout from './Layout/AdminLayout';
 import LivreurLayout from './Layout/LivreurLayout';
-import SuperAdminLayout from './Layout/SuperAdminLayout';
+import EntrepriseLayout from './Layout/EntrepriseLayout';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import AboutPage from './pages/AboutPage';
 import PolitiqueConfidentialitePage from './pages/PolitiqueConfidentialitePage';
-import SuperAdminSettingsPage from './pages/SuperAdminSettingsPage';
+import AdminSettingsPage from './pages/AdminSettingsPage';
 import RegisterPage from './pages/RegisterPage';
 import CartPage from './pages/CartPage';
-import AdminProductPage from './pages/AdminProductPage';
+import EntrepriseDashboard from './pages/EntrepriseDashboard';
+import EntrepriseProductPage from './pages/EntepriseProductPage';
+import EntrepriseStockPage from './pages/EntrepiseStockPage';
+import EntrepriseOrderPage from './pages/EntrepriseOrderPage';
 import AdminCategoryPage from './pages/AdminCategoryPage';
-import SuperAdminUserManager from './pages/SuperAdminUserManager';
-import AdminStockPage from './pages/AdminStockPage';
-import SuivreOrderPage from './pages/SuivreOrderPage';
+import AdminUserManager from './pages/AdminUserManager';
 import AdminDashboard from './pages/AdminDashboard';
 import HelpPage from './pages/HelpPage';
 import SupportPage from './pages/SupportPage';
 import CheckoutPage from './pages/CheckoutPage';
+import SuivreOrderPage from './pages/SuivreOrderPage';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import SiteDescriptionPage from './pages/SiteDescriptionPage';
@@ -30,17 +32,16 @@ import MyOrdershistoryPage from './pages/MyOrdershistoryPage';
 import MyFavoritesPage from './pages/MyFavoritesPage';
 import LivreurDashboard from './pages/LivreurDashboard';
 import DonPage from './pages/DonPage';
-import SuperAdminDonsPage from './pages/SuperAdminDonsPage';
-import SuperAdminDashboard from './pages/SuperAdminDashboard';
+import AdminDonsPage from './pages/AdminDonsPage';
 import AdminOrderPage from './pages/AdminOrderPage';
 import AdminPrixLivraisonPage from './pages/AdminPrixLivraisonPage';
 import ProtectedRoute from './Auth/ProtectedRoute';
 import ProtectedAdminRoute from './Auth/ProtectedAdminRoute';
 import ProtectedLivreurRoute from './Auth/ProtectedLivreurRoute';
-import ProtectedSuperAdminRoute from './Auth/ProtectedSuperAdminRoute';
+import ProtectedEntrepriseRoute from './Auth/ProtectedEntrepriseRoute';
 import { Box } from '@mui/material';
-import SuperAdminReviewsPage from './pages/SuperAdminReviewsPage';
 import AdminReviewsPage from './pages/AdminReviewsPage';
+import EntrepriseReviewsPage from './pages/EntrepriseReviewsPage';
 import LivreurHistorique from './pages/LivreurHistorique';
 import MyDonationsHistoryPage from './pages/MyDonationsHistoryPage';
 
@@ -100,7 +101,10 @@ function App() {
           <Route path="orders" element={<AdminOrderPage />} />
           <Route path="stock" element={<AdminStockPage />} />
           <Route path="livraison-prix" element={<AdminPrixLivraisonPage />} />
-          <Route path="reviews" element={<AdminReviewsPage />} />
+          <Route path="users" element={<AdminUserManager />} />
+          <Route path="don" element={<AdminDonsPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
+          <Route path="avis" element={<AdminReviewsPage />} />
         </Route>
 
         {/* Layout livreur avec route de protection */}
@@ -117,22 +121,21 @@ function App() {
           <Route path="order-history" element={<LivreurHistorique />} />
         </Route>
 
-
-        {/* Route de gestion des utilisateurs pour le super admin */}
-        <Route
-          path="/dashboard/super-admin/"
-          element={
-            <ProtectedSuperAdminRoute>
-              <SuperAdminLayout />
-            </ProtectedSuperAdminRoute>
-          }
-        >
-          <Route index element={<SuperAdminDashboard />} />
-          <Route path="users" element={<SuperAdminUserManager />} />
-          <Route path="don" element={<SuperAdminDonsPage />} />
-          <Route path="settings" element={<SuperAdminSettingsPage />} />
-          <Route path="avis" element={<SuperAdminReviewsPage />} />
-        </Route>
+          {/*layout entreprise avec route de protection --- IGNORE ---*/}
+          <Route
+            path="/dashboard/Entreprise/"
+            element={
+              <ProtectedEntrepriseRoute>
+                <EntrepriseLayout />
+              </ProtectedEntrepriseRoute>
+            }
+          >
+            <Route index element={<EntrepriseDashboard />} />
+            <Route path="products" element={<EntrepriseProductPage />} />
+            <Route path="orders" element={<EntrepriseOrderPage />} />
+            <Route path="reviews" element={<EntrepriseReviewsPage />} />
+            <Route path="stock" element={<EntrepriseStockPage />} />
+          </Route>
       </Routes>
     </Box>
   );

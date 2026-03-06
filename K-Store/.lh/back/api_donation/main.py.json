@@ -3,7 +3,7 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 3,
+            "activePatchIndex": 8,
             "patches": [
                 {
                     "date": 1772541105229,
@@ -20,6 +20,26 @@
                 {
                     "date": 1772541124093,
                     "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,10 +3,10 @@\n from user_route import router as user_router\r\n from super_admin_route import router as super_admin_router\r\n \r\n app = FastAPI(\r\n-    title=\"Microservice Don\",\r\n-    description=\"API pour la gestion des commandes et des paiements\",\r\n+    title=\"Microservice Donations\",\r\n+    description=\"API pour la gestion des dons\",\r\n     version=\"1.0.0\"\r\n )\r\n \r\n # Configuration CORS (à adapter selon tes besoins)\r\n"
+                },
+                {
+                    "date": 1772732295782,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -0,0 +1,31 @@\n+from fastapi import FastAPI\r\n+from fastapi.middleware.cors import CORSMiddleware\r\n+from user_route import router as user_router\r\n+from back.api_donation.admin_route import router as super_admin_router\r\n+\r\n+app = FastAPI(\r\n+    title=\"Microservice Donations\",\r\n+    description=\"API pour la gestion des dons\",\r\n+    version=\"1.0.0\"\r\n+)\r\n+\r\n+# Configuration CORS (à adapter selon tes besoins)\r\n+app.add_middleware(\r\n+    CORSMiddleware,\r\n+    allow_origins=[\"*\"],  # À restreindre en production\r\n+    allow_credentials=True,\r\n+    allow_methods=[\"*\"],\r\n+    allow_headers=[\"*\"],\r\n+)\r\n+\r\n+# Inclusion des routes\r\n+app.include_router(user_router, prefix=\"/api/user\", tags=[\"user\"])\r\n+app.include_router(super_admin_router, prefix=\"/api/super-admin\", tags=[\"super-admin\"])\r\n+\r\n+@app.get(\"/\")\r\n+def root():\r\n+    return {\"message\": \"Bienvenue sur le microservice des dons\"}\r\n+\r\n+if __name__ == \"__main__\":\r\n+    import uvicorn\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8002, reload=True)\r\n"
+                },
+                {
+                    "date": 1772732305347,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -19,44 +19,13 @@\n )\r\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api/user\", tags=[\"user\"])\r\n-app.include_router(super_admin_router, prefix=\"/api/super-admin\", tags=[\"super-admin\"])\r\n+app.include_router(admin_router, prefix=\"/api/super-admin\", tags=[\"super-admin\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n     return {\"message\": \"Bienvenue sur le microservice des dons\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n     uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8002, reload=True)\r\n-from fastapi import FastAPI\r\n-from fastapi.middleware.cors import CORSMiddleware\r\n-from user_route import router as user_router\r\n-from super_admin_route import router as super_admin_router\r\n-\r\n-app = FastAPI(\r\n-    title=\"Microservice Donations\",\r\n-    description=\"API pour la gestion des dons\",\r\n-    version=\"1.0.0\"\r\n-)\r\n-\r\n-# Configuration CORS (à adapter selon tes besoins)\r\n-app.add_middleware(\r\n-    CORSMiddleware,\r\n-    allow_origins=[\"*\"],  # À restreindre en production\r\n-    allow_credentials=True,\r\n-    allow_methods=[\"*\"],\r\n-    allow_headers=[\"*\"],\r\n-)\r\n-\r\n-# Inclusion des routes\r\n-app.include_router(user_router, prefix=\"/api/user\", tags=[\"user\"])\r\n-app.include_router(super_admin_router, prefix=\"/api/super-admin\", tags=[\"super-admin\"])\r\n-\r\n-@app.get(\"/\")\r\n-def root():\r\n-    return {\"message\": \"Bienvenue sur le microservice des dons\"}\r\n-\r\n-if __name__ == \"__main__\":\r\n-    import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8002, reload=True)\r\n"
+                },
+                {
+                    "date": 1772732320042,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -19,9 +19,9 @@\n )\r\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api/user\", tags=[\"user\"])\r\n-app.include_router(admin_router, prefix=\"/api/super-admin\", tags=[\"super-admin\"])\r\n+app.include_router(admin_router, prefix=\"/api/admin\", tags=[\"admin\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n     return {\"message\": \"Bienvenue sur le microservice des dons\"}\r\n"
+                },
+                {
+                    "date": 1772732337361,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n from fastapi import FastAPI\r\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n-from back.api_donation.admin_route import router as super_admin_router\r\n+from back.api_donation.admin_route import router as admin_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Donations\",\r\n     description=\"API pour la gestion des dons\",\r\n"
+                },
+                {
+                    "date": 1772732347680,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n from fastapi import FastAPI\r\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n-from back.api_donation.admin_route import router as admin_router\r\n+from admin_route import router as admin_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Donations\",\r\n     description=\"API pour la gestion des dons\",\r\n"
                 }
             ],
             "date": 1772541105229,

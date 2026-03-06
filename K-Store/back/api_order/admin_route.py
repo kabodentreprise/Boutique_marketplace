@@ -1,32 +1,15 @@
 from datetime import datetime
-from typing import Optional, List
+from typing import List
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi_mail import ConnectionConfig
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from database import get_db
 from security import get_current_admin
-from models import Utilisateur, Prixlivraison, Donation, Orders, TvaSettings
+from models import Utilisateur, Orders, TvaSettings
 import os
-
-from crud import (
-    get_all_orders,
-    get_order,
-    assign_livreur,
-    update_order_status,
-    avancer_statut_commande,
-    annuler_commande,
-    get_available_orders_for_assignment,
-    get_orders_by_statuses_for_admin,
-    get_total_paid_orders_count,
-    get_total_revenue,
-    get_monthly_revenue,
-    get_pret_orders_count_for_admin,
-    get_enterprise_deposits,
-    get_livreur_assigned_orders,
-    VALID_SALES_STATUSES,
-)
+from crud.crud_admin import get_all_orders, assign_livreur, update_order_status, get_order, VALID_SALES_STATUSES
 
 account = APIRouter()
 admin = APIRouter()
@@ -96,7 +79,6 @@ def get_sales_stats(db: Session = Depends(get_db), current_admin: Utilisateur = 
             "evolution": evolution
         }
     except Exception as e:
-        print(f"🔴 ERROR in /stats: {str(e)}")
         # En cas d'erreur SQL, on renvoie une réponse "vide" mais valide pour ne pas crasher le front
         return {
             "total_sales": 0.0,

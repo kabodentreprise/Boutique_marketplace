@@ -1,0 +1,34 @@
+import axiosInstance from "./axiosInstance";
+
+// LOGIN
+export const login = async (data) => {
+  const formData = new FormData();
+  formData.append("username", data.username);
+  formData.append("password", data.password);
+  return axiosInstance.post("/users/token", formData);
+};
+
+// LOGOUT
+export const logout = async () => {
+  return axiosInstance.post("/users/logout");
+};
+
+// GET CURRENT USER
+export const getCurrentUser = async () => {
+  return axiosInstance.get("/users/me");
+};
+
+// UPDATE CURRENT USER
+export const updateCurrentUser = async (userData) => {
+  return axiosInstance.put("/users/me", userData);
+};
+
+// REGISTER USER
+export const registerUser = async (userData) => {
+  return axiosInstance.post("/users/", userData);
+};
+
+// CREATE ENTREPRISE
+export const createEntreprise = async (entrepriseData) => {
+  return axiosInstance.post("/users/entreprise/create", entrepriseData);
+};

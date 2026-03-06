@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from user_route import router as user_router
-from super_admin_route import router as super_admin_router
+from admin_route import router as admin_router
 
 app = FastAPI(
     title="Microservice Donations",
@@ -20,7 +20,7 @@ app.add_middleware(
 
 # Inclusion des routes
 app.include_router(user_router, prefix="/api/user", tags=["user"])
-app.include_router(super_admin_router, prefix="/api/super-admin", tags=["super-admin"])
+app.include_router(admin_router, prefix="/api/admin", tags=["admin"])
 
 @app.get("/")
 def root():

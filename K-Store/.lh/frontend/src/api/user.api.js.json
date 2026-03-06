@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api/user.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772730318205,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772730318205,
+            "name": "Commit-0",
+            "content": "import axiosInstance from \"./axiosInstance\";\n\n// LOGIN\nexport const login = async (data) => {\n  const formData = new FormData();\n  formData.append(\"username\", data.username);\n  formData.append(\"password\", data.password);\n  return axiosInstance.post(\"/users/token\", formData);\n};\n\n// LOGOUT\nexport const logout = async () => {\n  return axiosInstance.post(\"/users/logout\");\n};\n\n// GET CURRENT USER\nexport const getCurrentUser = async () => {\n  return axiosInstance.get(\"/users/me\");\n};\n\n// UPDATE CURRENT USER\nexport const updateCurrentUser = async (userData) => {\n  return axiosInstance.put(\"/users/me\", userData);\n};\n\n// REGISTER USER\nexport const registerUser = async (userData) => {\n  return axiosInstance.post(\"/users/\", userData);\n};\n\n// CREATE ENTREPRISE\nexport const createEntreprise = async (entrepriseData) => {\n  return axiosInstance.post(\"/users/entreprise/create\", entrepriseData);\n};"
+        }
+    ]
+}

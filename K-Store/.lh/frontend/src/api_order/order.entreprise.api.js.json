@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_order/order.entreprise.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772734147674,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772734147674,
+            "name": "Commit-0",
+            "content": "import axiosOrderInstance from \"./axiosOrderInstance\";\n\n// --- Commandes entreprise ---\nexport const getEntrepriseOrders = async () => {\n  return axiosOrderInstance.get(\"/entreprise/orders\");\n};\n\nexport const getEntrepriseOrder = async (orderId) => {\n  return axiosOrderInstance.get(`/entreprise/orders/${orderId}`);\n};\n\nexport const updateOrderStatus = async (orderId, newStatus) => {\n  return axiosOrderInstance.put(`/entreprise/orders/${orderId}/status`, null, { params: { new_status: newStatus } });\n};\n\nexport const depositOrder = async (orderId) => {\n  return axiosOrderInstance.post(`/entreprise/orders/${orderId}/deposit`);\n};\n\nexport const cancelOrder = async (orderId) => {\n  return axiosOrderInstance.post(`/entreprise/orders/${orderId}/cancel`);\n};\n\nexport const getOrdersByStatus = async (status) => {\n  return axiosOrderInstance.get(`/entreprise/orders/status/${status}`);\n};\n\nexport const getPendingOrders = async () => {\n  return axiosOrderInstance.get(\"/entreprise/orders/pending\");\n};\n\nexport const getOrderStats = async () => {\n  return axiosOrderInstance.get(\"/entreprise/orders/stats\");\n};\n\n// --- Portefeuille entreprise ---\nexport const getWalletBalance = async () => {\n  return axiosOrderInstance.get(\"/entreprise/wallet/balance\");\n};\n\nexport const getWalletTransactions = async (limit = 50) => {\n  return axiosOrderInstance.get(\"/entreprise/wallet/transactions\", { params: { limit } });\n};"
+        }
+    ]
+}

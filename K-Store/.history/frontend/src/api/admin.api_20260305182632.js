@@ -1,0 +1,59 @@
+import axiosInstance from "./axiosInstance";
+
+// 🔹 Utilisateurs
+
+// Récupérer tous les utilisateurs
+export const getAllUsers = async () => {
+  return axiosInstance.get("/admin/users");
+};
+
+// Récupérer un utilisateur par ID
+export const getUserById = async (userId) => {
+  return axiosInstance.get(`/admin/users/${userId}`);
+};
+
+// Créer un nouvel utilisateur
+export const createUser = async (userData) => {
+  return axiosInstance.post("/admin/users", userData);
+};
+
+// Mettre à jour plusieurs champs d'un utilisateur
+export const updateUser = async (userId, updateData) => {
+  return axiosInstance.put(`/admin/users/${userId}`, updateData);
+};
+
+// Changer le statut admin d'un utilisateur
+export const setAdminStatus = async (userId, isAdmin) => {
+  return axiosInstance.put(`/admin/users/${userId}/set-admin-status`, { is_admin: isAdmin });
+};
+
+// Changer le statut entreprise d'un utilisateur
+export const setEntrepriseStatus = async (userId, isEntreprise) => {
+  return axiosInstance.put(`/admin/users/${userId}/set-entreprise-status`, { is_entreprise: isEntreprise });
+};
+
+// Changer le statut livreur d'un utilisateur
+export const setLivreurStatus = async (userId, isLivreur) => {
+  return axiosInstance.put(`/admin/users/${userId}/set-livreur-status`, { is_livreur: isLivreur });
+};
+
+// Activer ou désactiver un utilisateur
+export const setActiveStatus = async (userId, isActive) => {
+  return axiosInstance.put(`/admin/users/${userId}/set-active-status`, { is_active: isActive });
+};
+
+// 🔹 Livreurs
+export const getLivreurs = async () => {
+  return axiosInstance.get("/admin/livreurs");
+};
+
+// 🔹 Profil admin connecté
+export const getAdminProfile = async () => {
+  return axiosInstance.get("/admin/me");
+};
+
+// 🔹 Supprimer l'entreprise d'un utilisateur
+
+export const deleteUserEntreprise = async (userId) => {
+  return axiosInstance.delete(`/admin/users/${userId}/entreprise`);
+};

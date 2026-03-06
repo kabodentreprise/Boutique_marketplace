@@ -45,7 +45,12 @@ const navLinks = [
   { to: "/dashboard/Admin/stock", label: "Gestion Stocks", icon: <WarehouseIcon /> },
   { to: "/dashboard/Admin/livraison-prix", label: "Logistique & Prix", icon: <MonetizationOnIcon /> },
   { to: "/dashboard/Admin/orders", label: "Commandes", icon: <ReceiptLongIcon /> },
-  { to: "/dashboard/Admin/reviews", label: "Modération Avis", icon: <RateReviewIcon /> }
+  { to: "/dashboard/Admin/reviews", label: "Modération Avis", icon: <RateReviewIcon /> },
+  { to: "/dashboard/Admin/users", label: "Utilisateurs", icon: <PeopleIcon /> },
+  { to: "/dashboard/Admin/don", label: "Gestion des Dons", icon: <VolunteerActivismIcon /> },
+  { to: "/dashboard/Admin/avis", label: "Avis & Témoignages", icon: <ReviewsIcon /> },
+  { to: "/dashboard/Admin/settings", label: "Configuration", icon: <SettingsIcon /> },
+
 ];
 
 const AdminLayout = () => {

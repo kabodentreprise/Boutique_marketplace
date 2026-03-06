@@ -1,0 +1,26 @@
+{
+    "sourceFile": "frontend/src/api/admin.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 2,
+            "patches": [
+                {
+                    "date": 1772731583639,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772731591386,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -42,9 +42,8 @@\n   return axiosInstance.put(`/admin/users/${userId}/set-active-status`, { is_active: isActive });\n };\n \n // 🔹 Livreurs\n-\n export const getLivreurs = async () => {\n   return axiosInstance.get(\"/admin/livreurs\");\n };\n \n"
+                },
+                {
+                    "date": 1772731604123,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,7 +1,6 @@\n import axiosInstance from \"./axiosInstance\";\n \n-// 🔹 Utilisateurs\n \n // Récupérer tous les utilisateurs\n export const getAllUsers = async () => {\n   return axiosInstance.get(\"/admin/users\");\n@@ -47,14 +46,12 @@\n   return axiosInstance.get(\"/admin/livreurs\");\n };\n \n // 🔹 Profil admin connecté\n-\n export const getAdminProfile = async () => {\n   return axiosInstance.get(\"/admin/me\");\n };\n \n // 🔹 Supprimer l'entreprise d'un utilisateur\n-\n export const deleteUserEntreprise = async (userId) => {\n   return axiosInstance.delete(`/admin/users/${userId}/entreprise`);\n };\n\\ No newline at end of file\n"
+                }
+            ],
+            "date": 1772731583639,
+            "name": "Commit-0",
+            "content": "import axiosInstance from \"./axiosInstance\";\n\n// 🔹 Utilisateurs\n\n// Récupérer tous les utilisateurs\nexport const getAllUsers = async () => {\n  return axiosInstance.get(\"/admin/users\");\n};\n\n// Récupérer un utilisateur par ID\nexport const getUserById = async (userId) => {\n  return axiosInstance.get(`/admin/users/${userId}`);\n};\n\n// Créer un nouvel utilisateur\nexport const createUser = async (userData) => {\n  return axiosInstance.post(\"/admin/users\", userData);\n};\n\n// Mettre à jour plusieurs champs d'un utilisateur\nexport const updateUser = async (userId, updateData) => {\n  return axiosInstance.put(`/admin/users/${userId}`, updateData);\n};\n\n// Changer le statut admin d'un utilisateur\nexport const setAdminStatus = async (userId, isAdmin) => {\n  return axiosInstance.put(`/admin/users/${userId}/set-admin-status`, { is_admin: isAdmin });\n};\n\n// Changer le statut entreprise d'un utilisateur\nexport const setEntrepriseStatus = async (userId, isEntreprise) => {\n  return axiosInstance.put(`/admin/users/${userId}/set-entreprise-status`, { is_entreprise: isEntreprise });\n};\n\n// Changer le statut livreur d'un utilisateur\nexport const setLivreurStatus = async (userId, isLivreur) => {\n  return axiosInstance.put(`/admin/users/${userId}/set-livreur-status`, { is_livreur: isLivreur });\n};\n\n// Activer ou désactiver un utilisateur\nexport const setActiveStatus = async (userId, isActive) => {\n  return axiosInstance.put(`/admin/users/${userId}/set-active-status`, { is_active: isActive });\n};\n\n// 🔹 Livreurs\n\nexport const getLivreurs = async () => {\n  return axiosInstance.get(\"/admin/livreurs\");\n};\n\n// 🔹 Profil admin connecté\n\nexport const getAdminProfile = async () => {\n  return axiosInstance.get(\"/admin/me\");\n};\n\n// 🔹 Supprimer l'entreprise d'un utilisateur\n\nexport const deleteUserEntreprise = async (userId) => {\n  return axiosInstance.delete(`/admin/users/${userId}/entreprise`);\n};"
+        }
+    ]
+}

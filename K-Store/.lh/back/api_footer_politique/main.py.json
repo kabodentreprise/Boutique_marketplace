@@ -3,11 +3,27 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 0,
+            "activePatchIndex": 4,
             "patches": [
                 {
                     "date": 1772535719868,
                     "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772732924032,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n from fastapi import FastAPI\r\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n-from super_admin_route import router as super_admin_router\r\n+from back.api_footer_politique.admin_route import router as super_admin_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Footer et Politique\",\r\n     description=\"API pour la gestion du footer et politique\",\r\n@@ -27,5 +27,5 @@\n     return {\"message\": \"Bienvenue sur Les paramètres\"}\r\n \r\n if __name__ == \"__main__\":\r\n     import uvicorn\r\n-    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=800, reload=True)\r\n+    uvicorn.run(\"main:app\", host=\"0.0.0.0\", port=8003, reload=True)\r\n"
+                },
+                {
+                    "date": 1772732937090,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n from fastapi import FastAPI\r\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n-from back.api_footer_politique.admin_route import router as super_admin_router\r\n+from admin_route import router as super_admin_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Footer et Politique\",\r\n     description=\"API pour la gestion du footer et politique\",\r\n"
+                },
+                {
+                    "date": 1772732943241,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n from fastapi import FastAPI\r\n from fastapi.middleware.cors import CORSMiddleware\r\n from user_route import router as user_router\r\n-from admin_route import router as super_admin_router\r\n+from admin_route import router as admin_router\r\n \r\n app = FastAPI(\r\n     title=\"Microservice Footer et Politique\",\r\n     description=\"API pour la gestion du footer et politique\",\r\n"
+                },
+                {
+                    "date": 1772732950338,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -19,9 +19,9 @@\n )\r\n \r\n # Inclusion des routes\r\n app.include_router(user_router, prefix=\"/api\", tags=[\"user\"])\r\n-app.include_router(super_admin_router, prefix=\"/api/super-admin\", tags=[\"super_admin\"])\r\n+app.include_router(admin_router, prefix=\"/api/super-admin\", tags=[\"super_admin\"])\r\n \r\n @app.get(\"/\")\r\n def root():\r\n     return {\"message\": \"Bienvenue sur Les paramètres\"}\r\n"
                 }
             ],
             "date": 1772535719868,

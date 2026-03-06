@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_footer_setings/footer.admin.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772733195565,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772733195565,
+            "name": "Commit-0",
+            "content": "import axiosFooterInstance from \"./axiosFooterInstance\";\n\n// --- About ---\nexport const getAboutContentAdmin = async () => {\n  return axiosFooterInstance.get(\"/admin/about\");\n};\nexport const updateAboutContentAdmin = async (aboutData) => {\n  return axiosFooterInstance.put(\"/admin/about\", aboutData);\n};\n\n// --- Footer ---\nexport const getFooterContactAdmin = async () => {\n  return axiosFooterInstance.get(\"/admin/footer-contact\");\n};\nexport const updateFooterContactAdmin = async (footerData) => {\n  return axiosFooterInstance.put(\"/admin/footer-contact\", footerData);\n};\n\n// --- Politique ---\nexport const getAllPolitiquesAdmin = async () => {\n  return axiosFooterInstance.get(\"/admin/politiques-confidentialite\");\n};\nexport const getActivePolitiqueAdmin = async () => {\n  return axiosFooterInstance.get(\"/admin/politiques-confidentialite/active\");\n};\nexport const createPolitiqueAdmin = async (politiqueData) => {\n  return axiosFooterInstance.post(\"/admin/politiques-confidentialite\", politiqueData);\n};\nexport const desactivatePolitiqueAdmin = async (politiqueId) => {\n  return axiosFooterInstance.put(`/admin/politiques-confidentialite/${politiqueId}/desactivate`);\n};\nexport const initializeDefaultPolitique = async () => {\n  return axiosFooterInstance.post(\"/admin/initialize-default-politique\");\n};\n\n// --- Health check ---\nexport const healthCheckSettings = async () => {\n  return axiosFooterInstance.get(\"/admin/settings/health-check\");\n};"
+        }
+    ]
+}

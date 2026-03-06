@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_donation/axiosDonationInstance.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772732679596,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772732679596,
+            "name": "Commit-0",
+            "content": "import axios from \"axios\";\n\n// Instance Axios pour le microservice Donations\nconst axiosDonationInstance = axios.create({\n  baseURL: \"http://localhost:8002/api\", // port de ton API donation\n  headers: {\n    \"Content-Type\": \"application/json\",\n  },\n});\n\n// Ajouter JWT depuis localStorage\naxiosDonationInstance.interceptors.request.use((config) => {\n  const token = localStorage.getItem(\"token\"); \n  if (token) {\n    config.headers.Authorization = `Bearer ${token}`;\n  }\n  return config;\n});\n\nexport default axiosDonationInstance;"
+        }
+    ]
+}

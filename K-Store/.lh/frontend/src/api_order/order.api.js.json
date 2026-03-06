@@ -1,0 +1,18 @@
+{
+    "sourceFile": "frontend/src/api_order/order.api.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1772734110120,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1772734110120,
+            "name": "Commit-0",
+            "content": "import axiosOrderInstance from \"./axiosOrderInstance\";\n\n// --- TVA publique ---\nexport const getPublicTva = async () => {\n  return axiosOrderInstance.get(\"/tva\");\n};\n\n// --- Commandes utilisateur ---\nexport const getUserOrders = async () => {\n  return axiosOrderInstance.get(\"/users/orders\");\n};\n\nexport const createOrder = async (orderData) => {\n  return axiosOrderInstance.post(\"/orders/\", orderData);\n};\n\nexport const markOrderDelivered = async (orderId) => {\n  return axiosOrderInstance.put(`/users/orders/${orderId}/mark-delivered`);\n};\n\nexport const downloadOrderInvoice = async (orderId) => {\n  return axiosOrderInstance.get(`/users/orders/${orderId}/invoice`, {\n    responseType: \"blob\", // pour téléchargement PDF\n  });\n};"
+        }
+    ]
+}

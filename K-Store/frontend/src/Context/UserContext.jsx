@@ -10,6 +10,7 @@ const UserProvider = ({ children }) => {
     const [isAdmin, setIsAdmin] = useState(false);
     const [isSuperAdmin, setIsSuperAdmin] = useState(false);
     const [isLivreur, setIsLivreur] = useState(false);
+    const [isEntreprise, setIsEntreprise] = useState(false);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
@@ -49,6 +50,7 @@ const UserProvider = ({ children }) => {
                             setIsAdmin(userData.is_admin || false);
                             setIsSuperAdmin(userData.is_super_admin || false);
                             setIsLivreur(userData.is_livreur || false);
+                            setIsEntreprise(userData.is_entreprise || false);
 
                             // Mettre à jour le localStorage
                             const userForStorage = { ...userData };
@@ -65,6 +67,7 @@ const UserProvider = ({ children }) => {
                             setIsAdmin(storedUser.is_admin || false);
                             setIsSuperAdmin(storedUser.is_super_admin || false);
                             setIsLivreur(storedUser.is_livreur || false);
+                            setIsEntreprise(storedUser.is_entreprise || false);
                         } else {
                             // Erreur réseau ET pas de backup -> on ne peut rien faire
                             setLoading(false);
@@ -102,6 +105,7 @@ const UserProvider = ({ children }) => {
         if (updatedData.is_admin !== undefined) setIsAdmin(updatedData.is_admin);
         if (updatedData.is_super_admin !== undefined) setIsSuperAdmin(updatedData.is_super_admin);
         if (updatedData.is_livreur !== undefined) setIsLivreur(updatedData.is_livreur);
+        if (updatedData.is_entreprise !== undefined) setIsEntreprise(updatedData.is_entreprise);
     };
 
     const login = (userData) => {
@@ -121,6 +125,7 @@ const UserProvider = ({ children }) => {
         setIsAdmin(userData.is_admin || false);
         setIsSuperAdmin(userData.is_super_admin || false);
         setIsLivreur(userData.is_livreur || false);
+        setIsEntreprise(userData.is_entreprise || false);
     };
 
     const logout = async () => {
@@ -150,6 +155,7 @@ const UserProvider = ({ children }) => {
             setIsAdmin(false);
             setIsSuperAdmin(false);
             setIsLivreur(false);
+            setIsEntreprise(false);
 
             // Supprimer toutes les données d'authentification
             sessionStorage.removeItem('token');
@@ -179,6 +185,7 @@ const UserProvider = ({ children }) => {
         isAdmin,
         isSuperAdmin,
         isLivreur,
+        isEntreprise,
         isAuthenticated: checkAuth(),
         loading,
         login,

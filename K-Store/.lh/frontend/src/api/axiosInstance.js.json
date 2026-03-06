@@ -1,0 +1,30 @@
+{
+    "sourceFile": "frontend/src/api/axiosInstance.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 3,
+            "patches": [
+                {
+                    "date": 1772729338349,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1772729377649,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,9 @@\n import axios from \"axios\";\n \n const axiosInstance = axios.create({\n-  baseURL: \"http://localhost:8000\", // ou ton URL backend\n+  baseURL: import.meta.env.VITE_API_GATEWAY_URL;\n+\n });\n \n // Interceptor pour ajouter automatiquement le token\n axiosInstance.interceptors.request.use((config) => {\n"
+                },
+                {
+                    "date": 1772729562268,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n import axios from \"axios\";\n \n const axiosInstance = axios.create({\n-  baseURL: import.meta.env.VITE_API_GATEWAY_URL;\n+  baseURL import.meta.env.VITE_API_GATEWAY_URL;\n \n });\n \n // Interceptor pour ajouter automatiquement le token\n"
+                },
+                {
+                    "date": 1772729576493,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n import axios from \"axios\";\n \n const axiosInstance = axios.create({\n-  baseURL import.meta.env.VITE_API_GATEWAY_URL;\n+  baseURL: import.meta.env.VITE_API_GATEWAY_URL\n \n });\n \n // Interceptor pour ajouter automatiquement le token\n"
+                }
+            ],
+            "date": 1772729338349,
+            "name": "Commit-0",
+            "content": "import axios from \"axios\";\n\nconst axiosInstance = axios.create({\n  baseURL: \"http://localhost:8000\", // ou ton URL backend\n});\n\n// Interceptor pour ajouter automatiquement le token\naxiosInstance.interceptors.request.use((config) => {\n  const token = localStorage.getItem(\"token\");\n  if (token) {\n    config.headers.Authorization = `Bearer ${token}`;\n  }\n  return config;\n});\n\nexport default axiosInstance;"
+        }
+    ]
+}

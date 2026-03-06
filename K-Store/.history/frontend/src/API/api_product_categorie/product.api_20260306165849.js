@@ -1,0 +1,28 @@
+import axios from "axios";
+
+const API_URL = process.env.REACT_APP_API_URL;
+
+// Récupérer tous les produits (avec filtres optionnels)
+export const getAllProducts = async (search = null, categoryId = null) => {
+  let url = `${API_URL}/api/products`;
+  const params = {};
+  if (search) params.search = search;
+  if (categoryId) params.category_id = categoryId;
+  return axios.get(url, { params });
+};
+
+// Récupérer un produit par ID
+export const getProductById = async (productId) => {
+  return axios.get(`${API_URL}/api/products/${productId}`);
+};
+
+// Récupérer les produits par catégorie
+export const getProductsByCategory = async (categoryId) => {
+  return axios.get(`${API_URL}/api/products/category/${categoryId}`);
+};
+
+// Rechercher des produits par mot-clé
+export const searchProducts = async (query) => {
+  return axios.get(`${API_URL}/api/products/search/${query}`);
+};
+
