@@ -2,3 +2,10 @@
 PamBri/frontend/node_modules/
 PamBri/backend/__pycache__/
 PamBri/backend/pam/*
+frontend/node_modules/
+frontend/.env/
+backend/api_cart/__pycache__/
+backend/api_donation/__pycache__/
+backend/api_order/__pycache__/
+backend/api_product_and_categorie/__pycache__/
+backend/api_footer_politique/__pycache__/
